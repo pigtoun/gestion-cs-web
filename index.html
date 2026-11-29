@@ -1920,6 +1920,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["Aide", [["glo", "Glossaire GEEF", "book"]]]
   ];
   var MTGT = { mon1: "Sapeur 1ère classe", mon2: "Caporal", mon3: "Sergent", mon4: "Adjudant" };
+  /* Caporal en retard (sans chef d'équipe) : il est monté mais risque de redescendre → classé avec « Sapeur 1ère classe → Caporal », pas avec « Caporal → Sergent » */
+  function mRetCpl(p) { return p.grade === "Caporal" && (p.mL === "RED" || p.mL === "ORANGE"); }
+  function mDest(p) { return mRetCpl(p) ? "Caporal" : mTo(p.grade); }
   var MTK = { "Sapeur 1ère classe": "mon1", "Caporal": "mon2", "Sergent": "mon3", "Adjudant": "mon4" };
   function mTo(g) { return g === "Sapeur de 2ème classe" ? "Sapeur 1ère classe" : g === "Sapeur de 1ère classe" ? "Caporal" : (g === "Caporal" || g === "Caporal-chef") ? "Sergent" : (g === "Sergent" || g === "Sergent-chef") ? "Adjudant" : ""; }
   var TITLES = {}; NAV.forEach(function (g) { g[1].forEach(function (t) { TITLES[t[0]] = t[1]; }); });
@@ -2033,7 +2036,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     switch (id) {
       case "eff": return ["", R.people.filter(function (p) { return p.nom; }).length];
       case "mon": return [c.red ? "alert" : (nt ? "warn" : ""), nt];
-      case "mon1": case "mon2": case "mon3": case "mon4": var mm = R.montee.filter(function (p) { return mTo(p.grade) === MTGT[id] && p.mL === "YELLOW"; }); return [mm.length ? "warn" : "", mm.length];
+      case "mon1": case "mon2": case "mon3": case "mon4": var mm = R.montee.filter(function (p) { return mDest(p) === MTGT[id] && p.mL === "YELLOW"; }); return [mm.length ? "warn" : "", mm.length];
       case "fi": return [R.fi.some(function (r) { return r.complete; }) ? "warn" : "", R.fi.length];
       case "alr": var na = alertList().filter(function (x) { return !x.acked; }); return na.length ? [na.some(function (x) { return x.cls === "err"; }) ? "alert" : "warn", na.length] : null;
       case "ce": case "ca1e": case "cate": case "fmpa": case "pl": case "cod": case "cod1": case "fora": case "fin0": case "moni": return ["good", el(id)];
@@ -2214,7 +2217,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (p.cNiv !== "" && p.cNiv !== undefined) o.push(p.cJours !== null && p.cJours < 0 ? "echu" : "fin6");
     if (p.statut === "En cours de FI" && R.fi.some(function (r) { return r.id === p.id && r.complete; })) o.push("fi");
     if (p.nom) { if (p.mL === "RED") o.push("red"); if (p.mL === "ORANGE") o.push("orange"); if (p.mL === "YELLOW" && p.mDemande !== "Oui") o.push("dem"); }
-    if (p.nom && p.mL) { var mi = ["", "mon1", "mon2", "mon3", "mon4"].map(function (k) { return MTGT[k]; }).indexOf(mTo(p.grade)); if (p.mL === "REFUS") o.push("mref"); else if (mi > 0) o.push("m" + mi); }
+    if (p.nom && p.mL) { var mi = ["", "mon1", "mon2", "mon3", "mon4"].map(function (k) { return MTGT[k]; }).indexOf(mDest(p)); if (p.mL === "REFUS") o.push("mref"); else if (mi > 0) o.push("m" + mi); }
     if (p.nom && gradeDateManq(p)) o.push("datem");
     if (p.nom && !p.dNaiss && p.statut !== "Inactif" && p.statut !== "Double Affectation") o.push("nonaiss");
     if (p.doublon) o.push("dup");
@@ -2760,7 +2763,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function rMon(key) {
     var tgt = MTGT[key] || "";
-    var all = R.montee.filter(function (p) { return !tgt || (mTo(p.grade) === tgt && p.mL !== "RED" && p.mL !== "ORANGE"); }).map(function (p) { return p.mL === "GREY" && p.mV === "YELLOW" ? Object.assign({}, p, { mL: "YELLOW" }) : p; }), mf = view.mf, c = R.monteeCount;
+    var all = R.montee.filter(function (p) { return !tgt || (mDest(p) === tgt && (mRetCpl(p) || (p.mL !== "RED" && p.mL !== "ORANGE"))); }).map(function (p) { return p.mL === "GREY" && p.mV === "YELLOW" ? Object.assign({}, p, { mL: "YELLOW" }) : p; }), mf = view.mf, c = R.monteeCount;
     var nl = function (l) { return all.filter(function (p) { return p.mL === l && p.mDemande !== "Oui"; }).length; };
     var nd = all.filter(function (p) { return p.mDemande === "Oui" && p.mL !== "REFUS"; }).length;
     var kp = [["RED", "En retard", nl("RED"), "k-red"], ["ORANGE", "À surveiller", nl("ORANGE"), "k-ora"], ["YELLOW", "Éligibles", nl("YELLOW"), "k-yel"], ["VENIR", "À venir en " + R.A, all.filter(function (p) { return p.mL === "GREY" && p.mV === "GREY" && p.mDemande !== "Oui"; }).length, "k-gry"], ["DONE", "Demandes faites", nd, "k-ok"], ["REFUS", "Refus", all.filter(function (p) { return p.mL === "REFUS"; }).length, "k-gry"]];
@@ -2774,7 +2777,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     if (!rows.length) return h + '<div class="panel">Aucune situation dans cette catégorie.</div>';
     var groups = {}, order = [];
-    rows.forEach(function (p) { var rf = p.mL === "REFUS", to = p.mM || mTo(p.grade), k = rf ? "~REFUS" : p.grade + "||" + to; if (!groups[k]) { groups[k] = rf ? { grade: "Ne souhaitent pas monter", to: "", rows: [] } : { grade: p.grade, to: to, rows: [] }; order.push(k); } groups[k].rows.push(p); });
+    rows.forEach(function (p) { var rf = p.mL === "REFUS", to = mRetCpl(p) ? "Caporal" : (p.mM || mTo(p.grade)), k = rf ? "~REFUS" : (mRetCpl(p) ? "Sapeur de 1ère classe" : p.grade) + "||" + (mRetCpl(p) ? "Caporal" : to); if (!groups[k]) { groups[k] = rf ? { grade: "Ne souhaitent pas monter", to: "", rows: [] } : { grade: mRetCpl(p) ? "Sapeur de 1ère classe" : p.grade, to: mRetCpl(p) ? "Caporal" : to, rows: [] }; order.push(k); } groups[k].rows.push(p); });
     order.sort(function (a, b) { if (a === "~REFUS" || b === "~REFUS") return a === "~REFUS" ? 1 : -1; var ga = E.GRADES.indexOf(groups[a].grade), gb = E.GRADES.indexOf(groups[b].grade); return ga - gb || (a < b ? -1 : 1); });
     var qShown = 0;
     order.forEach(function (k) {
@@ -2784,7 +2787,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         (g.to === "Sergent" && !qShown++ ? quotaNote() : "") + '<div class="mrow mh"><span>Agent</span><span>Situation</span><span>Qualification requise</span><span>Ancienneté dans le grade</span><span>Souhaite monter</span><span>Demande faite</span><span>Promotion</span></div>';
       g.rows.forEach(function (p) {
         var depuis = typeof p.mEligDepuis === "number" ? fd(p.mEligDepuis) : p.mEligDepuis, lab = MGRP.filter(function (m) { return m[0] === p.mL; })[0], futur = p.mL === "GREY" && p.mV === "GREY", labTxt = futur ? "À venir en " + R.A : (p.mL === "GREY" ? "Hors quota" : (lab ? lab[1] : ""));
-        h += '<div class="mrow ' + (p.mDemande === "Oui" && p.mL !== "REFUS" ? "done" : p.mL) + '">' + who(p, p.mat ? "Matricule " + p.mat : p.grade) +
+        h += '<div class="mrow ' + (p.mDemande === "Oui" && p.mL !== "REFUS" ? "done" : p.mL) + '">' + who(p, mRetCpl(p) ? "Caporal · risque de redescendre" : (p.mat ? "Matricule " + p.mat : p.grade)) +
           '<div><span class="chip ' + (p.mL === "RED" ? "err" : p.mL === "ORANGE" ? "warn" : p.mL === "YELLOW" ? "yel" : "mut") + '">' + esc(labTxt) + "</span>" + (p.mDemande === "Oui" && p.mL !== "REFUS" ? ' <span class="chip ok">Demande faite</span>' : "") + "</div>" +
           '<div><div>' + (p.mP ? '<span class="chip ' + (p.mL === "RED" || p.mL === "ORANGE" ? "warn" : "info") + '">' + esc(p.mP) + "</span>" : '<span class="sub">—</span>') + '</div><div class="sub">' + (depuis ? (p.mL === "YELLOW" && !futur ? "Éligible depuis " : "Seuil atteint le ") + esc(depuis) : "") + "</div></div>" +
           "<div><b>" + esc(p.mAnc) + "</b></div><div>" + seg(["people", p.id, "souhaite"], YN, p.souhaite || "") + "</div><div>" + seg(["people", p.id, "demande"], YN, p.demande || "") + "</div><div>" + (p.mL === "REFUS" ? "" : '<button class="btn sm okb" data-act="promo" data-id="' + p.id + '" title="Valide la promotion : le grade est changé dans les effectifs">✓ Promu</button>') + "</div></div>";
@@ -3387,4 +3390,5 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 })();
 
 </script>
+
 </body></html>
