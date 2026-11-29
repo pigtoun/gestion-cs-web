@@ -2127,7 +2127,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* ---------- gabarit général ---------- */
   function shell() {
     document.body.innerHTML =
-      '<div class="hdr"><div class="hdr-brand"><button class="burger" id="burger" aria-label="Menu"><img src="' + (LG.shield || LG.full || "") + '" alt="Menu"><i>☰</i></button>' + LOGO + '<div><h1>Gestion du <span>centre</span></h1><div class="sub" id="hsub"></div></div></div>' +
+      '<div class="hdr"><div class="hdr-brand"><button class="burger" id="burger" aria-label="Menu"><img src="' + (LG.full || LG.flame || "") + '" alt="Menu"><i>☰</i></button>' + LOGO + '<div><h1>Gestion du <span>centre</span></h1><div class="sub" id="hsub"></div></div></div>' +
       '<div class="hdr-right"><span id="alw" class="alw"></span><button class="status-pill" id="pill"></button><button class="btn" id="bset">⚙ Paramètres</button></div></div>' +
       '<div class="print-hd"><img src="' + (LG.shield || "") + '" alt=""><div><b>Centre de secours de La Verrie</b><div id="phd"></div></div></div>' +
       '<div class="app"><aside id="side"></aside><main id="main"></main></div><div id="drawerRoot"></div><div id="modalRoot"></div><div id="syncRoot"></div><div id="navbd"></div>';
@@ -2168,7 +2168,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var y = window.scrollY;
     $("#hsub").innerHTML = "CS La Verrie · Année de référence <b>" + R.A + "</b> · " + R.people.filter(function (p) { return p.nom; }).length + " personnes";
     $("#phd").textContent = (TITLES[tab] || "") + " — situation au " + E.fmtDate(R.today);
-    $("#side").innerHTML = '<div class="nav-hd"><img src="' + (LG.shield || LG.full || "") + '" alt=""><div><b>Centre de secours</b><span>La Verrie</span></div><button class="nav-x" aria-label="Fermer">✕</button></div><div class="nav-ft"><button class="nav-act" data-nav="set">⚙ Paramètres</button><button class="nav-act" data-nav="sync">⟳ Synchro</button></div>' + NAV.map(function (g) {
+    $("#side").innerHTML = '<div class="nav-hd"><img src="' + (LG.full || LG.flame || "") + '" alt=""><div><b>Centre de secours</b><span>La Verrie</span></div><button class="nav-x" aria-label="Fermer">✕</button></div><div class="nav-ft"><button class="nav-act" data-nav="set">⚙ Paramètres</button><button class="nav-act" data-nav="sync">⟳ Synchro</button></div>' + NAV.map(function (g) {
       return '<div class="nav-grp">' + g[0] + "</div>" + g[1].map(function (t) {
         var b = badgeFor(t[0]);
         return '<button class="nav-i' + (t[0] === tab ? " on" : "") + '" data-tab="' + t[0] + '"><span class="ic">' + icon(t[2]) + '</span><span class="tx">' + t[1] + "</span>" + (b ? '<span class="badge ' + b[0] + '">' + b[1] + "</span>" : "") + "</button>";
