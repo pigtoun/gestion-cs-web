@@ -515,6 +515,41 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .outi b{font-size:14px}.outi span{font-size:12px;color:var(--muted)}.outi:hover{border-color:var(--accent);background:var(--accent-bg)}
 .gfil .search{position:relative;display:inline-block;margin-right:8px}.gfil .search input{height:32px;border:1px solid var(--line2);border-radius:18px;padding:0 14px 0 32px;background:var(--panel);color:var(--text);min-width:260px}.gfil .search:before{content:"⌕";position:absolute;left:11px;top:4px;color:var(--muted);font-size:16px}
 .qrbox{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-top:10px}.qrbox .qr{background:#fff;padding:8px;border:1px solid var(--line2);border-radius:10px;flex:0 0 auto}.qrbox .qr svg{display:block;width:210px;height:210px}.qrbox .help{flex:1;min-width:240px;margin:0}.set-card .help a{color:var(--accent,#1F4E5F);font-weight:600}
+.alerts.soon .alert{background:var(--panel2,#eef3f5);border-color:var(--line2,#d5dee3);color:var(--text)}.alerts.soon .alert .ai{color:var(--muted,#5b6b75)}
+
+/* v20 : menu téléphone */
+.nav-hd,.nav-ft{display:none}
+@media(max-width:820px){
+ .hdr{position:sticky;top:0;z-index:60;padding:6px 10px;gap:8px;flex-wrap:nowrap;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+ .hdr-brand{flex:1 1 auto;min-width:0;gap:8px}
+ .hdr .logo-sp{height:36px}
+ .hdr h1{font-size:15.5px;line-height:1.1;white-space:nowrap}
+ .hdr .sub{display:none}
+ .hdr-right{width:auto;flex:none;gap:6px;flex-wrap:nowrap}
+ #bset{display:none}
+ #pill{font-size:0;gap:0;width:34px;padding:0;justify-content:center}
+ #pill .status-dot{width:11px;height:11px}
+ .alert-pill{padding:0 10px}
+ .burger{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,var(--accent),#1F4E5F);border:0;color:#fff;font-size:21px;box-shadow:0 3px 8px rgba(31,78,95,.35)}
+ .burger:active{transform:scale(.94)}
+ aside{width:300px;max-width:86vw;padding:0 0 24px!important;border-right:0;border-radius:0 22px 22px 0;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+ body.navopen aside{box-shadow:10px 0 40px rgba(0,0,0,.35)}
+ body.navopen #navbd{backdrop-filter:blur(2px);background:rgba(10,25,32,.5)}
+ .nav-hd{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px 16px;margin-bottom:6px;background:linear-gradient(145deg,#1F4E5F,#2A9D8F);color:#fff;border-radius:0 22px 0 0;position:sticky;top:0;z-index:2}
+ .nav-hd img{height:46px;width:auto;background:#fff;border-radius:12px;padding:4px}
+ .nav-hd div{flex:1;display:flex;flex-direction:column;line-height:1.2}
+ .nav-hd b{font-size:15px}.nav-hd span{font-size:12.5px;opacity:.85}
+ .nav-x{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:16px;cursor:pointer}
+ .nav-grp{padding:16px 18px 6px}
+ .nav-i{margin:1px 10px;width:calc(100% - 20px)!important;padding:11px 12px;font-size:15px;border-left:0!important;border-radius:12px}
+ .nav-i.on{background:var(--accent-bg);box-shadow:inset 4px 0 0 var(--accent)}
+ .nav-i:active{background:var(--hov)}
+ .nav-ft{display:flex;flex-direction:column;gap:8px;margin:18px 14px 6px;padding-top:14px;border-top:1px solid var(--line)}
+ .nav-act{border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:12px;padding:12px;font-size:14.5px;font-weight:600;text-align:left;cursor:pointer}
+ .side-logo{display:none!important}
+}
+@media(max-width:820px){.hdr .logo-sp{display:none}.hdr h1{font-size:17px;overflow:hidden;text-overflow:ellipsis}.hdr-brand>div{min-width:0}}
+@media(max-width:820px){.hdr h1{font-size:0}.hdr h1::after{content:"La Verrie";font-size:18px;color:var(--dark,#1F4E5F)}}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -932,7 +967,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     p.nomAff = (p.pr + " " + p.nf).trim();
     var sl = function (x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’`]/g, "").trim().replace(/\s+/g, "-"); };
     p.mailAuto = p.nf && p.pr ? sl(p.pr) + "." + sl(p.nf) + "@sdis-vendee.fr" : "";
-    p.mailEff = String(p.mail || "").trim() || p.mailAuto;
+    var mr = String(p.mail || "").trim(), mrPro = /@sdis-vendee\.fr$/i.test(mr);
+    p.mailPerso = mrPro ? "" : mr;
+    p.mailPro = mrPro ? mr : p.mailAuto;
+    p.mailEff = p.mailPerso || p.mailPro;
   }
   function compute(doc, today) {
     doc = normalizeDoc(doc);
@@ -1822,7 +1860,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       else if ((m = /^CP - Ville (.+)$/i.exec(l))) f.ville = m[1].trim();
       else if ((m = /^Tel perso (.*)$/i.exec(l))) f.tel = m[1].replace(/^[\/\s]+/, "").trim();
       else if ((m = /^Tel pro (.*)$/i.exec(l))) f.telPro = m[1].replace(/^[\/\s]+/, "").trim();
-      else if ((m = /^Mail (\S+@\S+)/i.exec(l))) f.mail = m[1].trim();
+      else if ((m = /^Mail (\S+@\S+)/i.exec(l))) f.mail = m[1].trim(); if (/@sdis-vendee\.fr$/i.test(f.mail)) delete f.mail;
       else if ((m = /^Date d.but (\d{2}\/\d{2}\/\d{4})/i.exec(l)) && !f.dDebut) f.dDebut = dmy(m[1]);
       else if ((m = /^Affectation principale (\S+)/i.exec(l))) f.centre = m[1];
       else if ((m = /Date Prochain Engagement (\d{2}\/\d{2}\/\d{4})/i.exec(l))) f.dEng = dmy(m[1]);
@@ -1862,7 +1900,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var cur = p[k] || "";
       if (k === "nf" || k === "pr") { if (norm(p.nom) === norm(f.full) || norm(p.nom) === norm(f.pr + " " + f.nf)) return; }
       if (String(cur) === String(patch[k])) return;
-      if (k === "mail" && !cur && patch[k] === p.mailAuto) return;
+      if (k === "mail" && (/@sdis-vendee\.fr$/i.test(patch[k]) || (!cur && patch[k] === p.mailAuto))) return;
       var cat = FCAT[k]; (by[cat] = by[cat] || { rows: [], patch: {} });
       var isD = /^d[A-Z]/.test(k);
       by[cat].rows.push({ lab: FLAB[k], from: (isD ? fr(cur) : cur) || "—", to: isD ? fr(patch[k]) : patch[k] }); by[cat].patch[k] = patch[k];
@@ -2027,18 +2065,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div class="app"><aside id="side"></aside><main id="main"></main></div><div id="drawerRoot"></div><div id="modalRoot"></div><div id="syncRoot"></div><div id="navbd"></div>';
     $("#burger").onclick = function () { document.body.classList.toggle("navopen"); };
     $("#navbd").onclick = function () { document.body.classList.remove("navopen"); };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") document.body.classList.remove("navopen"); });
+    var tx0 = null; document.addEventListener("touchstart", function (e) { tx0 = e.touches[0].clientX; }, { passive: true });
+    document.addEventListener("touchend", function (e) { if (tx0 !== null && document.body.classList.contains("navopen") && tx0 - e.changedTouches[0].clientX > 60) document.body.classList.remove("navopen"); tx0 = null; }, { passive: true });
     $("#pill").onclick = function () { sm.open = true; renderSyncModal(); };
     $("#bset").onclick = function () { openSettings("general"); };
   }
   function badgeFor(id) {
-    var c = R.monteeCount, nt = c.red + c.orange + c.yellow;
+    var c = R.monteeCount, nt = c.red + c.yellow; /* les « à surveiller » (orange) sont « à venir » : non comptés */
     var el = function (k) { return R.stages[k].filter(function (r) { return r.statut === "Oui"; }).length; };
     switch (id) {
       case "eff": return ["", R.people.filter(function (p) { return p.nom; }).length];
       case "mon": return [c.red ? "alert" : (nt ? "warn" : ""), nt];
       case "mon1": case "mon2": case "mon3": case "mon4": var mm = R.montee.filter(function (p) { return mDest(p) === MTGT[id] && p.mL === "YELLOW"; }); return [mm.length ? "warn" : "", mm.length];
       case "fi": return [R.fi.some(function (r) { return r.complete; }) ? "warn" : "", R.fi.length];
-      case "alr": var na = alertList().filter(function (x) { return !x.acked; }); return na.length ? [na.some(function (x) { return x.cls === "err"; }) ? "alert" : "warn", na.length] : null;
+      case "alr": var na = alertList().filter(function (x) { return !x.acked && !x.soon; }); return na.length ? [na.some(function (x) { return x.cls === "err"; }) ? "alert" : "warn", na.length] : null;
       case "ce": case "ca1e": case "cate": case "fmpa": case "pl": case "cod": case "cod1": case "fora": case "fin0": case "moni": return ["good", el(id)];
       case "suivi": return [F.ctrl.length ? "warn" : "", F.nSuivreAll];
     }
@@ -2050,12 +2091,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var y = window.scrollY;
     $("#hsub").innerHTML = "CS La Verrie · Année de référence <b>" + R.A + "</b> · " + R.people.filter(function (p) { return p.nom; }).length + " personnes";
     $("#phd").textContent = (TITLES[tab] || "") + " — situation au " + E.fmtDate(R.today);
-    $("#side").innerHTML = NAV.map(function (g) {
+    $("#side").innerHTML = '<div class="nav-hd"><img src="' + (LG.shield || LG.full || "") + '" alt=""><div><b>Centre de secours</b><span>La Verrie</span></div><button class="nav-x" aria-label="Fermer">✕</button></div>' + NAV.map(function (g) {
       return '<div class="nav-grp">' + g[0] + "</div>" + g[1].map(function (t) {
         var b = badgeFor(t[0]);
         return '<button class="nav-i' + (t[0] === tab ? " on" : "") + '" data-tab="' + t[0] + '"><span class="ic">' + icon(t[2]) + '</span><span class="tx">' + t[1] + "</span>" + (b ? '<span class="badge ' + b[0] + '">' + b[1] + "</span>" : "") + "</button>";
       }).join("");
-    }).join("") + '<div class="side-logo"><img src="' + (LG.shield || LG.full || "") + '" alt="Vendée"></div>';
+    }).join("") + '<div class="nav-ft"><button class="nav-act" data-nav="set">⚙ Paramètres</button><button class="nav-act" data-nav="sync">⟳ Synchronisation</button></div><div class="side-logo"><img src="' + (LG.shield || LG.full || "") + '" alt="Vendée"></div>';
     $("#main").innerHTML = ({ som: rSom, alr: rAlr, eff: rEff, fiche: rFiche, eq: rEq, mon: rMon, mon1: rMon, mon2: rMon, mon3: rMon, mon4: rMon, fi: rFi, suivi: rSuivi, imp: rImp, glo: rGlo }[tab] || rStage)(tab);
     document.querySelectorAll(".tw").forEach(function (el, i) { if (keep[i]) { el.scrollLeft = keep[i][0]; el.scrollTop = keep[i][1]; } });
     window.scrollTo(0, y); pill(); $("#alw").innerHTML = alertsHdr();
@@ -2136,7 +2177,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* ---------- alertes (en-tête + Sommaire) ---------- */
   function alertList() {
     var S_ = R.stats, c = R.monteeCount, q = R.quota, out = [], ack = (st.doc.alertAck && typeof st.doc.alertAck === "object") ? st.doc.alertAck : {};
-    var add = function (k, cls, ico, txt, tab, fc) { out.push({ k: k, cls: cls, ico: ico, txt: txt, tab: tab, fc: fc, acked: ack[k] === txt }); };
+    var add = function (k, cls, ico, txt, tab, fc) { out.push({ k: k, cls: cls, ico: ico, txt: txt, tab: tab, fc: fc, acked: ack[k] === txt, soon: k === "fin6" || k === "orange" }); };
     if (S_.contratEchu) add("echu", "err", "⚠", S_.contratEchu + " contrat(s) échu(s) (date de fin dépassée)", "eff", "echu");
     if (S_.finContrat - S_.contratEchu > 0) add("fin6", "warn", "●", (S_.finContrat - S_.contratEchu) + " fin(s) de contrat dans les 6 prochains mois", "eff", "fin6");
     var fiok = R.fi.filter(function (r) { return r.complete; }).length;
@@ -2163,14 +2204,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return out;
   }
   function rAlr() {
-    var all = alertList(), act = all.filter(function (x) { return !x.acked; }), ak = all.filter(function (x) { return x.acked; });
+    var all = alertList(), act = all.filter(function (x) { return !x.acked && !x.soon; }), soon = all.filter(function (x) { return !x.acked && x.soon; }), ak = all.filter(function (x) { return x.acked; });
     var row = function (x, ack) { return '<div class="alert ' + x.cls + (ack ? " acked" : "") + '"><span class="ai">' + x.ico + "</span><span>" + esc(x.txt) + "</span>" + '<button class="btn sm" data-tab="' + x.tab + '"' + (x.fc ? ' data-fc="' + x.fc + '"' : "") + ">Ouvrir</button>" + (ack ? '<button class="btn sm ghost" data-act="unack" data-k="' + x.k + '">↺ Réafficher</button>' : '<button class="btn sm ghost" data-act="ack" data-k="' + x.k + '">✓ Acquitter</button>') + "</div>"; };
     return head("À traiter", "", act.length > 1 ? '<button class="btn" data-act="ackall">✓ Tout acquitter</button>' : "") +
-      (act.length ? '<div class="alerts">' + act.map(function (x) { return row(x, false); }).join("") + "</div>" : '<div class="panel">Rien à signaler.</div>') +
+      (act.length ? '<div class="alerts">' + act.map(function (x) { return row(x, false); }).join("") + "</div>" : '<div class="panel">Rien à traiter pour le moment.</div>') +
+      (soon.length ? '<h3 class="sec">À venir <span class="small">(pas à traiter maintenant, non comptés dans les chiffres)</span></h3><div class="alerts soon">' + soon.map(function (x) { return row(x, false); }).join("") + "</div>" : "") +
       (ak.length ? '<h3 class="sec">Acquittées</h3><div class="alerts">' + ak.map(function (x) { return row(x, true); }).join("") + "</div>" : "");
   }
   function alertsHdr() {
-    var all = alertList(), act = all.filter(function (x) { return !x.acked; }), ak = all.filter(function (x) { return x.acked; }), h = "";
+    var all = alertList(), act = all.filter(function (x) { return !x.acked && !x.soon; }), ak = all.filter(function (x) { return x.acked; }), h = "";
     var data = function (x) { return ' data-tab="' + x.tab + '"' + (x.fc ? ' data-fc="' + x.fc + '"' : ""); };
     if (act.length) {
       var nerr = act.filter(function (x) { return x.cls === "err"; }).length;
@@ -2303,7 +2345,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["dFmpa", "FMPA CATE le", 0, function (p) { return p.dFmpa || ""; }, function (p) { return esc(fd(p.dFmpa)); }],
     ["souhaite", "Souhaite monter", 0, function (p) { return p.souhaite || ""; }, function (p) { return esc(p.souhaite || ""); }],
     ["tel", "Téléphone", 0, function (p) { return p.tel || ""; }, function (p) { return esc(p.tel || ""); }],
-    ["mail", "E-mail", 0, function (p) { return (p.mailEff || "").toLowerCase(); }, function (p) { return esc(p.mailEff || ""); }],
+    ["mailPerso", "Mail perso", 0, function (p) { return (p.mailPerso || "").toLowerCase(); }, function (p) { return esc(p.mailPerso || ""); }],
+    ["mailPro", "Mail pro", 0, function (p) { return (p.mailPro || "").toLowerCase(); }, function (p) { return esc(p.mailPro || ""); }],
     ["obs", "Observations", 0, function (p) { return p.obs || ""; }, function (p) { return '<span class="obs">' + esc(p.obs || "") + "</span>"; }]
   ];
   function defCols() { return ECOLS.filter(function (c) { return c[2]; }).map(function (c) { return c[0]; }); }
@@ -2423,7 +2466,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function effCell(c, p) {
     var k = c[0], v = k === "quals" ? QOP.filter(function (q) { return p[q[0]] === "Oui" && q[0] !== "cod"; }).map(function (q) { return q[3]; }).join(" ") : k === "qualsF" ? QFO.filter(function (q) { return p[q[0]] === "Oui"; }).map(function (q) { return q[3]; }).join(" ") : k === "elig" ? eligN(p, "Oui").join(" ") : k === "eligN1" ? eligN(p, "N+1").join(" ") :
-      k === "mail" ? (p.mailEff || "") : k === "equipe" ? (p.equipe || "") : (k === "anciennete" || k === "ancGrade") ? p[k] : /^(statut|type|sexe|mat|souhaite|tel|obs)$/.test(k) ? (p[k] || "") : fd(p[k]);
+      k === "mailPerso" ? (p.mailPerso || "") : k === "mailPro" ? (p.mailPro || "") : k === "equipe" ? (p.equipe || "") : (k === "anciennete" || k === "ancGrade") ? p[k] : /^(statut|type|sexe|mat|souhaite|tel|obs)$/.test(k) ? (p[k] || "") : fd(p[k]);
     return v == null ? "" : String(v);
   }
   function openAddAgent(pre, fiche) {
@@ -2444,7 +2487,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div><label>Statut</label>' + sel("na-statut", E.STATUTS, statut) + "</div>" +
       '<div><label>Équipe</label>' + sel("na-equipe", [""].concat(E.EQUIPES), pre.equipe || "") + "</div>" +
       "<div><label>Type d'agent</label>" + sel("na-type", E.TYPES_AGENT, pre.type || "SPV") + "</div>" +
-      inp("na-tel", "Téléphone", "text", "tel") + inp("na-mail", "E-mail", "text", "mail") + inp("na-dNaiss", "Date de naissance", "date", "dNaiss") + inp("na-dArr", "Arrivée à la caserne", "date", "dArr") + inp("na-dFI", "Début de FI", "date", "dFI") + inp("na-dContrat", "Contrat signé le (5 ans)", "date", "dContrat") +
+      inp("na-tel", "Téléphone", "text", "tel") + inp("na-mail", "Mail perso", "text", "mail") + inp("na-dNaiss", "Date de naissance", "date", "dNaiss") + inp("na-dArr", "Arrivée à la caserne", "date", "dArr") + inp("na-dFI", "Début de FI", "date", "dFI") + inp("na-dContrat", "Contrat signé le (5 ans)", "date", "dContrat") +
       '<div class="full"><label>Adresse</label><input id="na-adr" value="' + esc(pre.adr || "") + '"></div><div class="full"><label>Code postal et ville</label><input id="na-ville" value="' + esc(pre.ville || "") + '"></div>' +
       '</div><div class="oxerr" id="na-err" style="display:none"></div></div><div class="row"><button class="btn" data-na="close">Annuler</button><button class="btn primary" data-na="go">Créer l\'agent</button></div></div>';
     var g = function (id) { return (ov.querySelector("#" + id).value || "").trim(); };
@@ -2612,7 +2655,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return cell;
       })));
     });
-    var wide = { quals: 26, elig: 26, eligN1: 26, obs: 40, mail: 30, grade: 20, statut: 20 };
+    var wide = { quals: 26, elig: 26, eligN1: 26, obs: 40, mailPerso: 30, mailPro: 30, grade: 20, statut: 20 };
     saveBlob(XlsxW.build([{ name: "Effectifs", rows: rows, cols: [28].concat(cols.map(function (c) { return wide[c[0]] || 16; })), freeze: [4, 1], heights: { 3: 32 } }]), "effectifs_" + day + ".xlsx"); toast("Excel exporté.");
   }
   function drawerHtml(p) {
@@ -2621,7 +2664,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var S2 = function (lab, k, opts) { return "<div><label>" + lab + "</label>" + fsel(["people", p.id, k], opts, p[k] || "") + "</div>"; };
     return '<div class="dh">' + avatar(p, "lg") + '<div class="t"><h3>' + esc(p.nom || "Nouvel agent") + '</h3><div class="small">' + esc(p.grade) + '</div><div id="dr-der" class="chips" style="margin-top:5px">' + derivedHtml(p) + '</div></div><button class="btn" data-act="closedrawer">✕</button></div>' +
       '<div class="db"><div class="dsec" style="margin-top:12px">Identité</div><div class="dgrid"><div><label>Nom</label>' + fin(["people", p.id, "nf"], p.nf || "") + "</div><div><label>Prénom</label>" + fin(["people", p.id, "pr"], p.pr || "") + "</div>" +
-      S2("Grade", "grade", E.GRADES) + T("Matricule", "mat") + S2("Sexe", "sexe", ["H", "F"]) + S2("Statut", "statut", E.STATUTS) + S2("Équipe", "equipe", E.EQUIPES) + S2("Type d'agent", "type", E.TYPES_AGENT) + T("Téléphone", "tel") + T("Tél. pro", "telPro") + T("Adresse", "adr") + T("Ville", "ville") + '<div class="full"><label>E-mail <span class="small">(auto : prénom.nom@sdis-vendee.fr)</span></label>' + fin(["people", p.id, "mail"], p.mail || "", "text", ' placeholder="' + esc(p.mailAuto) + '"') + "</div></div>" +
+      S2("Grade", "grade", E.GRADES) + T("Matricule", "mat") + S2("Sexe", "sexe", ["H", "F"]) + S2("Statut", "statut", E.STATUTS) + S2("Équipe", "equipe", E.EQUIPES) + S2("Type d'agent", "type", E.TYPES_AGENT) + T("Téléphone", "tel") + T("Tél. pro", "telPro") + T("Adresse", "adr") + T("Ville", "ville") + '<div class="full"><label>Mail perso</label>' + fin(["people", p.id, "mail"], p.mailPerso || "", "text", ' placeholder="adresse personnelle"') + '</div><div class="full"><label>Mail pro <span class="small">(automatique)</span></label><div class="small">' + esc(p.mailPro || "—") + "</div></div></div>" +
       '<div class="dsec">Qualifications obtenues</div>' + QUAL.map(function (q) { return '<div class="qrow"><span>' + q[1] + '<span class="el" data-el="' + q[2] + '">' + eligChip(p[q[2]], "éligible") + "</span></span>" + seg(["people", p.id, q[0]], YN, p[q[0]] || "") + "</div>"; }).join("") +
       '<div class="qrow"><span>FMPA CATE<span class="el" data-el="eFmpa">' + eligChip(p.eFmpa, "à faire") + '</span></span><span style="width:150px">' + fin(["people", p.id, "dFmpa"], p.dFmpa || "", "date") + "</span></div>" +
       '<div class="dsec">Dates clés</div><div class="dgrid">' + D("Date de naissance", "dNaiss") + D("Arrivée à la caserne", "dArr") + D("Début FI SPV", "dFI") + D("Contrat signé le (valable 5 ans)", "dContrat") + D("Obtention grade Caporal", "dCpl") + D("Obtention grade Sergent", "dSgt") + D("Obtention grade Adjudant", "dAdj") + "</div>" +
@@ -2672,7 +2715,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var fmTxt = fm ? (fm.rem > 0 ? "Reste " + String(Math.round(fm.rem * 10) / 10).replace(".", ",") + " h (avancement " + Math.round(fm.avanc * 100) + " %)" : "Objectif atteint") : "—";
     return '<div class="ped"><div class="ph">' + (LG.shield ? '<img src="' + LG.shield + '">' : "") + '<div class="t">Fiche agent — CS La Verrie<small>Édité le ' + esc(fd(E.iso(E.todayUTC()))) + "</small></div></div>" +
       '<div class="id"><div class="av" style="background:' + (PEDCOL[p.statut] || "#8a99a2") + '">' + esc(initials(p.nom)) + '</div><div><h2>' + esc(p.nom) + '</h2><div class="sb">' + esc(p.grade) + (p.mat ? " · matricule " + esc(p.mat) : "") + '</div><div class="chs">' + chips + "</div></div></div>" +
-      '<div class="cols"><div class="bx"><h3>Identité et contact</h3>' + dl([["Naissance", p.dNaiss ? fx(p.dNaiss) + (p.age != null ? " (" + p.age + " ans)" : "") : "—"], ["Sexe", x(p.sexe)], ["Adresse", x(p.adr)], ["Ville", x(p.ville)], ["Téléphone", x(p.tel)], ["Tél. pro", x(p.telPro)], ["E-mail", x(p.mailEff || p.mail)]]) + "</div>" +
+      '<div class="cols"><div class="bx"><h3>Identité et contact</h3>' + dl([["Naissance", p.dNaiss ? fx(p.dNaiss) + (p.age != null ? " (" + p.age + " ans)" : "") : "—"], ["Sexe", x(p.sexe)], ["Adresse", x(p.adr)], ["Ville", x(p.ville)], ["Téléphone", x(p.tel)], ["Tél. pro", x(p.telPro)], ["Mail perso", x(p.mailPerso)], ["Mail pro (auto)", x(p.mailPro)]]) + "</div>" +
       '<div class="bx"><h3>Parcours au centre</h3>' + dl([["Arrivée", fx(p.dArr) + (p.anciennete ? " (" + esc(p.anciennete) + ")" : "")], ["Début de FI", fx(p.dFI)], ["Grade actuel", x(p.grade) + (p.ancGrade ? " depuis " + esc(p.ancGrade) : "")], ["Caporal", fx(p.dCpl)], ["Sergent", fx(p.dSgt)], ["Adjudant", fx(p.dAdj)], ["Contrat signé", fx(p.dContrat)], ["Fin de contrat", fx(p.finContrat)]]) + "</div>" +
       q +
       '<div class="bx"><h3>Montée en grade</h3>' + dl([["Situation", x(mont)], ["Requis", x(p.mP)], ["Seuil atteint le", p.mEligDepuis ? esc(typeof p.mEligDepuis === "number" ? fd(p.mEligDepuis) : p.mEligDepuis) : "—"], ["Souhaite monter", x(p.souhaite)], ["Demande faite", x(p.demande)]]) + "</div>" +
@@ -3116,6 +3159,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function newId() { return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
   document.addEventListener("click", function (e) {
     if (e.target.closest(".nav-i")) document.body.classList.remove("navopen");
+    if (e.target.closest(".nav-x")) document.body.classList.remove("navopen");
+    var nv = e.target.closest("[data-nav]"); if (nv) { document.body.classList.remove("navopen"); if (nv.dataset.nav === "set") openSettings("general"); else { sm.open = true; renderSyncModal(); } }
     var ap = e.target.closest(".alert-pill,.ack-pill"); if (ap) { var aw = ap.parentNode, was = aw.classList.contains("open"); document.querySelectorAll(".alert-wrap.open").forEach(function (x) { x.classList.remove("open"); }); if (!was) aw.classList.add("open"); return; }
     if (!e.target.closest(".alert-pop")) document.querySelectorAll(".alert-wrap.open").forEach(function (x) { x.classList.remove("open"); });
     var sg = e.target.closest("[data-seg]");
@@ -3182,7 +3227,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else if (a === "closesync") { if (e.target === t) { sm.open = false; renderSyncModal(); } }
     else if (a === "closesync2") { sm.open = false; renderSyncModal(); }
     else if (a === "ack") { var al1 = alertList().filter(function (x) { return x.k === t.dataset.k; })[0]; if (al1) { setPath(["alertAck", al1.k], al1.txt); touch(); } }
-    else if (a === "ackall") { alertList().forEach(function (x) { if (!x.acked) setPath(["alertAck", x.k], x.txt); }); touch(); }
+    else if (a === "ackall") { alertList().forEach(function (x) { if (!x.acked && !x.soon) setPath(["alertAck", x.k], x.txt); }); touch(); }
     else if (a === "unack") { setPath(["alertAck", t.dataset.k], ""); touch(); }
     else if (a === "create") {
       var repo = $("#ghrepo").value.trim(), tok = $("#ghtok").value.trim();
