@@ -852,6 +852,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function M(k) { return Math.round(rg(k) * 12); }
   function monteeStatus(p, A, T, inFI, fiDone) {
     // statut "brut" (colonne V de la feuille Montée en grade)
+    if (/^Infirmier/.test(p.statut || "")) return ""; /* infirmier(ère) : entre Lieutenant, pas de montée en grade */
     if (p.souhaite === "Non") return "REFUS";
     if (!p.nom || p.statut === "Inactif" || p.statut === "Double Affectation") return "";
     var g = p.grade;
@@ -3024,7 +3025,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   /* ---------- Paramètres (fenêtre à onglets, comme le Planning) ---------- */
-  var STABS = [["general", "Général", "Année, quota, apparence"], ["regles", "Règles d'éligibilité", "Durées par grade et stage"], ["sync", "Synchronisation", "GitHub, code à partager"], ["fmpa", "Objectifs FMPA", "Heures par statut / type"], ["data", "Sauvegarde", "Exporter / importer"], ["admin", "Administration", "Code, zone de danger"]];
+  var STABS = [["general", "📅 Général", "Année, quota, apparence"], ["regles", "📏 Règles d'éligibilité", "Durées par grade et stage"], ["fmpa", "🎯 Objectifs FMPA", "Heures par statut / type"], ["sync", "🔄 Synchronisation", "Partage PC et téléphone"], ["data", "💾 Sauvegarde", "Exporter / importer"], ["admin", "🔒 Administration", "Code, zone de danger"]];
   function openSettings(t) {
     var go = function () { set.open = true; set.tab = t || "general"; set.msg = ""; renderSettings(); };
     var code = st.doc.adminCode;
@@ -3100,6 +3101,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     m.innerHTML = '<div class="modal-overlay" data-act="closeset"><div class="modal set-modal"><div style="display:flex;justify-content:space-between;align-items:center"><h2>⚙ Paramètres</h2><button class="btn" data-act="closeset2">Fermer</button></div><div class="set-layout"><div class="set-nav">' +
       STABS.map(function (t) { return '<button class="set-tab' + (t[0] === set.tab ? " on" : "") + '" data-stab="' + t[0] + '"><span class="st-t">' + t[1] + '</span><span class="st-d">' + t[2] + "</span></button>"; }).join("") + '</div><div class="set-body">' + body + "</div></div></div></div>";
     var nb = $(".set-body"); if (nb) nb.scrollTop = sc;
+    if (set.tab === "sync") pubCheck();
   }
   function qrSvg(txt) { try { var q = qrcode(0, "M"); q.addData(txt); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { return '<p class="small">QR code impossible : ' + esc(e.message) + "</p>"; } }
   function pageRepo() { var m = /^https:\/\/([\w.\-]+)\.github\.io\/([\w.\-]+)/i.exec((R.doc.cfg && R.doc.cfg.pageUrl) || ""); return m ? m[1] + "/" + m[2] : ""; }
@@ -3115,7 +3117,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }).then(function (r) {
       if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error("accès refusé au dépôt " + repo + " : ajoute ce dépôt au jeton (GitHub › Settings › Developer settings › Fine-grained tokens › ton jeton › Repository access) avec Contents : Read and write.");
       if (!r.ok) throw new Error("GitHub a répondu " + r.status);
-      toast("Logiciel publié : le téléphone aura la nouvelle version dans 1 à 2 minutes.");
+      pubCheck.c = null; try { localStorage.setItem("cs_pub_at", new Date().toLocaleString("fr-FR")); } catch (e) { } toast("Logiciel publié : le téléphone aura la nouvelle version dans 1 à 2 minutes."); if (set.open) renderSettings();
     }).catch(function (e) { toast("Publication impossible : " + e.message, true); });
   }
   function phoneLink() { var pu = (R.doc.cfg && R.doc.cfg.pageUrl) || ""; return pu && st.code ? pu.replace(/#.*$/, "") + "#code=" + encodeURIComponent(st.code) : ""; }
@@ -3126,6 +3128,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<li>Tu peux <b>modifier</b> comme sur le PC : tout est enregistré et synchronisé automatiquement (pastille « Synchronisé » en haut). Sans réseau, les modifications sont gardées puis envoyées au retour de la connexion.</li></ol>' +
       '<p class="small">⚠ Ce QR code donne un accès <b>complet (lecture et écriture)</b> aux données : ne le partage pas en dehors du centre.</p>' +
       '<div class="toolbar"><button class="btn" data-act="copylink">Copier le lien</button></div></div></div>';
+  }
+  function pubCard(c) {
+    var last = ""; try { last = localStorage.getItem("cs_pub_at") || ""; } catch (e) { }
+    return '<div class="set-card"><h3>📤 Mettre à jour la page téléphone</h3><p class="d">Après avoir ouvert la nouvelle version du logiciel sur ce PC, un clic envoie cette version à la page du téléphone. Le jeton doit avoir accès aux 2 dépôts : <b>' + esc(c.repo) + "</b> et <b>" + esc(pageRepo()) + '</b> (Contents : Read and write).</p>' +
+      '<div class="toolbar"><button class="btn primary" data-act="pubpage">⇧ Publier la version téléphone</button><span class="small" id="pubst">' + (last ? "Dernière publication depuis ce PC : " + esc(last) : "") + "</span></div></div>";
+  }
+  function gitSha(str) {
+    var u = new TextEncoder().encode(str), h = new TextEncoder().encode("blob " + u.length + "\0"), b = new Uint8Array(h.length + u.length); b.set(h); b.set(u, h.length);
+    return crypto.subtle.digest("SHA-1", b).then(function (d) { return Array.prototype.map.call(new Uint8Array(d), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); });
+  }
+  function pubCheck() {
+    var el = $("#pubst"), c = conn(), repo = pageRepo(); if (!el || !c || !repo || !SELF_HTML || SELF_HTML.length < 100000 || !window.crypto || !crypto.subtle) return;
+    if (pubCheck.c && Date.now() - pubCheck.c.t < 30000) { el.innerHTML = pubCheck.c.h; return; }
+    var mine; gitSha(SELF_HTML).then(function (m) { mine = m; return S.ghGet0({ token: c.token, repo: repo, file: "index.html" }); }).then(function (sha) {
+      var e2 = $("#pubst"); if (!e2) return;
+      if (!sha) e2.innerHTML = "<b style='color:#C0392B'>⚠ Aucune page en ligne : clique sur Publier.</b>";
+      else e2.innerHTML = sha === mine ? "✔ La page téléphone est à jour." : "<b style='color:#C0392B'>⚠ La page téléphone n'est pas à jour : clique sur Publier.</b>";
+      pubCheck.c = { t: Date.now(), h: e2.innerHTML };
+    }).catch(function () { });
   }
   function phoneBlock(c) {
     var pu = (R.doc.cfg && R.doc.cfg.pageUrl) || "", owner = c.repo.split("/")[0].toLowerCase(), link = pu ? pu.replace(/#.*$/, "") + "#code=" + encodeURIComponent(st.code) : "";
@@ -3139,7 +3160,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<b>2. Fabriquer le QR code</b></div>' +
       '<div class="toolbar" style="margin:8px 0"><input id="pageurl" placeholder="Adresse de la page, ex. https://' + esc(owner) + '.github.io/gestion-cs-web/" value="' + esc(pu) + '" style="flex:1;min-width:260px"><button class="btn primary" data-act="genqr">Générer le QR code</button></div>';
     if (link) {
-      h += phoneQrHtml(link) + '<div class="help"><b>3. Mettre à jour la page quand le logiciel change</b><p class="small">Après avoir ouvert la nouvelle version du logiciel sur ce PC, clique sur le bouton : il envoie cette version à la page du téléphone (plus besoin de passer par github.com). Le jeton doit avoir accès aux 2 dépôts : <b>' + esc(c.repo) + '</b> et <b>' + esc(pageRepo()) + '</b> (Contents : Read and write).</p></div><div class="toolbar"><button class="btn primary" data-act="pubpage">⇧ Publier le logiciel pour le téléphone</button><button class="btn" data-act="rmqr">Retirer le QR code</button></div>';
+      h += phoneQrHtml(link) + '</div>'; return pubCard(c) + h;
     }
     return h + "</div>";
   }
