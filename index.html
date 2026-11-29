@@ -1418,7 +1418,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return once();
   }
 
-  return { flatten: flatten, unflatten: unflatten, merge3: merge3, makeCode: makeCode, parseCode: parseCode, ghGet: ghGet, ghPut: ghPut, run: run };
+  function ghGet0(c, f) { f = f || fetch; return f(url(c) + "?t=" + Date.now(), { headers: hdr(c), cache: "no-store" }).then(function (r) { if (r.status === 404) return null; if (!r.ok) throw err("http", "GitHub a répondu " + r.status); return r.json().then(function (j) { return j.sha; }); }); }
+  return { ghGet0: ghGet0, flatten: flatten, unflatten: unflatten, merge3: merge3, makeCode: makeCode, parseCode: parseCode, ghGet: ghGet, ghPut: ghPut, run: run };
 });
 
 </script>
@@ -2188,10 +2189,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (c) {
       b += '<div class="bn ' + (st.status === "err" ? "err" : st.status === "ok" ? "ok" : "warn") + '">' + esc(({ ok: "Synchronisé à " + (st.last ? st.last.toLocaleTimeString("fr-FR") : ""), dirty: "Modifications en attente d'envoi", sync: "Synchronisation en cours…", err: "Erreur : " + st.msg, offline: st.msg, local: "" })[st.status] || "") + "</div>" +
         '<p class="small">Dépôt : <b>' + esc(c.repo) + '</b></p><div class="toolbar"><button class="btn primary" data-act="syncnow">Synchroniser maintenant</button><button class="btn" data-act="disconnect">Désactiver sur ce PC</button></div>';
+      var pl = phoneLink();
+      b += pl ? '<h3 class="sec" style="margin-top:14px">📱 Voir et modifier sur son téléphone</h3>' + phoneQrHtml(pl) : '<p class="small" style="margin-top:12px">📱 QR code téléphone : à créer une fois dans Paramètres › Synchronisation.</p>';
     } else {
       b += '<h3 class="sec" style="margin-top:10px">Rejoindre une synchronisation existante</h3><textarea class="codebox" id="joincode2" placeholder="Collez le code ici"></textarea><div class="toolbar" style="margin-top:8px"><button class="btn primary" data-act="join2">Rejoindre</button></div>' ;
     }
-    root.innerHTML = '<div class="modal-overlay" data-act="closesync"><div class="modal" style="max-width:560px">' + b + '<div class="row"><button class="btn primary" data-act="closesync2">Fermer</button></div></div></div>';
+    root.innerHTML = '<div class="modal-overlay" data-act="closesync"><div class="modal" style="max-width:680px">' + b + '<div class="row"><button class="btn primary" data-act="closesync2">Fermer</button></div></div></div>';
   }
   function quotaBar() {
     var q = R.quota, cls = q.ok ? (q.K2 > q.K3 ? "err" : q.K2 === q.K3 ? "warn" : "ok") : "";
@@ -3053,6 +3056,31 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var nb = $(".set-body"); if (nb) nb.scrollTop = sc;
   }
   function qrSvg(txt) { try { var q = qrcode(0, "M"); q.addData(txt); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { return '<p class="small">QR code impossible : ' + esc(e.message) + "</p>"; } }
+  function pageRepo() { var m = /^https:\/\/([\w.\-]+)\.github\.io\/([\w.\-]+)/i.exec((R.doc.cfg && R.doc.cfg.pageUrl) || ""); return m ? m[1] + "/" + m[2] : ""; }
+  function b64Utf8(str) { var u = new TextEncoder().encode(str), o = "", i; for (i = 0; i < u.length; i += 32768) o += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(o); }
+  function publishPage() {
+    var c = conn(), repo = pageRepo(); if (!c || !repo) { toast("Génère d'abord le QR code (adresse de la page).", true); return; }
+    if (!SELF_HTML || SELF_HTML.length < 100000) { toast("Impossible de lire le logiciel : recharge la page et réessaie.", true); return; }
+    var cc = { token: c.token, repo: repo, file: "index.html" };
+    toast("Publication en cours…");
+    S.ghGet0(cc).then(function (sha) {
+      var body = { message: "Mise à jour du logiciel " + new Date().toISOString(), content: b64Utf8(SELF_HTML) }; if (sha) body.sha = sha;
+      return fetch("https://api.github.com/repos/" + repo + "/contents/index.html", { method: "PUT", headers: { "Authorization": "Bearer " + c.token, "Accept": "application/vnd.github+json", "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error("accès refusé au dépôt " + repo + " : ajoute ce dépôt au jeton (GitHub › Settings › Developer settings › Fine-grained tokens › ton jeton › Repository access) avec Contents : Read and write.");
+      if (!r.ok) throw new Error("GitHub a répondu " + r.status);
+      toast("Logiciel publié : le téléphone aura la nouvelle version dans 1 à 2 minutes.");
+    }).catch(function (e) { toast("Publication impossible : " + e.message, true); });
+  }
+  function phoneLink() { var pu = (R.doc.cfg && R.doc.cfg.pageUrl) || ""; return pu && st.code ? pu.replace(/#.*$/, "") + "#code=" + encodeURIComponent(st.code) : ""; }
+  function phoneQrHtml(link) {
+    return '<div class="qrbox"><div class="qr">' + qrSvg(link) + '</div><div class="help"><b>Sur le téléphone</b><ol>' +
+      '<li>Ouvre l\'<b>appareil photo</b>, vise le QR code et touche le lien : le logiciel s\'ouvre et récupère les données tout seul.</li>' +
+      '<li>Garde-le comme une appli : <b>iPhone</b> (Safari) → bouton Partager ⬆ → <b>Sur l\'écran d\'accueil</b> ; <b>Android</b> (Chrome) → menu ⋮ → <b>Ajouter à l\'écran d\'accueil</b>.</li>' +
+      '<li>Tu peux <b>modifier</b> comme sur le PC : tout est enregistré et synchronisé automatiquement (pastille « Synchronisé » en haut). Sans réseau, les modifications sont gardées puis envoyées au retour de la connexion.</li></ol>' +
+      '<p class="small">⚠ Ce QR code donne un accès <b>complet (lecture et écriture)</b> aux données : ne le partage pas en dehors du centre.</p>' +
+      '<div class="toolbar"><button class="btn" data-act="copylink">Copier le lien</button></div></div></div>';
+  }
   function phoneBlock(c) {
     var pu = (R.doc.cfg && R.doc.cfg.pageUrl) || "", owner = c.repo.split("/")[0].toLowerCase(), link = pu ? pu.replace(/#.*$/, "") + "#code=" + encodeURIComponent(st.code) : "";
     var h = '<div class="set-card"><h3>📱 Utiliser le logiciel sur le téléphone (modification possible)</h3>' +
@@ -3065,12 +3093,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<b>2. Fabriquer le QR code</b></div>' +
       '<div class="toolbar" style="margin:8px 0"><input id="pageurl" placeholder="Adresse de la page, ex. https://' + esc(owner) + '.github.io/gestion-cs-web/" value="' + esc(pu) + '" style="flex:1;min-width:260px"><button class="btn primary" data-act="genqr">Générer le QR code</button></div>';
     if (link) {
-      h += '<div class="qrbox"><div class="qr">' + qrSvg(link) + '</div><div class="help"><b>Sur le téléphone</b><ol>' +
-        '<li>Ouvre l\'<b>appareil photo</b>, vise le QR code et touche le lien : le logiciel s\'ouvre et récupère les données tout seul.</li>' +
-        '<li>Garde-le comme une appli : <b>iPhone</b> (Safari) → bouton Partager ⬆ → <b>Sur l\'écran d\'accueil</b> ; <b>Android</b> (Chrome) → menu ⋮ → <b>Ajouter à l\'écran d\'accueil</b>.</li>' +
-        '<li>Tu peux <b>modifier</b> comme sur le PC. La pastille en haut indique « Synchronisé ». Sans réseau, les modifications sont gardées puis envoyées au retour de la connexion.</li></ol>' +
-        '<p class="small">⚠ Ce QR code donne un accès <b>complet (lecture et écriture)</b> à tes données : ne le partage pas et ne le publie pas. Si tu perds le téléphone, supprime le jeton sur GitHub (Settings → Developer settings → Fine-grained tokens), puis refais un jeton et un QR code.</p>' +
-        '<div class="toolbar"><button class="btn" data-act="copylink">Copier le lien</button><button class="btn" data-act="rmqr">Retirer le QR code</button></div></div></div>';
+      h += phoneQrHtml(link) + '<div class="help"><b>3. Mettre à jour la page quand le logiciel change</b><p class="small">Après avoir ouvert la nouvelle version du logiciel sur ce PC, clique sur le bouton : il envoie cette version à la page du téléphone (plus besoin de passer par github.com). Le jeton doit avoir accès aux 2 dépôts : <b>' + esc(c.repo) + '</b> et <b>' + esc(pageRepo()) + '</b> (Contents : Read and write).</p></div><div class="toolbar"><button class="btn primary" data-act="pubpage">⇧ Publier le logiciel pour le téléphone</button><button class="btn" data-act="rmqr">Retirer le QR code</button></div>';
     }
     return h + "</div>";
   }
@@ -3163,6 +3186,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!/^[\w.\-]+\/[\w.\-]+$/.test(repo) || !tok) { set.msg = "Renseignez le dépôt (pseudo/nom) et le jeton."; renderSettings(); return; }
       connectWith(S.makeCode({ token: tok, repo: repo, file: "formation.json" }), false);
     } else if (a === "genqr") { var pu0 = ($("#pageurl").value || "").trim(); if (!/^https:\/\/[^\s]+$/.test(pu0)) { toast("Colle l'adresse de la page (elle commence par https://).", true); return; } setPath(["cfg", "pageUrl"], pu0); touch(); renderSettings(); }
+    else if (a === "pubpage") publishPage();
     else if (a === "rmqr") { setPath(["cfg", "pageUrl"], ""); touch(); renderSettings(); }
     else if (a === "copylink") { var pu1 = (R.doc.cfg && R.doc.cfg.pageUrl) || ""; var lk = pu1.replace(/#.*$/, "") + "#code=" + encodeURIComponent(st.code); try { navigator.clipboard.writeText(lk); toast("Lien copié."); } catch (x) { toast("Copie impossible.", true); } }
     else if (a === "export") exportFile();
@@ -3341,7 +3365,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   /* ---------- démarrage ---------- */
   window.__app = { fmpaDoc: fmpaDoc, st: st, setPath: setPath, touch: touch, doSync: doSync, get R() { return R; }, get F() { return F; }, setToday: function (d) { TODAY = d; recompute(); render(); }, setTab: function (t) { tab = t; render(); }, openAgent: function (id) { view.sel = id; render(); }, importFmpa: importFmpa, openSettings: function (t) { set.open = true; set.tab = t || "general"; renderSettings(); }, flush: function () { return doSync(); } };
+  var SELF_HTML = "";
   function init() {
+    try { SELF_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML + "\n"; } catch (x) { }
     loadLocal(); applyTheme(); shell();
     view.cols = loadCols();
     st.status = conn() ? (isDirty() ? "dirty" : "ok") : "local";
