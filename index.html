@@ -550,6 +550,60 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 }
 @media(max-width:820px){.hdr .logo-sp{display:none}.hdr h1{font-size:17px;overflow:hidden;text-overflow:ellipsis}.hdr-brand>div{min-width:0}}
 @media(max-width:820px){.hdr h1{font-size:0}.hdr h1::after{content:"La Verrie";font-size:18px;color:var(--dark,#1F4E5F)}}
+
+/* v21 : Effectifs en cartes sur téléphone */
+@media(max-width:820px){
+ .etw{overflow:visible!important;border:0!important;background:none!important;box-shadow:none!important;max-height:none!important}
+ .etab{display:block;width:100%;min-width:0!important}
+ .etab thead{display:none}.etab tbody{display:block}
+ .etab tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+ .etab tr.sel{border-color:var(--accent)}
+ .etab td{display:block;padding:0!important;border:0!important;min-width:0;white-space:normal!important;background:none!important}
+ .etab td.stk{grid-column:1/-1;position:static!important;border-bottom:1px solid var(--line)!important;padding-bottom:8px!important;margin-bottom:2px}
+ .etab td.wd{grid-column:1/-1}
+ .etab td[data-l]::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:3px}
+ .etab td[data-l]:empty{display:none}
+ .etab tr.dim{opacity:.65}
+}
+@media(max-width:820px){
+ .etab tr{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;padding:10px 12px}
+ .etab td.stk{box-shadow:none!important;border-right:0!important}
+ .etab td.stk::after{display:none!important}
+ .etab td[data-l]::before{font-size:9.5px;margin-bottom:2px}
+ .etab td{font-size:13.5px}
+ .etab td.wd{grid-column:1/-1}
+ .etab td:has(.chips:empty){display:none}
+ .etab td .chips{flex-wrap:wrap}
+}
+
+/* v22 : pages en cartes sur téléphone */
+@media(max-width:820px){
+ .ped .cols{grid-template-columns:1fr!important}
+ .ped dl{grid-template-columns:104px minmax(0,1fr)!important}
+ .ped dd,.ped dt{min-width:0;overflow-wrap:anywhere}
+ .twr{overflow:visible!important;border:0!important;background:none!important;box-shadow:none!important;max-height:none!important}
+ .t2{display:block;width:100%;min-width:0!important}
+ .t2 thead{display:none}.t2 tbody{display:block}
+ .t2 tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+ .t2 td{display:block;border:0!important;padding:0!important;white-space:normal!important;min-width:0;background:none!important;text-align:left!important;font-size:13.5px}
+ .t2 td.ag,.t2 td.cs{grid-column:1/-1}
+ .t2 td.ag{border-bottom:1px solid var(--line)!important;padding-bottom:8px!important;margin-bottom:2px}
+ .t2 td[data-l]::before{content:attr(data-l);display:block;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:2px}
+ .t2 td.ag::before{display:none}
+ .t2 td:empty{display:none}
+ .t2 td .chips{flex-wrap:wrap}
+ .t2 td input.fi,.t2 td select{max-width:100%;width:100%}
+ .mrow>*{min-width:0}
+}
+@media(max-width:820px){
+ .mrow{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 12px!important}
+ .mrow:not(.mh)>:nth-child(1),.mrow:not(.mh)>:nth-child(2),.mrow:not(.mh)>:nth-child(3),.mrow:not(.mh)>:nth-child(7){grid-column:1/-1}
+ .mrow:not(.mh)>:nth-child(4)::before,.mrow:not(.mh)>:nth-child(5)::before,.mrow:not(.mh)>:nth-child(6)::before{display:block;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:3px}
+ .mrow:not(.mh)>:nth-child(4)::before{content:"Dans le grade"}
+ .mrow:not(.mh)>:nth-child(5)::before{content:"Souhaite monter"}
+ .mrow:not(.mh)>:nth-child(6)::before{content:"Demande faite"}
+ .mrow:not(.mh)>:nth-child(7) .btn{width:100%}
+}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -1131,6 +1185,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     S.incendie = cnt(function (p) { return p.statut === "Incendie" || p.statut === "Infirmier(re) Incendie"; });
     S.ce = cnt(function (p) { return p.ce === "Oui" && p.actif === "Oui"; });
     S.pl = cnt(function (p) { return p.pl === "Oui" && p.actif === "Oui"; });
+    S.cod1 = cnt(function (p) { return p.cod1 === "Oui" && p.actif === "Oui"; });
     S.cod = cnt(function (p) { return p.cod === "Oui" && p.actif === "Oui"; });
     S.ca1e = cnt(function (p) { return p.ca1e === "Oui" && p.actif === "Oui"; });
     S.cate = cnt(function (p) { return p.cate === "Oui" && p.actif === "Oui"; });
@@ -2086,6 +2141,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     return null;
   }
+  function mobLabel() {
+    if (!window.matchMedia || !matchMedia("(max-width:820px)").matches) return;
+    document.querySelectorAll("#main table.t2").forEach(function (t) {
+      var ths = Array.prototype.map.call(t.querySelectorAll("thead th"), function (h) { return h.textContent.replace(/\s+/g, " ").trim(); });
+      t.querySelectorAll("tbody tr").forEach(function (tr) {
+        Array.prototype.forEach.call(tr.children, function (td, k) { if (td.colSpan > 1) { td.classList.add("cs"); return; } if (ths[k]) td.setAttribute("data-l", ths[k]); if (/^(Agent|Équipe)$/.test(ths[k] || "") && ths[k] === "Agent") td.classList.add("ag"); });
+      });
+    });
+  }
   function render(keepDrawer) {
     var keep = {};
     document.querySelectorAll(".tw").forEach(function (el, i) { keep[i] = [el.scrollLeft, el.scrollTop]; });
@@ -2105,6 +2169,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (document.getElementById("impov")) refreshImp();
     if (set.open) renderSettings();
     if (sm.open) renderSyncModal();
+    mobLabel();
   }
   function head(title, sub, actions) {
     var a0 = actions || "";
@@ -2150,7 +2215,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }).join("") + "</div>";
   }
   function rSom() {
-    var S_ = R.stats, A = R.A, c = R.monteeCount, nt = c.red + c.orange + c.yellow, q = R.quota;
+    var S_ = R.stats, A = R.A, c = R.monteeCount, nt = c.red + c.yellow, q = R.quota;
     var el = function (k) { return R.stages[k].filter(function (r) { return r.statut === "Oui"; }).length; };
     var elt = function (lab, k, tab) { return tile(lab, el(k), null, { tab: tab || k, text: "agent(s) éligible(s) en " + A }); };
     var tot = S_.total, lv = S_.laVerrie, ac = S_.actifs;
@@ -2163,15 +2228,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         line([tile("Hommes", S_.hommes, ac, { extra: S_.hommesInf ? "dont " + S_.hommesInf + " infirmier" + (S_.hommesInf > 1 ? "s" : "") : "" }), tile("Femmes", S_.femmes, ac, { extra: S_.femmesInf ? "dont " + S_.femmesInf + " infirmière" + (S_.femmesInf > 1 ? "s" : "") : "" }), tile("Équipes", E.EQUIPES.length, null, { tab: "eq", text: "composition, chefs et adjoints" })])]) +
       secp("s2", "Formation initiale SPV", [line([tile("En cours de FI", S_.enFI, ac, { tab: "fi" })])]) +
       secp("s4", "Fonction opérationnelle", [
-        line([tile("Incendie", S_.incendie, ac, { extra: S_.infInc ? "dont " + S_.infInc + " infirmier(ère)" + (S_.infInc > 1 ? "s" : "") : "" }), tile("Chef d'équipe", S_.ce, ac), tile("Poids lourd", S_.pl, ac)]),
+        line([tile("Incendie", S_.incendie, ac, { extra: S_.infInc ? "dont " + S_.infInc + " infirmier(ère)" + (S_.infInc > 1 ? "s" : "") : "" }), tile("Chef d'équipe", S_.ce, ac), tile("COD 1", S_.cod1, ac)]),
         line([tile("CA1E", S_.ca1e, ac), tile("CATE", S_.cate, ac), tile("Sous-officiers", S_.sousOff, q.ok ? q.K3 : ac, { cls: sousCls, text: q.ok ? (q.K2 > q.K3 ? "QUOTA DÉPASSÉ — " : "") + q.K2 + "/" + q.K3 + " max (" + pct(q.K2, ac) + " % des actifs)" : q.K2 + "/" + ac + " (" + pct(q.K2, ac) + " %)" })]),
         line([tile("SAV", S_.sav, ac, { extra: S_.infSav ? "dont " + S_.infSav + " infirmier(ère)" + (S_.infSav > 1 ? "s" : "") : "" })])]) +
       secp("s3", "Formateurs", [line([tile("FORAPROX", S_.fora, ac), tile("Moniteurs de secourisme", S_.moni, ac)])]) +
       '<div class="charts">' +
-      hbars("Répartition opérationnelle", [["Équipier", S_.incendie], ["Chef d'équipe", S_.ce], ["CA1E", S_.ca1e], ["CATE", S_.cate], ["Poids lourd", S_.pl]], ac, "var(--accent)") +
+      hbars("Répartition opérationnelle", [["Équipier", S_.incendie], ["Chef d'équipe", S_.ce], ["CA1E", S_.ca1e], ["CATE", S_.cate], ["COD 1", S_.cod1]], ac, "var(--accent)") +
       hbars("Filières", [["Incendie", S_.incendie], ["SAV", S_.sav]], ac, "var(--blue)") + hbars("Sexe", [["Hommes", S_.hommes], ["Femmes", S_.femmes]], ac, "var(--indigo)") + "</div>" +
       '<h3 class="sec">Suivi des formations</h3>' +
-      secp("s5", "Suivi", [line([tile("Montée en grade", nt, null, { tab: "mon", cls: c.red ? "alert" : (nt ? "warn" : ""), text: "situation(s) à traiter (dont " + c.red + " en retard)" }), tile("Suivi FMPA annuel", F.nSuivreAll, null, { tab: "suivi", text: "à suivre" + (F.date ? " (extrait du " + F.date + ")" : "") })])]) +
+      secp("s5", "Suivi", [line([tile("Montée en grade", nt, null, { tab: "mon", cls: c.red ? "alert" : (nt ? "warn" : ""), text: "situation(s) à traiter (dont " + c.red + " en retard)" + (c.orange ? " · " + c.orange + " à surveiller (à venir, non compté)" : "") }), tile("Suivi FMPA annuel", F.nSuivreAll, null, { tab: "suivi", text: "à suivre" + (F.date ? " (extrait du " + F.date + ")" : "") })])]) +
       secp("s2", "Stages opérationnels", [line([tile("FI SPV", R.fi.length, null, { tab: "fi", text: "agent(s) suivis" }), elt("Chef d'équipe", "ce"), elt("CA1E", "ca1e")]), line([elt("CATE", "cate"), elt("FMPA CATE", "fmpa")]), line([elt("COD VSAV", "cod"), elt("Poids lourd", "pl"), elt("COD 1", "cod1")])]) +
       secp("s3", "Stages non opérationnels (formateurs)", [line([elt("FORAPROX", "fora"), elt("FIN0", "fin0"), elt("Moniteur de secourisme", "moni")])]);
   }
@@ -2313,7 +2378,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<span class="small" style="margin-left:auto">' + list.length + " agent(s) affiché(s)</span></div>" +
       '<div class="tw etw"><table class="etab"><thead><tr><th class="stk" data-sort="nom">Agent' + arrow("nom") + "</th>" + cols.map(function (c) { return '<th data-sort="' + c[0] + '">' + esc(c[1]) + arrow(c[0]) + "</th>"; }).join("") + "</tr></thead><tbody>";
     list.forEach(function (p) {
-      h += '<tr class="' + (p.id === view.sel ? "sel " : "") + (p.statut === "Inactif" || p.statut === "Double Affectation" ? "dim" : "") + '" data-open="' + p.id + '"><td class="stk">' + who(p) + "</td>" + cols.map(function (c) { return "<td>" + c[4](p) + "</td>"; }).join("") + "</tr>";
+      h += '<tr class="' + (p.id === view.sel ? "sel " : "") + (p.statut === "Inactif" || p.statut === "Double Affectation" ? "dim" : "") + '" data-open="' + p.id + '"><td class="stk">' + who(p) + "</td>" + cols.map(function (c) { return '<td data-l="' + esc(c[1]) + '"' + (/^(quals|qualsF|elig|eligN1|obs|mailPerso|mailPro)$/.test(c[0]) ? ' class="wd"' : "") + ">" + c[4](p) + "</td>"; }).join("") + "</tr>";
     });
     if (!list.length) h += '<tr><td colspan="' + (cols.length + 1) + '" class="small" style="padding:18px">Aucun agent ne correspond.</td></tr>';
     return h + "</tbody></table></div>";
