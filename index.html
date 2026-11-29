@@ -604,6 +604,17 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
  .mrow:not(.mh)>:nth-child(6)::before{content:"Demande faite"}
  .mrow:not(.mh)>:nth-child(7) .btn{width:100%}
 }
+
+/* v23 : bouton menu = logo ; boutons du menu en haut */
+.burger img,.burger i{display:none}
+@media(max-width:820px){
+ .burger{position:relative;width:46px;height:46px;background:#fff!important;border:1px solid var(--line2)!important;box-shadow:0 2px 8px rgba(0,0,0,.15)!important;padding:4px}
+ .burger img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
+ .burger i{display:flex;position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-size:12px;align-items:center;justify-content:center;border:2px solid #fff}
+ aside{height:100dvh!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 90px)!important}
+ .nav-ft{flex-direction:row;margin:4px 14px 8px;padding:0 0 10px;border-top:0;border-bottom:1px solid var(--line);gap:8px}
+ .nav-act{flex:1;text-align:center;padding:10px 6px;font-size:13.5px}
+}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -1941,10 +1952,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (f.dEng) o.dContrat = (+f.dEng.slice(0, 4) - 5) + f.dEng.slice(4);
     if (f.dArr) o.dArr = f.dArr;
     if (f.tel) o.tel = f.tel; if (f.telPro) o.telPro = f.telPro;
+    if (f.mail) o.mail = f.mail;
     if (f.adr) o.adr = f.adr; if (f.ville) o.ville = proper(f.ville).replace(/^(\d{5}) /, "$1 ");
     return o;
   }
-  var FLAB = { nf: "Nom", pr: "Prénom", mat: "Matricule", dNaiss: "Date de naissance", grade: "Grade", dCpl: "Grade Caporal", dSgt: "Grade Sergent", dAdj: "Grade Adjudant", dContrat: "Contrat signé le", dArr: "Arrivée à la caserne", tel: "Téléphone", telPro: "Tél. pro", mail: "E-mail", adr: "Adresse", ville: "Ville" };
+  var FLAB = { nf: "Nom", pr: "Prénom", mat: "Matricule", dNaiss: "Date de naissance", grade: "Grade", dCpl: "Grade Caporal", dSgt: "Grade Sergent", dAdj: "Grade Adjudant", dContrat: "Contrat signé le", dArr: "Arrivée à la caserne", tel: "Téléphone", telPro: "Tél. pro", mail: "Mail perso", adr: "Adresse", ville: "Ville" };
   var FCAT = { nf: "ident", pr: "ident", mat: "ident", grade: "grade", dCpl: "grade", dSgt: "grade", dAdj: "grade", dContrat: "contrat", dArr: "arr", dNaiss: "perso", tel: "perso", telPro: "perso", mail: "perso", adr: "perso", ville: "perso" };
   function diffFiche(people, f, today) {
     var patch = fichePatch(f, today), p = null, key = nmat(f.mat);
@@ -2115,7 +2127,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* ---------- gabarit général ---------- */
   function shell() {
     document.body.innerHTML =
-      '<div class="hdr"><div class="hdr-brand"><button class="burger" id="burger" aria-label="Menu">☰</button>' + LOGO + '<div><h1>Gestion du <span>centre</span></h1><div class="sub" id="hsub"></div></div></div>' +
+      '<div class="hdr"><div class="hdr-brand"><button class="burger" id="burger" aria-label="Menu"><img src="' + (LG.shield || LG.full || "") + '" alt="Menu"><i>☰</i></button>' + LOGO + '<div><h1>Gestion du <span>centre</span></h1><div class="sub" id="hsub"></div></div></div>' +
       '<div class="hdr-right"><span id="alw" class="alw"></span><button class="status-pill" id="pill"></button><button class="btn" id="bset">⚙ Paramètres</button></div></div>' +
       '<div class="print-hd"><img src="' + (LG.shield || "") + '" alt=""><div><b>Centre de secours de La Verrie</b><div id="phd"></div></div></div>' +
       '<div class="app"><aside id="side"></aside><main id="main"></main></div><div id="drawerRoot"></div><div id="modalRoot"></div><div id="syncRoot"></div><div id="navbd"></div>';
@@ -2156,12 +2168,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var y = window.scrollY;
     $("#hsub").innerHTML = "CS La Verrie · Année de référence <b>" + R.A + "</b> · " + R.people.filter(function (p) { return p.nom; }).length + " personnes";
     $("#phd").textContent = (TITLES[tab] || "") + " — situation au " + E.fmtDate(R.today);
-    $("#side").innerHTML = '<div class="nav-hd"><img src="' + (LG.shield || LG.full || "") + '" alt=""><div><b>Centre de secours</b><span>La Verrie</span></div><button class="nav-x" aria-label="Fermer">✕</button></div>' + NAV.map(function (g) {
+    $("#side").innerHTML = '<div class="nav-hd"><img src="' + (LG.shield || LG.full || "") + '" alt=""><div><b>Centre de secours</b><span>La Verrie</span></div><button class="nav-x" aria-label="Fermer">✕</button></div><div class="nav-ft"><button class="nav-act" data-nav="set">⚙ Paramètres</button><button class="nav-act" data-nav="sync">⟳ Synchro</button></div>' + NAV.map(function (g) {
       return '<div class="nav-grp">' + g[0] + "</div>" + g[1].map(function (t) {
         var b = badgeFor(t[0]);
         return '<button class="nav-i' + (t[0] === tab ? " on" : "") + '" data-tab="' + t[0] + '"><span class="ic">' + icon(t[2]) + '</span><span class="tx">' + t[1] + "</span>" + (b ? '<span class="badge ' + b[0] + '">' + b[1] + "</span>" : "") + "</button>";
       }).join("");
-    }).join("") + '<div class="nav-ft"><button class="nav-act" data-nav="set">⚙ Paramètres</button><button class="nav-act" data-nav="sync">⟳ Synchronisation</button></div><div class="side-logo"><img src="' + (LG.shield || LG.full || "") + '" alt="Vendée"></div>';
+    }).join("") + '<div class="side-logo"><img src="' + (LG.shield || LG.full || "") + '" alt="Vendée"></div>';
     $("#main").innerHTML = ({ som: rSom, alr: rAlr, eff: rEff, fiche: rFiche, eq: rEq, mon: rMon, mon1: rMon, mon2: rMon, mon3: rMon, mon4: rMon, fi: rFi, suivi: rSuivi, imp: rImp, glo: rGlo }[tab] || rStage)(tab);
     document.querySelectorAll(".tw").forEach(function (el, i) { if (keep[i]) { el.scrollLeft = keep[i][0]; el.scrollTop = keep[i][1]; } });
     window.scrollTo(0, y); pill(); $("#alw").innerHTML = alertsHdr();
@@ -3402,11 +3414,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var fim = mode === "fi", b = '<div class="modal oxm"><h2>⇩ ' + (fim ? "Import du parcours de FI (OXIO)" : "Import OXIO") + "</h2>";
       if (!res) {
         b += '<p class="small">' + (fim ? "Dans OXIO, exportez « Suivi des formations Tronc Commun du centre » en Excel puis chargez-le ici." : "Chargez le PDF « Suivi des effectifs du centre » (tout le centre) ou la fiche « Détail de l'agent » d'un seul agent : l'agent est créé ou mis à jour.") + '</p><div class="toolbar"><a class="btn" href="' + (fim ? OXURL_FI : OXIO_URL) + '" target="_blank" rel="noopener">' + (fim ? "Ouvrir OXIO ↗" : "OXIO : effectifs du centre ↗") + '</a>' + (fim ? "" : '<a class="btn" href="https://oxio.sdis-vendee.fr/FTraitement.aspx?P=20190718115540499558" target="_blank" rel="noopener">OXIO : fiche d\'un agent ↗</a>') +
-          '<label class="btn primary" style="margin:0">' + (fim ? "📊 Choisir le fichier Excel…" : "📄 Choisir le PDF…") + '<input id="oxfile" type="file" accept="' + (fim ? ".xls,.xlsx,.xlsm" : ".pdf,application/pdf") + '" style="display:none"></label></div>' +
+          '<label class="btn primary" style="margin:0">' + (fim ? "📊 Choisir le fichier Excel…" : "📄 Choisir le PDF…") + '<input id="oxfile" type="file" accept="' + (fim ? ".xls,.xlsx,.xlsm" : ".pdf,application/pdf") + '"' + (fim ? "" : " multiple") + ' style="display:none"></label></div>' +
           (fim ? "" : '<details style="margin-top:12px"><summary class="small" style="cursor:pointer">Ou coller le texte du PDF</summary><textarea id="oxpaste" class="fi" rows="4" style="width:100%;margin-top:6px" placeholder="Sélectionnez tout le PDF, copiez, collez ici"></textarea><button class="btn sm" data-ox="paste" style="margin-top:6px">Lire le texte</button></details>') + (msg ? '<div class="bn ' + (msg[1] ? "err" : "warn") + '" style="margin-top:10px">' + esc(msg[0]) + "</div>" : "") + '<div class="row"><button class="btn" data-ox="close">Fermer</button></div>';
       } else {
         var n = 0, tot = res.changes.length, sel = res.changes.filter(function (c, i) { return !off[i]; }).length;
-        b += '<p class="small">' + (res.single ? "Fiche de <b>" + esc(res.single) + "</b> du " : "Extrait du ") + esc(Oxio.fr(res.date)) + (res.single ? "" : " : " + res.lus + " agents lus") + (res.ignores ? ", " + res.ignores + " ignorés (FI terminée)" : "") + ".</p><div class=\"oxbody\">";
+        b += '<p class="small">' + (res.multi ? "<b>" + res.lus + " fiche(s) lue(s)</b>" : "") + (res.multi ? "" : res.single ? "Fiche de <b>" + esc(res.single) + "</b> du " : "Extrait du ") + (res.multi ? "" : esc(Oxio.fr(res.date)) + (res.single ? "" : " : " + res.lus + " agents lus")) + (res.ignores ? ", " + res.ignores + " ignorés (FI terminée)" : "") + ".</p><div class=\"oxbody\">";
         OXCAT.forEach(function (cat) {
           var items = res.changes.map(function (c, i) { return [c, i]; }).filter(function (x) { return x[0].cat === cat[0]; });
           if (!items.length) return;
@@ -3444,6 +3456,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     ov.addEventListener("change", function (e) {
       var t = e.target;
+      if (t.id === "oxfile" && t.files.length > 1 && !/\.xlsx?m?$/i.test(t.files[0].name)) {
+        paint(["Lecture de " + t.files.length + " fiches…", false]);
+        Promise.all(Array.prototype.map.call(t.files, function (fl) { return pdfLines(fl).then(function (ln) { return { n: fl.name, ln: ln }; }); })).then(function (all) {
+          var out = { changes: [], errors: [], lus: 0, date: "", multi: true };
+          all.forEach(function (x) {
+            if (!Oxio.isFiche(x.ln)) { out.errors.push({ txt: x.n + " : ce n'est pas une fiche « Détail de l'agent »." }); return; }
+            var f = Oxio.parseFiche(x.ln); if (!f.mat && !f.full) { out.errors.push({ txt: x.n + " : fiche non reconnue." }); return; }
+            var r = Oxio.diffFiche(R.people, f, E.iso(E.todayUTC())); out.lus++;
+            if (r.create) { out.errors.push({ txt: (f.full || x.n) + " : agent absent du logiciel, il n'a pas été importé (ouvre sa fiche seule pour le créer)." }); return; }
+            r.changes.forEach(function (c) { out.changes.push(c); }); if (r.date && r.date > out.date) out.date = r.date;
+          });
+          res = out; off = {}; paint();
+        }).catch(function (x) { paint(["Fichier illisible : " + (x && x.message ? x.message : x), true]); });
+        return;
+      }
       if (t.id === "oxfile" && t.files[0]) {
         var fl = t.files[0], isX = /\.xlsx?m?$/i.test(fl.name);
         paint(["Lecture du fichier…", false]);
