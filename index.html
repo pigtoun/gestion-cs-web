@@ -2302,7 +2302,87 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return { changes: ch, errors: [], lus: 1, date: f.date, single: p.nom };
   }
 
-  return { parseMoves: parseMoves, isFiche: isFiche, parseFiche: parseFiche, fichePatch: fichePatch, diffFiche: diffFiche, rowsFromItems: rowsFromItems, parse: parse, diff: diff, parseTc: parseTc, diffFi: diffFi, gradeOf: gradeOf, norm: norm, fr: fr };
+
+  /* ---------- Liste des agents (recherche d'agent, texte collé) ---------- */
+  var AG_GR = { INF: "", SAP2: "Sapeur de 2ème classe", SAP1: "Sapeur de 1ère classe", CAP: "Caporal", CCH: "Caporal-chef", SGT: "Sergent", SCH: "Sergent-chef", ADJ: "Adjudant", ADC: "Adjudant-chef", LTN: "Lieutenant", CNE: "Capitaine", CPT: "Capitaine", CDT: "Commandant" };
+  var AG_CODES = Object.keys(AG_GR).join("|");
+  function parseAgents(text) {
+    var lines = String(text || "").split(/\r?\n/), agents = [], cur = null;
+    var H1 = new RegExp("^\\s*(" + AG_CODES + ")\\t([^\\t]+)\\t([^\\t]*)\\t([^\\t]*)\\t(Homme|Femme)\\t(\\d{3,7})\\b", "i");
+    var H2 = new RegExp("^\\s*(" + AG_CODES + ")\\s+(.+?)\\s+(Homme|Femme)\\s+(\\d{3,7})\\b", "i");
+    lines.forEach(function (ln) {
+      var m = H1.exec(ln), a = null;
+      if (m) a = { code: m[1].toUpperCase(), nf: m[2].trim(), pr: m[3].trim(), sexe: /^F/i.test(m[5]) ? "F" : "H", mat: m[6], raw: [] };
+      else if ((m = H2.exec(ln))) {
+        var t = m[2].trim().split(/\s+/), tri = t.length > 2 && /^[A-Z]{2,4}$/.test(t[t.length - 1]) ? t.pop() : "";
+        a = { code: m[1].toUpperCase(), nf: t[0], pr: t.slice(1).join(" "), sexe: /^F/i.test(m[3]) ? "F" : "H", mat: m[4], raw: [] };
+      }
+      if (a) { agents.push(a); cur = a; return; }
+      if (cur) cur.raw.push(ln);
+    });
+    var seen = {};
+    agents = agents.filter(function (a) {
+      var tx = a.raw.join("\t"), toks = tx.split(/[\t\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      var ph = toks.filter(function (x) { return /^[\d .+]{9,}$/.test(x); })[0]; a.tel = ph ? ph.replace(/[^\d+]/g, "") : "";
+      var mi = -1; toks.forEach(function (x, i) { if (mi < 0 && /@/.test(x)) mi = i; });
+      a.mail = mi >= 0 ? toks[mi].toLowerCase() : "";
+      var rest = mi >= 0 ? toks.slice(mi + 1) : toks;
+      a.type = (rest.filter(function (x) { return /^(SPV|SPP|BSPP|BMPM|SC)$/i.test(x); })[0] || "").toUpperCase();
+            var ri = -1; rest.forEach(function (x, i) { if (ri < 0 && /^Ressource$/i.test(x)) ri = i; });
+      a.actif = ri >= 0 && rest[ri + 1] ? (/^non$/i.test(rest[ri + 1]) ? "non" : "oui") : "";
+      a.isp = a.code === "INF" || rest.some(function (x) { return /^[ÉE]quipe\s+ISP$/i.test(x); });
+      a.arret = rest.some(function (x) { return /ARRET|SUSPENSION/i.test(x); });
+      var eq = rest.map(function (x) { return /^[ÉE]quipe\s+(\d+)$/i.exec(x); }).filter(Boolean)[0]; a.equipe = eq ? eq[1] : "";
+      a.grade = AG_GR[a.code]; delete a.raw;
+      var k = nmat(a.mat); if (seen[k]) return false; seen[k] = 1; return true;
+    });
+    return { agents: agents };
+  }
+  function digits(s) { return String(s || "").replace(/\D/g, ""); }
+  function diffAgents(people, parsed, eqList, mkId) {
+    var ch = [], err = [], used = {}, byMat = {}, byNom = {}, nb = 0;
+    people.forEach(function (p) { if (!p.nom) return; if (nmat(p.mat)) byMat[nmat(p.mat)] = p; byNom[norm(p.nom)] = p; });
+    function add(p, cat, lab, from, to, field, val) {
+      var c = null; ch.forEach(function (x) { if (x.id === p.id && x.cat === cat) c = x; });
+      if (!c) { c = { id: p.id, who: p.nom, cat: cat, rows: [], patch: {} }; ch.push(c); }
+      c.rows.push({ lab: lab, from: from || "—", to: to }); c.patch[field] = val;
+    }
+    parsed.agents.forEach(function (a) {
+      var full = a.nf + " " + a.pr, p = byMat[nmat(a.mat)] || byNom[norm(full)] || byNom[norm(a.pr + " " + a.nf)];
+      var eqOk = !a.equipe || eqList.indexOf(a.equipe) >= 0;
+      if (a.equipe && !eqOk) err.push({ txt: proper(a.nf) + " " + proper(a.pr) + " : équipe " + a.equipe + " inconnue du logiciel (liste des équipes dans Paramètres), non appliquée." });
+      if (!p) {
+        if (a.actif === "non") return;   /* inactif dans AGATT et absent du fichier : on ne crée rien */
+        if (!mkId) return;
+        var np = { nf: proper(a.nf), pr: proper(a.pr), mat: a.mat, sexe: a.sexe, type: a.type || "SPV", statut: a.arret ? "Inactif" : a.code === "INF" ? "Infirmier(re) Incendie" : "Incendie", grade: a.grade || "" };
+        if (a.tel) np.tel = a.tel; if (eqOk && a.equipe && !a.arret) np.equipe = a.equipe;
+        ch.push({ id: mkId(), who: proper(a.nf) + " " + proper(a.pr), cat: "new", rows: [{ lab: "Création", from: "—", to: (a.grade || "infirmier(ère)") + " · matricule " + a.mat + (np.equipe ? " · équipe " + np.equipe : "") + (a.arret ? " · arrêt/suspension → inactif" : "") }], patch: np });
+        return;
+      }
+      used[p.id] = 1;
+      if (a.actif === "non") { ch.push({ id: p.id, who: p.nom, cat: "suppr", rows: [{ lab: "AGATT", from: "agent présent dans le fichier", to: "colonne actif = NON → SUPPRIMER l'agent" }], patch: {}, paths: [[["people", p.id], { _del: true }]] }); return; }
+      if (norm(p.nom) !== norm(full) && norm(p.nom) !== norm(a.pr + " " + a.nf)) add(p, "ident", "Nom", p.nom, proper(a.nf) + " " + proper(a.pr), "nf", proper(a.nf)), ch[ch.length - 1].patch.pr = proper(a.pr);
+      if (nmat(p.mat) !== nmat(a.mat)) add(p, "ident", "Matricule", p.mat, a.mat, "mat", a.mat);
+      if (a.grade && a.grade !== p.grade) add(p, "grade", "Grade", p.grade, a.grade, "grade", a.grade);
+      if (a.isp && !a.arret && !/^Infirmier/.test(p.statut || "")) {
+        if (p.statut === "SAV") add(p, "isp", "Statut", p.statut, "Infirmier(re) SAV", "statut", "Infirmier(re) SAV");
+        else if (p.statut === "Incendie") add(p, "isp", "Statut", p.statut, "Infirmier(re) Incendie", "statut", "Infirmier(re) Incendie");
+        else err.push({ txt: p.nom + " : infirmier(ère) dans AGATT (Equipe ISP), statut actuel « " + (p.statut || "—") + " » : à choisir toi-même (SAV ou Incendie)." });
+      }
+      if (eqOk && a.equipe && String(p.equipe || "") !== a.equipe && !a.arret) add(p, "eq", "Équipe", p.equipe || "aucune", a.equipe, "equipe", a.equipe);
+      if (a.arret && p.statut !== "Inactif") { add(p, "arret", "Statut (arrêt / suspension AGATT)", p.statut, "Inactif", "statut", "Inactif"); if (p.equipe) add(p, "arret", "Équipe", p.equipe, "aucune", "equipe", ""); }
+      if (a.tel && digits(p.tel) !== digits(a.tel)) add(p, "perso", "Téléphone", p.tel, a.tel, "tel", a.tel);
+      if (a.sexe && p.sexe !== a.sexe) add(p, "perso", "Sexe", p.sexe, a.sexe, "sexe", a.sexe);
+      if (a.mail && /@sdis-vendee\.fr$/i.test(a.mail) && a.mail !== String(p.mailPro || "").toLowerCase() && !(p.mailPerso)) add(p, "perso", "Mail pro", p.mailPro, a.mail, "mail", a.mail);
+    });
+    people.forEach(function (p) {
+      if (!p.nom || used[p.id]) return;
+      ch.push({ id: p.id, who: p.nom, cat: "suppr", rows: [{ lab: "AGATT", from: "dans le logiciel (" + (p.statut || "—") + (p.mat ? ", mat. " + p.mat : "") + ")", to: "absent de la liste → SUPPRIMER l'agent ?" }], patch: {}, paths: [[["people", p.id], { _del: true }]] });
+    });
+    ch.forEach(function (c) { if (!c.paths) c.paths = Object.keys(c.patch).map(function (f) { return [["people", c.id, f], c.patch[f]]; }); });
+    return { changes: ch, errors: err, lus: parsed.agents.length, date: "", liste: true };
+  }
+  return { parseAgents: parseAgents, diffAgents: diffAgents, parseMoves: parseMoves, isFiche: isFiche, parseFiche: parseFiche, fichePatch: fichePatch, diffFiche: diffFiche, rowsFromItems: rowsFromItems, parse: parse, diff: diff, parseTc: parseTc, diffFi: diffFi, gradeOf: gradeOf, norm: norm, fr: fr };
 });
 
 </script>
@@ -3193,7 +3273,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var arrow = function (k) { return view.sort && view.sort.k === k ? (view.sort.d === 1 ? " ▲" : " ▼") : ""; };
     var h = head("Effectifs", "",
       '<span class="colwrap"><button class="btn" data-act="colmenu">☷ Colonnes</button>' + (view.colmenu ? '<div class="colmenu"><b>Colonnes affichées</b>' + ECOLS.map(function (c) { return '<label><input type="checkbox" data-col="' + c[0] + '"' + (view.cols.indexOf(c[0]) >= 0 ? " checked" : "") + "> " + esc(c[1]) + "</label>"; }).join("") + '<button class="btn sm" data-act="colreset">Colonnes par défaut</button></div>' : "") + "</span>" +
-      '<button class="btn" data-act="oxio">⇩ Import OXIO</button><button class="btn" data-act="addp">+ Ajouter un agent</button><button class="btn primary" data-act="effcsv">⇧ Exporter / Imprimer</button>') +
+      '<button class="btn" data-act="oxio">⇩ Import OXIO</button><button class="btn" data-act="oxliste" title="Copier-coller de la recherche d agents AGATT : équipe, grade, tél…">📋 Coller la liste AGATT</button><button class="btn" data-act="addp">+ Ajouter un agent</button><button class="btn primary" data-act="effcsv">⇧ Exporter / Imprimer</button>') +
       '<div class="filters"><label class="search"><input id="effq" placeholder="Nom ou matricule…" value="' + esc(view.eff) + '"></label>' +
       mfil("statut", "Statut", E.STATUTS.map(function (x) { return [x, x, cnt(x)]; }).filter(function (c) { return c[2] > 0; })) +
       mfil("equipe", "Équipe", E.EQUIPES.map(function (t) { return [t, "Équipe " + t, named.filter(function (p) { return String(p.equipe) === t; }).length]; })) +
@@ -4496,6 +4576,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (a === "stok") { stageOk(t.dataset.key, t.dataset.id); return; }
     if (a === "promo") { promote(t.dataset.id); return; }
     if (a === "oxio") { openOxio(); return; }
+    if (a === "oxliste") { openOxio("liste"); return; }
     if (a === "fedit") { view.sel = t.dataset.id; render(); return; }
     if (a === "fpdf") { var pp = R.byId[t.dataset.id]; if (pp) pedPdf(pp); return; }
     if (a === "impm") { openImpModal(); return; }
@@ -4610,7 +4691,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return Promise.all(ps);
     }).then(function (pages) { return Oxio.rowsFromItems(pages); });
   }
-  var OXCAT = [["new", "Nouveaux agents à créer"], ["perso", "Naissance et coordonnées"], ["ident", "Nom et matricule"], ["grade", "Grades"], ["contrat", "Dates de contrat"], ["arr", "Arrivée à la caserne"], ["spv", "Début SPV (1er engagement)"], ["itr", "Interruptions de service"], ["jsp", "Anciens JSP"], ["fi", "Parcours de FI"]];
+  var OXCAT = [["new", "Nouveaux agents à créer"], ["perso", "Naissance et coordonnées"], ["eq", "Équipes"], ["arret", "Arrêt / suspension → passage en inactif (AGATT)"], ["isp", "Statut infirmier(ère) (Equipe ISP)"], ["suppr", "⚠ Agents à SUPPRIMER (actif = non, ou absents de la liste AGATT)"], ["ident", "Nom et matricule"], ["grade", "Grades"], ["contrat", "Dates de contrat"], ["arr", "Arrivée à la caserne"], ["spv", "Début SPV (1er engagement)"], ["itr", "Interruptions de service"], ["jsp", "Anciens JSP"], ["fi", "Parcours de FI"]];
   var OXURL_FI = "https://oxio.sdis-vendee.fr/FTraitement.aspx?P=20241022170208988594";
   function readXls(file, fmt) {
     return new Promise(function (res, rej) {
@@ -4626,14 +4707,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var res = null, off = {};
     function close() { ov.remove(); }
     function paint(msg) {
-      var fim = mode === "fi", b = '<div class="modal oxm"><h2>⇩ ' + (fim ? "Import du parcours de FI (OXIO)" : "Import OXIO") + "</h2>";
-      if (!res) {
+      var fim = mode === "fi", lst = mode === "liste", b = '<div class="modal oxm"><h2>' + (lst ? "📋 Liste des agents AGATT" : "⇩ " + (fim ? "Import du parcours de FI (OXIO)" : "Import OXIO")) + "</h2>";
+      if (!res && lst) {
+        b += '<p class="small">Dans AGATT, ouvre « Recherche d\'agent » (bouton ci-dessous), <b>sélectionne toute la liste</b> (Ctrl+A), copie (Ctrl+C) et colle ici (Ctrl+V). Le logiciel compare avec ton fichier : équipe, grade, téléphone, sexe, mail pro, arrêt / suspension (passe l\'agent en inactif), nouveaux agents. Tu valides avant que rien ne soit modifié.</p><div class="toolbar"><a class="btn" href="https://agatt.sdis-vendee.fr/register/index.php?a=rechercheAgent" target="_blank" rel="noopener">AGATT : recherche d\'agent ↗</a></div><textarea id="oxpaste" class="fi" rows="9" style="width:100%;margin-top:8px" placeholder="Colle ici le texte copié"></textarea>' + (msg ? '<div class="bn ' + (msg[1] ? "err" : "warn") + '" style="margin-top:10px">' + esc(msg[0]) + "</div>" : "") + '<div class="row"><button class="btn" data-ox="close">Fermer</button><button class="btn primary" data-ox="liste">Lire la liste</button></div>';
+      } else if (!res) {
         b += '<p class="small">' + (fim ? "Dans OXIO, exportez « Suivi des formations Tronc Commun du centre » en Excel puis chargez-le ici." : "Chargez le PDF « Suivi des effectifs du centre » (tout le centre) ou la fiche « Détail de l'agent » d'un seul agent : l'agent est créé ou mis à jour.") + '</p><div class="toolbar"><a class="btn" href="' + (fim ? OXURL_FI : OXIO_URL) + '" target="_blank" rel="noopener">' + (fim ? "Ouvrir OXIO ↗" : "OXIO : effectifs du centre ↗") + '</a>' + (fim ? "" : '<a class="btn" href="https://oxio.sdis-vendee.fr/FTraitement.aspx?P=20190718115540499558" target="_blank" rel="noopener">OXIO : fiche d\'un agent ↗</a>') +
           '<label class="btn primary" style="margin:0">' + (fim ? "📊 Choisir le fichier Excel…" : "📄 Choisir le PDF…") + '<input id="oxfile" type="file" accept="' + (fim ? ".xls,.xlsx,.xlsm" : ".pdf,application/pdf") + '"' + (fim ? "" : " multiple") + ' style="display:none"></label></div>' +
           (fim ? "" : '<details style="margin-top:12px"><summary class="small" style="cursor:pointer">Ou coller le texte du PDF</summary><textarea id="oxpaste" class="fi" rows="4" style="width:100%;margin-top:6px" placeholder="Sélectionnez tout le PDF, copiez, collez ici"></textarea><button class="btn sm" data-ox="paste" style="margin-top:6px">Lire le texte</button></details>') + (msg ? '<div class="bn ' + (msg[1] ? "err" : "warn") + '" style="margin-top:10px">' + esc(msg[0]) + "</div>" : "") + '<div class="row"><button class="btn" data-ox="close">Fermer</button></div>';
       } else {
         var n = 0, tot = res.changes.length, sel = res.changes.filter(function (c, i) { return !off[i]; }).length;
-        b += '<p class="small">' + (res.multi ? "<b>" + res.lus + " fiche(s) lue(s)</b>" : "") + (res.multi ? "" : res.single ? "Fiche de <b>" + esc(res.single) + "</b> du " : "Extrait du ") + (res.multi ? "" : esc(Oxio.fr(res.date)) + (res.single ? "" : " : " + res.lus + " agents lus")) + (res.ignores ? ", " + res.ignores + " ignorés (FI terminée)" : "") + ".</p><div class=\"oxbody\">";
+        b += '<p class="small">' + (res.liste ? "<b>" + res.lus + " agents lus</b> dans la liste collée" : "") + (res.liste ? "" : "") + (res.multi ? "<b>" + res.lus + " fiche(s) lue(s)</b>" : "") + (res.multi || res.liste ? "" : res.single ? "Fiche de <b>" + esc(res.single) + "</b> du " : "Extrait du ") + (res.multi || res.liste ? "" : esc(Oxio.fr(res.date)) + (res.single ? "" : " : " + res.lus + " agents lus")) + (res.ignores ? ", " + res.ignores + " ignorés (FI terminée)" : "") + ".</p><div class=\"oxbody\">";
         OXCAT.forEach(function (cat) {
           var items = res.changes.map(function (c, i) { return [c, i]; }).filter(function (x) { return x[0].cat === cat[0]; });
           if (!items.length) return;
@@ -4704,6 +4787,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var t = e.target.closest("[data-ox]"); if (!t) { if (e.target === ov) close(); return; }
       var a = t.dataset.ox;
       if (a === "close") close();
+      else if (a === "liste") {
+        var pa = Oxio.parseAgents($("#oxpaste", ov).value);
+        if (!pa.agents.length) { paint(["Aucun agent reconnu : copie bien toute la liste de « Recherche d'agent » (lignes avec grade, nom, prénom, sexe, matricule).", true]); return; }
+        res = Oxio.diffAgents(R.people, pa, eqList(), newId); off = {}; res.changes.forEach(function (c, i) { if (c.cat === "suppr") off[i] = 1; }); paint();
+      }
       else if (a === "paste") { var tx = $("#oxpaste", ov).value; got(tx.split(/\r?\n/)); }
       else if (a === "apply") {
         var k = 0;
