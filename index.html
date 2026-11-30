@@ -981,6 +981,19 @@ td .tel-c{justify-content:center}
 .eqp-a i:empty::before{content:"\00a0"}
 .eqp-a span{font-size:13px;font-weight:600}
 .eqp-a.chg span{color:#c0392b;font-weight:700}
+/* v67 proposition d'équipes : glisser-déposer + enregistrées */
+.eqp-a:not(.lk){cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.eqp-a.lk{cursor:default}
+.eqp-src{opacity:.35}
+.eqp-ghost{position:fixed!important;z-index:400;pointer-events:none;background:#fff;border:2px solid var(--accent,#2a9d8f)!important;border-radius:8px;box-shadow:0 10px 28px rgba(10,25,32,.35);opacity:.96;box-sizing:border-box;margin:0}
+body.eqp-dragging,body.eqp-dragging *{cursor:grabbing!important;user-select:none!important}
+.eqp-a.eqp-over{outline:2px dashed var(--accent,#2a9d8f);outline-offset:-2px;background:rgba(42,157,143,.12)!important}
+.eqp-col.eqp-over{outline:2px dashed var(--accent,#2a9d8f);outline-offset:-2px;background:rgba(42,157,143,.08)}
+.eqp-hint{margin:2px 0 6px}
+.eqp-saved{border:1px solid var(--line2);border-radius:10px;padding:8px 12px;margin:10px 0;display:grid;gap:6px;background:var(--panel)}
+.eqp-sv{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:6px}
+.eqp-svb{display:flex;gap:6px}
+.eqp-saved>b{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -4006,6 +4019,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var L = asg[t].slice(), rk = function (p) { return p.id === S[t].chef ? 0 : p.id === S[t].adj ? 1 : 2; };
       return L.sort(function (a, b) { return rk(a) - rk(b) || (E.GRADE_RANK[b.grade] || 0) - (E.GRADE_RANK[a.grade] || 0) || a.nom.localeCompare(b.nom, "fr"); });
     };
+    eqp.cur = null;
     eqp.res = { exc: eqp.ex.map(function (id) { return R.byId[id]; }).filter(Boolean), teams: teams, asg: teams.reduce(function (o, t) { o[t] = ord(t); return o; }, {}), out: out };
     return true;
   }
@@ -4017,22 +4031,119 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function eqpResHtml() {
     var r = eqp.res; if (!r) return "";
-    var S = eqp.sel, st = {}, h = '<h3 class="sec" style="margin-top:14px">Proposition (non enregistrée)</h3><div class="eqp-grid">';
+    var S = eqp.sel, st = {}, h = '<h3 class="sec" style="margin-top:14px">Proposition ' + (eqp.cur ? "« " + esc(eqp.cur.n) + " » (enregistrée)" : "(non enregistrée)") + '</h3><div class="eqp-grid">';
     r.teams.forEach(function (t) {
       st[t] = eqpStat(r.asg[t]);
-      h += '<div class="eqp-col"><h4>Équipe ' + t + " <small>" + r.asg[t].length + "</small></h4>" + r.asg[t].map(function (p) {
+      h += '<div class="eqp-col" data-t="' + t + '"><h4>Équipe ' + t + " <small>" + r.asg[t].length + "</small></h4>" + r.asg[t].map(function (p) {
         var cur = String(p.equipe) === t;
-        return '<div class="eqp-a' + (cur ? "" : " chg") + '"><b>' + (p.id === S[t].chef ? "CHEF" : p.id === S[t].adj ? "ADJT" : (E.GRADE_ABBR[p.grade] || "")) + "</b><span>" + esc(p.nom) + "</span><i>" + eqpTags(p).join(" · ") + "</i></div>";
+        var lk = p.id === S[t].chef || p.id === S[t].adj;
+        return '<div class="eqp-a' + (cur ? "" : " chg") + (lk ? " lk" : "") + '" data-id="' + p.id + '"' + (lk ? " data-lock=1" : "") + '><b>' + (p.id === S[t].chef ? "CHEF" : p.id === S[t].adj ? "ADJT" : (E.GRADE_ABBR[p.grade] || "")) + "</b><span>" + esc(p.nom) + "</span><i>" + eqpTags(p).join(" · ") + "</i></div>";
       }).join("") + "</div>";
     });
     var nch = 0; r.teams.forEach(function (t) { r.asg[t].forEach(function (p) { if (String(p.equipe) !== t) nch++; }); });
-    h += '</div><div class="eqp-leg small">Nom en rouge sur fond coloré = l\'agent change d\'équipe par rapport à aujourd\'hui. <b>' + nch + " agent(s) changent d'équipe</b> (le calcul garde chacun dans son équipe actuelle tant que l'équilibre le permet).</div>";
+    h += '</div><div class="eqp-leg small">Nom en rouge sur fond coloré = l\'agent change d\'équipe par rapport à aujourd\'hui. <b>' + nch + " agent(s) changent d'équipe</b> (le calcul garde chacun dans son équipe actuelle tant que l'équilibre le permet).</div>" + '<div class="eqp-hint small noprint">✋ Glisse un nom vers une autre équipe pour le déplacer, ou sur un autre agent pour les échanger (chefs et adjoints sont fixes). Le tableau se recalcule tout seul.</div>';
     h += '<div class="tw"><table class="mini eqp-tab"><thead><tr><th>Équipe</th><th>Effectif</th><th>CATE</th><th>CA1E</th><th>CE</th><th>PL utiles</th><th>COD 1</th><th>Inf.</th><th>SAV</th><th>FI</th><th>Femmes</th></tr></thead><tbody>' +
       r.teams.map(function (t) { var s = st[t]; return "<tr><td><b>Équipe " + t + "</b></td><td>" + s.n + "</td><td>" + s.cate + "</td><td>" + s.ca1e + "</td><td>" + s.ce + "</td><td>" + s.pl + "</td><td>" + s.cod1 + "</td><td>" + s.inf + "</td><td>" + s.sav + "</td><td>" + s.fi + "</td><td>" + s.f + "</td></tr>"; }).join("") + '</tbody></table></div>' +
       '</tbody></table></div><p class="small">PL utiles : un CATE n\'est compté comme conducteur poids lourd que si l\'équipe a au moins 2 CATE. CATE / CA1E / CE : chaque agent est compté une seule fois, dans sa qualification la plus haute.</p>' +
       (r.exc && r.exc.length ? '<p class="small"><b>Exclus de la proposition :</b> ' + r.exc.map(function (p) { return esc(p.nom); }).join(", ") + "</p>" : "") +
-      (r.out.length ? '<p class="small"><b>Non répartis (officiers hors des équipes choisies) :</b> ' + r.out.map(function (p) { return esc(p.nom); }).join(", ") + "</p>" : "");
+      (r.out.length ? '<p class="small"><b>Non répartis :</b> ' + r.out.map(function (p) { return esc(p.nom); }).join(", ") + "</p>" : "");
     return h;
+  }
+  function eqpSort(t, L) {
+    var S = eqp.sel, rk = function (p) { return p.id === S[t].chef ? 0 : p.id === S[t].adj ? 1 : 2; };
+    return L.slice().sort(function (a, b) { return rk(a) - rk(b) || (E.GRADE_RANK[b.grade] || 0) - (E.GRADE_RANK[a.grade] || 0) || a.nom.localeCompare(b.nom, "fr"); });
+  }
+  function eqpTeamOf(id) { var r = eqp.res; if (!r) return ""; for (var i = 0; i < r.teams.length; i++) if (r.asg[r.teams[i]].some(function (p) { return p.id === id; })) return r.teams[i]; return ""; }
+  function eqpMoveAgent(id, toT, swapId) {
+    var r = eqp.res, S = eqp.sel; if (!r) return false;
+    var ft = eqpTeamOf(id); if (!ft) return false;
+    var p = r.asg[ft].filter(function (x) { return x.id === id; })[0];
+    if (!p || id === S[ft].chef || id === S[ft].adj) return false;
+    if (swapId) {
+      var tt = eqpTeamOf(swapId), q = tt && r.asg[tt].filter(function (x) { return x.id === swapId; })[0];
+      if (!q || tt === ft || swapId === S[tt].chef || swapId === S[tt].adj) return false;
+      r.asg[ft] = eqpSort(ft, r.asg[ft].filter(function (x) { return x.id !== id; }).concat([q]));
+      r.asg[tt] = eqpSort(tt, r.asg[tt].filter(function (x) { return x.id !== swapId; }).concat([p]));
+      return true;
+    }
+    if (!toT || toT === ft || r.teams.indexOf(toT) < 0) return false;
+    r.asg[ft] = eqpSort(ft, r.asg[ft].filter(function (x) { return x.id !== id; }));
+    r.asg[toT] = eqpSort(toT, r.asg[toT].concat([p]));
+    return true;
+  }
+  var eqpOv = null, eqpDr = null;
+  function eqpRefresh() {
+    if (!eqpOv) return; var el = eqpOv.querySelector("#eqpres"), m = eqpOv.querySelector(".modal"); if (!el) return;
+    var sc = m.scrollTop; el.innerHTML = eqpResHtml(); m.scrollTop = sc;
+    var sv = eqpOv.querySelector("#eqpdirty"); if (sv) sv.style.display = eqp.cur ? "" : "none";
+  }
+  function eqpDrEnd(drop) {
+    var d = eqpDr; if (!d) return; eqpDr = null; clearTimeout(d.timer);
+    if (d.ghost) d.ghost.remove(); if (d.row) d.row.classList.remove("eqp-src");
+    document.body.classList.remove("eqp-dragging");
+    if (eqpOv) eqpOv.querySelectorAll(".eqp-over").forEach(function (x) { x.classList.remove("eqp-over"); });
+    if (!d.on || !drop || !d.tr && !d.tc) return;
+    var ok = d.tr ? eqpMoveAgent(d.id, null, d.tr) : eqpMoveAgent(d.id, d.tc, null);
+    if (ok) { eqpRefresh(); toast("Agent déplacé : tableau recalculé."); }
+  }
+  function eqpDrTarget(x, y) {
+    var d = eqpDr; if (!d) return; d.tr = ""; d.tc = "";
+    if (eqpOv) eqpOv.querySelectorAll(".eqp-over").forEach(function (z) { z.classList.remove("eqp-over"); });
+    var el = document.elementFromPoint(x, y); if (!el || !eqpOv || !eqpOv.contains(el)) return;
+    var row = el.closest(".eqp-a[data-id]"), col = el.closest(".eqp-col");
+    if (row && row !== d.row && !row.hasAttribute("data-lock")) { d.tr = row.dataset.id; row.classList.add("eqp-over"); }
+    else if (col && !(row && row === d.row)) { var t = col.dataset.t; if (t && t !== eqpTeamOf(d.id) && !row) { d.tc = t; col.classList.add("eqp-over"); } else if (t && t !== eqpTeamOf(d.id) && row && row.hasAttribute("data-lock")) { d.tc = t; col.classList.add("eqp-over"); } }
+  }
+  function eqpDrStart() {
+    var d = eqpDr; if (!d || d.on) return; d.on = true;
+    var r = d.row.getBoundingClientRect(), g = d.row.cloneNode(true); g.className += " eqp-ghost"; g.style.width = r.width + "px"; g.style.left = r.left + "px"; g.style.top = r.top + "px";
+    d.ox = d.x - r.left; d.oy = d.y - r.top; document.body.appendChild(g); d.ghost = g; d.row.classList.add("eqp-src"); document.body.classList.add("eqp-dragging");
+  }
+  document.addEventListener("pointerdown", function (e) {
+    if (!eqpOv || !eqpOv.isConnected) return; var row = e.target.closest && e.target.closest(".eqp-a[data-id]");
+    if (!row || !eqpOv.contains(row) || row.hasAttribute("data-lock") || (e.pointerType === "mouse" && e.button !== 0)) return;
+    eqpDr = { row: row, id: row.dataset.id, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType !== "mouse", tr: "", tc: "" };
+    if (eqpDr.touch) eqpDr.timer = setTimeout(function () { eqpDrStart(); }, 350);
+  });
+  document.addEventListener("pointermove", function (e) {
+    var d = eqpDr; if (!d) return;
+    if (!d.on) { var dist = Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y); if (!d.touch && dist > 5) eqpDrStart(); else if (d.touch && dist > 12) { clearTimeout(d.timer); eqpDr = null; } if (!eqpDr || !eqpDr.on) return; d = eqpDr; }
+    d.ghost.style.left = (e.clientX - d.ox) + "px"; d.ghost.style.top = (e.clientY - d.oy) + "px"; eqpDrTarget(e.clientX, e.clientY);
+  });
+  document.addEventListener("pointerup", function () { eqpDrEnd(true); });
+  document.addEventListener("pointercancel", function () { eqpDrEnd(false); });
+  document.addEventListener("touchmove", function (e) { if (eqpDr && eqpDr.on) e.preventDefault(); }, { passive: false });
+  /* propositions enregistrées (synchronisées avec le reste des données) */
+  function eqpSaved() {
+    var P = st.doc.eqprops || {};
+    return Object.keys(P).filter(function (k) { return P[k] && !P[k]._del && P[k].a; }).map(function (k) { return { id: k, n: P[k].n || "Proposition", d: P[k].d || "" }; }).sort(function (a, b) { return String(b.d).localeCompare(String(a.d)) || b.id.localeCompare(a.id); });
+  }
+  function eqpSavedHtml() {
+    var L = eqpSaved(); if (!L.length) return "";
+    return '<div class="eqp-saved"><b>Propositions enregistrées (' + L.length + ')</b>' + L.map(function (z) { return '<div class="eqp-sv"><span class="eqp-svn"><b>' + esc(z.n) + '</b>' + (z.d ? ' <span class="small">· ' + esc(fd(z.d)) + "</span>" : "") + '</span><span class="eqp-svb"><button class="btn sm arch-green" data-eqp="load" data-id="' + z.id + '">↩ Reprendre</button><button class="btn sm danger" data-eqp="del" data-id="' + z.id + '">Supprimer</button></span></div>'; }).join("") + "</div>";
+  }
+  function eqpSave(ov, repaint) {
+    var r = eqp.res; if (!r) return;
+    var dflt = "Proposition du " + fd(E.iso(E.todayUTC()));
+    ask({ title: "Enregistrer la proposition", msg: eqp.cur ? "Même nom que « " + eqp.cur.n + " » = mise à jour de celle-ci ; autre nom = nouvelle proposition." : "Donne-lui un nom pour la retrouver (laisse vide pour « " + dflt + " »).", input: "text", placeholder: eqp.cur ? eqp.cur.n : dflt, ok: "Enregistrer" }).then(function (v) {
+      if (v === null) return;
+      var name = String(v).trim() || (eqp.cur ? eqp.cur.n : dflt), id = eqp.cur && eqp.cur.n === name ? eqp.cur.id : "q" + Date.now().toString(36);
+      var a = {}; r.teams.forEach(function (t) { a[t] = r.asg[t].map(function (p) { return p.id; }); });
+      var s2 = {}; E.EQUIPES.forEach(function (t) { s2[t] = { on: !!eqp.sel[t].on, chef: eqp.sel[t].chef || "", adj: eqp.sel[t].adj || "" }; });
+      setPath(["eqprops", id], { n: name, d: E.iso(E.todayUTC()), a: a, s: s2, x: eqp.ex.slice(), o: !!eqp.off, out: r.out.map(function (p) { return p.id; }) });
+      touch(); eqp.cur = { id: id, n: name }; toast("Proposition enregistrée."); repaint();
+    });
+  }
+  function eqpLoad(id, repaint) {
+    var P = st.doc.eqprops && st.doc.eqprops[id]; if (!P || !P.a) return;
+    E.EQUIPES.forEach(function (t) { var q = P.s && P.s[t]; eqp.sel[t] = q ? { on: !!q.on, chef: q.chef || "", adj: q.adj || "" } : { on: false, chef: "", adj: "" }; });
+    eqp.off = !!P.o; if (Array.isArray(P.x)) eqp.ex = P.x.slice();
+    var teams = E.EQUIPES.filter(function (t) { return P.a[t]; }), asg = {}, placed = {};
+    teams.forEach(function (t) { asg[t] = P.a[t].map(function (i) { return R.byId[i]; }).filter(Boolean); asg[t].forEach(function (p) { placed[p.id] = 1; }); });
+    teams.forEach(function (t) { asg[t] = eqpSort(t, asg[t]); });
+    var out = R.people.filter(function (p) { return p.nom && p.actif === "Oui" && !placed[p.id] && eqp.ex.indexOf(p.id) < 0; });
+    eqp.res = { exc: eqp.ex.map(function (i) { return R.byId[i]; }).filter(Boolean), teams: teams, asg: asg, out: out };
+    eqp.cur = { id: id, n: P.n || "Proposition" }; repaint();
   }
   function eqpDocHtml() {
     var css = stripMedia(Array.prototype.map.call(document.querySelectorAll("style"), function (x) { return x.textContent; }).join("\n"));
@@ -4069,14 +4180,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     var act = R.people.filter(function (p) { return p.nom && p.actif === "Oui"; }), lv = function (p) { var a = eqpAttr(p); return a.cate ? 0 : a.ca1e ? 1 : a.ce ? 2 : 3; };
     act.sort(function (a, b) { return lv(a) - lv(b) || a.nom.localeCompare(b.nom, "fr"); });
-    var ov = document.createElement("div"); ov.className = "modal-overlay"; ov.style.zIndex = 120; document.body.appendChild(ov);
+    var ov = document.createElement("div"); ov.className = "modal-overlay"; ov.style.zIndex = 120; document.body.appendChild(ov); eqpOv = ov;
     function paint() {
       var opt = function (cur) { return '<option value="">— choisir —</option>' + act.map(function (p) { var tg = eqpTags(p).filter(function (x) { return /^(CATE|CA1E|CE)$/.test(x); })[0]; return '<option value="' + p.id + '"' + (p.id === cur ? " selected" : "") + ">" + esc((E.GRADE_ABBR[p.grade] || "") + " " + p.nom + (tg ? " · " + tg : "")) + "</option>"; }).join(""); };
       ov.innerHTML = '<div class="modal oxm eqpm" style="max-width:1040px;width:96vw"><h2>✨ Proposer une répartition des équipes</h2><p class="small">Choisis le chef et l\'adjoint de chaque équipe : le logiciel répartit tous les autres agents actifs pour équilibrer les équipes (CATE, CA1E, chefs d\'équipe, poids lourd, COD 1, infirmiers, FI…). <b>Rien n\'est modifié</b> dans tes données : c\'est une proposition à télécharger.</p>' +
+        eqpSavedHtml() +
         '<div class="eqp-sel">' + E.EQUIPES.map(function (t) { var s = eqp.sel[t]; return '<div class="eqp-row"><label class="eqp-on"><input type="checkbox" data-eqp-on="' + t + '"' + (s.on ? " checked" : "") + "> Équipe " + t + '</label><label><span>Chef</span><select data-eqp-c="' + t + '">' + opt(s.chef) + '</select></label><label><span>Adjoint</span><select data-eqp-a="' + t + '">' + opt(s.adj) + "</select></label></div>"; }).join("") + "</div>" +
         '<div class="eqp-ex"><b>Exclus de la proposition</b> <span class="small">(agents qui ne doivent être dans aucune équipe, ex. SPP — liste mémorisée)</span><div class="eqp-chips">' + (eqp.ex.length ? eqp.ex.map(function (id) { var p = R.byId[id]; return p ? '<button type="button" class="eqp-chip" data-eqp-rm="' + id + '">' + esc(p.nom) + " ✕</button>" : ""; }).join("") : '<span class="small">Personne.</span>') + '</div><select data-eqp-add="1"><option value="">+ Exclure un agent…</option>' + act.filter(function (p) { return eqp.ex.indexOf(p.id) < 0; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, "fr"); }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.nom + (p.type && p.type !== "SPV" ? " (" + p.type + ")" : "")) + "</option>"; }).join("") + "</select></div>" +
         '<label class="eqp-o"><input type="checkbox" data-eqp-off="1"' + (eqp.off ? " checked" : "") + "> Garder les officiers dans leur équipe actuelle</label>" +
-        '<div class="row"><button class="btn primary" data-eqp="go">Calculer la proposition</button>' + (eqp.res ? '<button class="btn primary" data-eqp="out">⇧ Exporter / Imprimer</button>' : "") + '<button class="btn" data-eqp="close">Fermer</button></div><div id="eqpres">' + eqpResHtml() + "</div></div>";
+        '<div class="row"><button class="btn primary" data-eqp="go">Calculer la proposition</button>' + (eqp.res ? '<button class="btn" data-eqp="save">💾 Enregistrer' + (eqp.cur ? " (« " + esc(eqp.cur.n) + " »)" : "") + '</button><button class="btn primary" data-eqp="out">⇧ Exporter / Imprimer</button>' : "") + '<button class="btn" data-eqp="close">Fermer</button></div><div id="eqpres">' + eqpResHtml() + "</div></div>";
     }
     paint();
     ov.addEventListener("click", function (e) {
@@ -4087,6 +4199,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (b.dataset.eqp === "close") ov.remove();
       else if (b.dataset.eqp === "go") { if (eqpCompute()) { var sc = ov.querySelector(".modal").scrollTop; paint(); var res = ov.querySelector("#eqpres"); if (res) res.scrollIntoView({ behavior: "smooth", block: "start" }); } }
       else if (b.dataset.eqp === "xl") eqpXlsx();
+      else if (b.dataset.eqp === "save") eqpSave(ov, function () { var sc = ov.querySelector(".modal").scrollTop; paint(); ov.querySelector(".modal").scrollTop = sc; });
+      else if (b.dataset.eqp === "load") eqpLoad(b.dataset.id, function () { paint(); var res = ov.querySelector("#eqpres"); if (res) res.scrollIntoView({ behavior: "smooth", block: "start" }); });
+      else if (b.dataset.eqp === "del") { var sv = eqpSaved().filter(function (z) { return z.id === b.dataset.id; })[0]; ask({ title: "Supprimer cette proposition ?", msg: "« " + (sv ? sv.n : "") + " » sera supprimée (sur tous les appareils synchronisés).", ok: "Supprimer", danger: true }).then(function (v) { if (v) { setPath(["eqprops", b.dataset.id], { _del: true }); touch(); if (eqp.cur && eqp.cur.id === b.dataset.id) eqp.cur = null; var sc = ov.querySelector(".modal").scrollTop; paint(); ov.querySelector(".modal").scrollTop = sc; } }); }
       else if (b.dataset.eqp === "out") eqpExport();
     });
     ov.addEventListener("change", function (e) {
