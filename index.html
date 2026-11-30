@@ -3281,14 +3281,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       (body ? "<table><thead>" + thead + "</thead><tbody>" + body + "</tbody></table>" : "<p>Rien à suivre : tous les agents ont atteint l'objectif, ou aucun extrait n'est importé.</p>") +
       '<div class="ft">' + nAg + " agent(s) à suivre" + (nOk ? " · " + nOk + " agent(s) ont atteint l'objectif (non listés)" : "") + ". Reste = objectif annuel moins toutes les heures de l'extrait. Orange : il reste des heures ; rouge : rien de fait sur ce thème.</div></body></html>";
   }
-  function fmpaFrame(cb) {
+  function fmpaFrame(cb, sc) {
     var fr = document.createElement("iframe");
     fr.style.cssText = "position:fixed;left:-3000px;top:0;width:1100px;height:900px;border:0"; document.body.appendChild(fr);
     fr.onload = function () { setTimeout(function () { cb(fr); }, 250); };
-    fr.srcdoc = fmpaDoc(view.exp || "Total", fmpaFrame.simple);
+    fr.srcdoc = fmpaDoc(sc || view.exp || "Total", fmpaFrame.simple);
   }
   /* image de l'export (canvas) puis PNG ou PDF généré ici même : une page, orientation adaptée automatiquement */
-  function fmpaCanvas(cb) {
+  function fmpaCanvas(cb, sc) {
     fmpaFrame(function (fr) {
       var d = fr.contentDocument, w = Math.ceil(d.body.scrollWidth), h = Math.ceil(d.body.scrollHeight);
       var xml = new XMLSerializer().serializeToString(d.documentElement);
@@ -3300,9 +3300,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       };
       img.onerror = function () { fr.remove(); toast("Création de l'export impossible.", true); };
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    });
+    }, sc);
   }
-  function fmpaName(ext) { return "suivi_FMPA_" + ((view.exp || "Total") === "Total" ? "toutes_equipes" : "equipe" + view.exp) + "_" + E.iso(E.todayUTC()) + "." + ext; }
+  function fmpaName(ext, sc) { sc = sc || view.exp || "Total"; return "suivi_FMPA_" + (sc === "Total" ? "toutes_equipes" : "equipe" + sc) + "_" + E.iso(E.todayUTC()) + "." + ext; }
   function saveBlob(b, name) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
   function fmpaPng() { fmpaFrame.simple = true; fmpaCanvas(function (c, w, h) { fmpaFrame.simple = false; c.toBlob(function (b) { saveBlob(b, fmpaName("png")); toast("Image enregistrée (" + w + " × " + h + ")."); }, "image/png"); }); }
   function fmpaPdf() {
@@ -3325,6 +3325,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
       }, "image/jpeg", 0.93);
     });
+  }
+  /* une image par équipe, toutes téléchargées d'un coup */
+  function fmpaAllPng() {
+    var teams = E.EQUIPES.filter(function (t) { var FF = E.fmpa(R, { equipe: t, all: "Non", noCap: true }); return FF.rows.some(function (it) { return it.P; }); }), n = 0;
+    if (!teams.length) { toast("Rien à exporter : aucune équipe n'a d'heures à suivre.", true); return; }
+    toast("Création de " + teams.length + " image(s)…");
+    (function next(i) {
+      if (i >= teams.length) { toast(n + " image(s) enregistrée(s) : une par équipe."); return; }
+      fmpaFrame.simple = true;
+      fmpaCanvas(function (c) {
+        fmpaFrame.simple = false;
+        c.toBlob(function (b) { saveBlob(b, fmpaName("png", teams[i])); n++; setTimeout(function () { next(i + 1); }, 450); }, "image/png");
+      }, teams[i]);
+    })(0);
   }
   function fmpaWord() {
     var sc = view.exp || "Total", teams = sc === "Total" ? E.EQUIPES : [sc], nf = function (v) { return String(Math.round(v * 10) / 10).replace(".", ","); }, groups = [], FF0 = null, nAg = 0, nOk = 0;
@@ -4492,7 +4506,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (a === "effcsv") { exportMenu("Effectifs", { pdf: function () { openEffExport("pdf"); }, xlsx: function () { openEffExport("xlsx"); }, csv: function () { openEffExport("csv"); }, print: function () { openEffExport("print"); }, d: { pdf: "Choix des colonnes et des agents", xlsx: "Mis en forme, avec couleurs", print: "Liste sur autant de pages que nécessaire" } }); return; }
     if (a === "fmpacsv") { fmpaCsv(); return; }
     if (a === "fmpaprint") { view.expMenu = false; render(true); printPage(); return; }
-    if (a === "fmpaout") { outMenu("Suivi FMPA — " + ((view.exp || "Total") === "Total" ? "toutes les équipes" : "équipe " + view.exp), [["🖼 Image simple (WhatsApp)", "Une image compacte avec les heures de chaque thème", fmpaPng], ["📄 PDF", "Tableau détaillé, une page", fmpaPdf], ["📝 Word", "Tableau modifiable (.docx)", fmpaWord], ["📊 Excel", "Avec les couleurs", fmpaXlsx], ["🖨 Imprimer", "Impression mise en forme", function () { printPage(); }]]); return; }
+    if (a === "fmpaout") { outMenu("Suivi FMPA — " + ((view.exp || "Total") === "Total" ? "toutes les équipes" : "équipe " + view.exp), [["🖼 Image de cette équipe", "Une image compacte avec les heures de chaque thème", fmpaPng], ["🖼🖼 Une image par équipe", "Toutes les équipes d'un clic, une image chacune (WhatsApp)", fmpaAllPng], ["📄 PDF", "Tableau détaillé, une page", fmpaPdf], ["📝 Word", "Tableau modifiable (.docx)", fmpaWord], ["📊 Excel", "Avec les couleurs", fmpaXlsx], ["🖨 Imprimer", "Impression mise en forme", function () { printPage(); }]]); return; }
     if (a === "expmenu") { view.expMenu = !view.expMenu; render(true); return; }
     if (a === "goctrl") { var cb = $("#ctrlbox"); if (cb) cb.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     if (a === "fmpapdf") { view.expMenu = false; render(true); fmpaPdf(); return; }
