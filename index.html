@@ -3947,6 +3947,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     A.forEach(function (a) { if (a.pl && (!a.cate || s.cate >= 2)) s.pl++; });
     return s;
   }
+  var EQP_MOVE = 14, EQP_FIX = {};
   var EQP_W = { n: 8, cate: 6, ca1e: 4, ce: 3, pl: 5, cod1: 2, inf: 3, sav: 2, fi: 2, f: 1 };
   function eqpCost(teams, asg) {
     var st = teams.map(function (t) { return eqpStat(asg[t]); }), c = 0;
@@ -3954,6 +3955,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var m = st.reduce(function (a, s) { return a + s[k]; }, 0) / st.length;
       st.forEach(function (s) { c += EQP_W[k] * (s[k] - m) * (s[k] - m); });
     });
+    teams.forEach(function (t) { asg[t].forEach(function (p) { if (!EQP_FIX[p.id] && String(p.equipe) !== t) c += EQP_MOVE; }); });
     return c;
   }
   function eqpCompute() {
@@ -3968,10 +3970,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (used[p.id]) { asg[used[p.id]].push(p); fixed[p.id] = 1; }
       else if (eqp.off && OFFG.indexOf(p.grade) >= 0) { if (teams.indexOf(String(p.equipe)) >= 0) { asg[String(p.equipe)].push(p); fixed[p.id] = 1; } else { out.push(p); fixed[p.id] = 1; } }
     });
+    EQP_FIX = fixed;
     var mov = pool.filter(function (p) { return !fixed[p.id]; });
     var rar = function (p) { var a = eqpAttr(p); return (a.cate ? 100 : 0) + (a.ca1e ? 60 : 0) + (a.ce ? 30 : 0) + (a.pl ? 20 : 0) + (a.inf ? 12 : 0) + (a.fi ? 8 : 0) + (a.cod1 ? 6 : 0) + (a.f ? 3 : 0); };
     mov.sort(function (a, b) { return rar(b) - rar(a) || a.nom.localeCompare(b.nom, "fr"); });
     mov.forEach(function (p) {
+      if (teams.indexOf(String(p.equipe)) >= 0) { asg[String(p.equipe)].push(p); return; }
       var best = null, bc = 1e18;
       teams.forEach(function (t) { asg[t].push(p); var c = eqpCost(teams, asg); asg[t].pop(); if (c < bc - 1e-9) { bc = c; best = t; } });
       asg[best].push(p);
@@ -4021,7 +4025,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return '<div class="eqp-a' + (cur ? "" : " chg") + '"><b>' + (p.id === S[t].chef ? "CHEF" : p.id === S[t].adj ? "ADJT" : (E.GRADE_ABBR[p.grade] || "")) + "</b><span>" + esc(p.nom) + "</span><i>" + eqpTags(p).join(" · ") + "</i></div>";
       }).join("") + "</div>";
     });
-    h += '</div><div class="eqp-leg small">Nom en rouge sur fond coloré = l\'agent change d\'équipe par rapport à aujourd\'hui.</div>';
+    var nch = 0; r.teams.forEach(function (t) { r.asg[t].forEach(function (p) { if (String(p.equipe) !== t) nch++; }); });
+    h += '</div><div class="eqp-leg small">Nom en rouge sur fond coloré = l\'agent change d\'équipe par rapport à aujourd\'hui. <b>' + nch + " agent(s) changent d'équipe</b> (le calcul garde chacun dans son équipe actuelle tant que l'équilibre le permet).</div>";
     h += '<div class="tw"><table class="mini eqp-tab"><thead><tr><th>Équipe</th><th>Effectif</th><th>CATE</th><th>CA1E</th><th>CE</th><th>PL utiles</th><th>COD 1</th><th>Inf.</th><th>SAV</th><th>FI</th><th>Femmes</th></tr></thead><tbody>' +
       r.teams.map(function (t) { var s = st[t]; return "<tr><td><b>Équipe " + t + "</b></td><td>" + s.n + "</td><td>" + s.cate + "</td><td>" + s.ca1e + "</td><td>" + s.ce + "</td><td>" + s.pl + "</td><td>" + s.cod1 + "</td><td>" + s.inf + "</td><td>" + s.sav + "</td><td>" + s.fi + "</td><td>" + s.f + "</td></tr>"; }).join("") + '</tbody></table></div>' +
       '</tbody></table></div><p class="small">PL utiles : un CATE n\'est compté comme conducteur poids lourd que si l\'équipe a au moins 2 CATE. CATE / CA1E / CE : chaque agent est compté une seule fois, dans sa qualification la plus haute.</p>' +
