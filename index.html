@@ -895,6 +895,24 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .eng-opt{display:grid;grid-template-columns:74px auto 1fr;align-items:center;gap:8px;background:none;border:0;border-radius:8px;padding:3px 8px 3px 4px;cursor:pointer;color:var(--text);font:inherit;text-align:left}
 .eng-opt:hover,.eng-opt.on{background:var(--accent-bg)}
 .eng-opt small{color:var(--muted);font-size:11.5px}
+/* v49 impression : pas de boutons d'appel, de suppression ni de flèches dans l'onglet Engins */
+@media print{.eng-tel a,.eng>.btn.danger,.eng-pick i,.eng-pop{display:none!important}.eng-g{display:block}.eng{break-inside:avoid;margin-bottom:10px}}
+
+/* v50 engins : affichage en lecture seule + réglages */
+.eng-v{gap:6px}
+.eng-t{margin:2px 0 0;font-size:17px;color:var(--text)}.eng-t small{font-size:inherit;color:var(--muted);font-weight:inherit}
+.eng-d{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:6px 0 0;align-items:center}
+.eng-d dt{font-size:12px;color:var(--muted)}.eng-d dd{margin:0;font-size:15px;font-weight:600}
+.eng-num{font-size:16px;letter-spacing:.02em}
+.eng-set{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.set-card .eng{background:var(--panel2)}
+
+/* v51 effectifs : colonnes centrées + bouton d'appel */
+@media(min-width:641px){.etab th:not(.stk),.etab td:not(.stk){text-align:center}.etab td:not(.stk) .chips{justify-content:center}.etab th:not(.stk){padding-left:12px}}
+.tel-c{display:inline-flex;gap:8px;align-items:center;white-space:nowrap}.tel-c .fi{flex:1;min-width:0}
+.tel-btn{padding:2px 8px;line-height:1.2}
+td .tel-c{justify-content:center}
+@media print{.tel-btn{display:none!important}}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -3019,13 +3037,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }).join("") + '<div class="side-logo"><img src="' + (LG.shield || LG.full || "") + '" alt="Vendée"></div>';
     $("#main").innerHTML = ({ som: rSom, alr: rAlr, eff: rEff, fiche: rFiche, eq: rEq, mon: rMon, mon1: rMon, mon2: rMon, mon3: rMon, mon4: rMon, fi: rFi, suivi: rSuivi, imp: rImp, glo: rGlo, eng: rEng }[tab] || rStage)(tab);
     document.querySelectorAll(".tw").forEach(function (el, i) { if (keep[i]) { el.scrollLeft = keep[i][0]; el.scrollTop = keep[i][1]; } });
-    window.scrollTo(0, y); pill(); $("#alw").innerHTML = alertsHdr();
+    window.scrollTo(0, y); fitTw(); pill(); $("#alw").innerHTML = alertsHdr();
     renderDrawer(keepDrawer);
     if (document.getElementById("impov")) refreshImp();
     if (set.open) renderSettings();
     if (sm.open) renderSyncModal();
     mobLabel();
   }
+  /* les tableaux ne dépassent jamais le bas de l'écran : leur barre de défilement horizontale reste toujours visible */
+  function fitTw() {
+    document.querySelectorAll(".tw").forEach(function (el) {
+      if (window.innerWidth <= 640) { el.style.maxHeight = ""; return; }
+      var top = el.getBoundingClientRect().top + (window.pageYOffset || 0);
+      el.style.maxHeight = Math.max(260, window.innerHeight - top - 14) + "px";
+    });
+  }
+  window.addEventListener("resize", fitTw);
   function head(title, sub, actions) {
     var a0 = actions || "";
     if (!/data-act="(fout|eqout|effcsv|fmpaout)"/.test(a0)) a0 += '<button class="btn primary" data-act="pout">⇧ Exporter / Imprimer</button>';
@@ -3351,7 +3378,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["dAdj", "Adjudant le", 0, function (p) { return p.dAdj || ""; }, function (p) { return esc(fd(p.dAdj)); }],
     ["dFmpa", "FMPA CATE le", 0, function (p) { return p.dFmpa || ""; }, function (p) { return esc(fd(p.dFmpa)); }],
     ["souhaite", "Souhaite monter", 0, function (p) { return p.souhaite || ""; }, function (p) { return esc(p.souhaite || ""); }],
-    ["tel", "Téléphone", 0, function (p) { return p.tel || ""; }, function (p) { return esc(p.tel || ""); }],
+    ["tel", "Téléphone", 0, function (p) { return p.tel || ""; }, function (p) { return p.tel ? '<span class="tel-c">' + esc(fmtTel(p.tel)) + telBtn(p.tel) + "</span>" : ""; }],
     ["mailPerso", "Mail perso", 0, function (p) { return (p.mailPerso || "").toLowerCase(); }, function (p) { return esc(p.mailPerso || ""); }],
     ["mailPro", "Mail pro", 0, function (p) { return (p.mailPro || "").toLowerCase(); }, function (p) { return esc(p.mailPro || ""); }],
     ["obs", "Observations", 0, function (p) { return p.obs || ""; }, function (p) { return '<span class="obs">' + esc(p.obs || "") + "</span>"; }]
@@ -3700,10 +3727,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function drawerHtml(p) {
     var D = function (lab, k, full) { return '<div class="' + (full ? "full" : "") + '"><label>' + lab + (({ dArr: p.ancCS, dFI: p.anciennete, dContrat: p.ancContrat })[k] ? ' <span class="small">(' + esc(({ dArr: p.ancCS, dFI: p.anciennete, dContrat: p.ancContrat })[k]) + ")</span>" : "") + "</label>" + fin(["people", p.id, k], p[k] || "", "date") + "</div>"; };
     var T = function (lab, k, extra) { return "<div><label>" + lab + "</label>" + fin(["people", p.id, k], p[k] || "", "text", extra) + "</div>"; };
+    var TC = function (lab, k) { return "<div><label>" + lab + '</label><span class="tel-c">' + fin(["people", p.id, k], fmtTel(p[k] || ""), "text", ' inputmode="tel" data-t="tel"') + telBtn(p[k]) + "</span></div>"; };
     var S2 = function (lab, k, opts) { return "<div><label>" + lab + "</label>" + fsel(["people", p.id, k], opts, p[k] || "") + "</div>"; };
     return '<div class="dh">' + avatar(p, "lg") + '<div class="t"><h3>' + esc(p.nom || "Nouvel agent") + '</h3><div class="small">' + esc(p.grade) + '</div><div id="dr-der" class="chips" style="margin-top:5px">' + derivedHtml(p) + '</div></div><button class="btn" data-act="closedrawer">✕</button></div>' +
       '<div class="db"><div class="dsec" style="margin-top:12px">Identité</div><div class="dgrid"><div><label>Nom</label>' + fin(["people", p.id, "nf"], p.nf || "") + "</div><div><label>Prénom</label>" + fin(["people", p.id, "pr"], p.pr || "") + "</div>" +
-      S2("Grade", "grade", E.GRADES) + T("Matricule", "mat") + S2("Sexe", "sexe", ["H", "F"]) + S2("Statut", "statut", E.STATUTS) + S2("Équipe", "equipe", E.EQUIPES) + S2("Type d'agent", "type", E.TYPES_AGENT) + T("Téléphone", "tel") + T("Tél. pro", "telPro") + T("Adresse", "adr") + T("Ville", "ville") + '<div class="full"><label>Mail perso</label>' + fin(["people", p.id, "mail"], p.mailPerso || "", "text", ' placeholder="adresse personnelle"') + '</div><div class="full"><label>Mail pro <span class="small">(automatique)</span></label><div class="small">' + esc(p.mailPro || "—") + "</div></div></div>" +
+      S2("Grade", "grade", E.GRADES) + T("Matricule", "mat") + S2("Sexe", "sexe", ["H", "F"]) + S2("Statut", "statut", E.STATUTS) + S2("Équipe", "equipe", E.EQUIPES) + S2("Type d'agent", "type", E.TYPES_AGENT) + TC("Téléphone", "tel") + TC("Tél. pro", "telPro") + T("Adresse", "adr") + T("Ville", "ville") + '<div class="full"><label>Mail perso</label>' + fin(["people", p.id, "mail"], p.mailPerso || "", "text", ' placeholder="adresse personnelle"') + '</div><div class="full"><label>Mail pro <span class="small">(automatique)</span></label><div class="small">' + esc(p.mailPro || "—") + "</div></div></div>" +
       '<div class="dsec">Qualifications obtenues</div>' + QUAL.map(function (q) { return '<div class="qrow"><span>' + q[1] + '<span class="el" data-el="' + q[2] + '">' + eligChip(p[q[2]], "éligible") + "</span></span>" + seg(["people", p.id, q[0]], YN, p[q[0]] || "") + "</div>"; }).join("") +
       '<div class="qrow"><span>FMPA CATE<span class="el" data-el="eFmpa">' + eligChip(p.eFmpa, "à faire") + '</span></span><span style="width:150px">' + fin(["people", p.id, "dFmpa"], p.dFmpa || "", "date") + "</span></div>" +
       '<div class="dsec">Dates clés</div><div class="dgrid">' + D("Date de naissance", "dNaiss") + D("Arrivée à la caserne", "dArr") + D("Début SPV (1er engagement)", "dFI") + D("Contrat signé le (valable 5 ans)", "dContrat") + D("Obtention grade Caporal", "dCpl") + D("Obtention grade Sergent", "dSgt") + D("Obtention grade Adjudant", "dAdj") + '</div><div id="dr-calc">' + calcHtml(p) + "</div>" + itrBlock(p) +
@@ -4243,6 +4271,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var ENG_DEF = [["e1", "VSAV"], ["e2", "VLOD"], ["e3", "CCR"]];
   function engKey(t) { var k = String(t || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (ENG_IC[k]) return k; return /^VSAV/.test(k) ? "VSAV" : /^FPTSR/.test(k) ? "FPTSR" : /^FPT/.test(k) ? "FPT" : /^(CCF)/.test(k) ? "CCF" : /^(CCR|CCRM|CCRL)/.test(k) ? "CCR" : /^(CCGC|CCS|CCI|CITERNE|CC)/.test(k) ? "CAMIONCITERNE" : /^(VSR|VID)/.test(k) ? "VSR" : /^(VTU|VPL)/.test(k) ? "VTU" : /^(EPA|EPS|BEA|BEC|EAS)/.test(k) ? "EPA" : /^VLHR/.test(k) ? "VLHR" : /^VLOD/.test(k) ? "VLOD" : /^(VL|VLCG|VLC)/.test(k) ? "VL" : ""; }
   function engIcon(t) { var m = engKey(t) || "VL"; return '<svg viewBox="0 0 200 110" aria-hidden="true">' + ENG_IC[m] + "</svg>"; }
+  function fmtTel(s) { var r = String(s || "").trim(), p = /^\+/.test(r) ? "+" : "", d = r.replace(/\D/g, ""); if (p && /^33/.test(d) && d.length === 11) return "+33 " + d.slice(2, 3) + " " + d.slice(3).replace(/(\d{2})(?=\d)/g, "$1 ").trim(); if (!p && d.length === 10) return d.replace(/(\d{2})(?=\d)/g, "$1 "); return r; }
+  /* plaque d'immatriculation française (SIV) : AA-123-AA, le tiret se met tout seul */
+  function fmtPlaque(s) {
+    var a = String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!/^[A-Z]{2}/.test(a)) return String(s || "").toUpperCase();
+    var o = a.slice(0, 2); if (a.length > 2) o += "-" + a.slice(2, 5); if (a.length > 5) o += "-" + a.slice(5, 7);
+    return o;
+  }
+  document.addEventListener("input", function (e) { var t = e.target; if (t && t.dataset && t.dataset.t === "im" && t.selectionStart === t.value.length) { var f = fmtPlaque(t.value); if (f !== t.value) t.value = f; } });
+  function telBtn(s) { var tl = String(s || "").replace(/[^\d+]/g, ""); return tl ? '<a class="btn sm tel-btn noprint" href="tel:' + tl + '" title="Appeler">📞</a>' : ""; }
   function engList() {
     var g = st.doc.eng, arr = [];
     if (g && typeof g === "object") Object.keys(g).forEach(function (id) { var x = g[id]; if (x && !x._del) arr.push({ id: id, t: x.t || "", n: x.n || "", im: x.im || "", tel: x.tel || "", o: typeof x.o === "number" ? x.o : 0 }); });
@@ -4258,13 +4296,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var other = (x.t && !inList) ? '<input class="gi" data-p="eng/' + x.id + '/t" value="' + esc(x.t === "Autre" ? "" : x.t) + '" placeholder="Nom du type d\'engin" style="margin-top:6px">' : "";
     return '<span class="eng-sel">' + btn + pop + "</span>" + other;
   }
+  /* Onglet « Engins » : simple visualisation (la modification se fait dans Paramètres > Caserne) */
   function rEng() {
     var l = engList();
-    return head("Engins", "", '<button class="btn primary" data-act="engadd">+ Ajouter un engin</button>') + '<p class="small" style="margin:0 0 12px">Les engins de la caserne : type, numéro, immatriculation et numéro de téléphone de la tablette embarquée. Tout se modifie directement dans les cases.</p>' +
+    return head("Engins", "", '<button class="btn" data-act="engedit">⚙ Modifier</button>') + '<p class="small" style="margin:0 0 12px">Les engins de la caserne : type, numéro, immatriculation et numéro de téléphone de la tablette embarquée. Pour les modifier : Paramètres › Caserne.</p>' +
       '<div class="eng-g">' + l.map(function (x) {
         var tl = String(x.tel).replace(/[^\d+]/g, "");
-        return '<div class="eng"><div class="eng-ic">' + engIcon(x.t) + '</div><div class="eng-f"><label><span>Type d\'engin</span>' + engPicker(x) + '</label><label><span>Numéro</span><input class="gi" data-p="eng/' + x.id + '/n" value="' + esc(x.n) + '" placeholder="N° d\'engin"></label><label><span>Immatriculation</span><input class="gi" data-p="eng/' + x.id + '/im" value="' + esc(x.im) + '" placeholder="AA-123-AA"></label><label><span>N° téléphone de la tablette</span><span class="eng-tel"><input class="gi" data-p="eng/' + x.id + '/tel" value="' + esc(x.tel) + '" placeholder="06 00 00 00 00" inputmode="tel">' + (tl ? '<a class="btn sm" href="tel:' + tl + '" title="Appeler">📞</a>' : "") + '</span></label></div><button class="btn sm ghost danger" data-act="engdel" data-id="' + x.id + '" title="Supprimer cet engin">✕</button></div>';
-      }).join("") + (l.length ? "" : '<div class="panel small">Aucun engin. Ajoute-en un avec « + Ajouter un engin ».</div>') + '</div>';
+        return '<div class="eng eng-v"><div class="eng-ic">' + engIcon(x.t) + '</div><h3 class="eng-t">' + esc(x.t || "Engin") + (x.n ? ' <small>' + esc(x.n) + "</small>" : "") + '</h3><dl class="eng-d"><dt>Immatriculation</dt><dd>' + (x.im ? esc(fmtPlaque(x.im)) : "—") + "</dd><dt>Tablette</dt><dd>" + (x.tel ? '<span class="eng-tel"><span class="eng-num">' + esc(fmtTel(x.tel)) + "</span>" + (tl ? '<a class="btn sm" href="tel:' + tl + '" title="Appeler">📞</a>' : "") + "</span>" : "—") + "</dd></dl></div>";
+      }).join("") + (l.length ? "" : '<div class="panel small">Aucun engin. Ajoute-les dans Paramètres › Caserne.</div>') + '</div>';
+  }
+  /* Paramètres > Caserne : ajout, modification et suppression des engins */
+  function engSettingsCard() {
+    var l = engList();
+    return '<div class="set-card"><h3>Engins de la caserne</h3><p class="d">Type (liste avec logos), numéro, immatriculation et numéro de téléphone de la tablette. Ils s\'affichent en lecture seule dans l\'onglet Engins.</p>' +
+      '<div class="eng-g eng-set">' + l.map(function (x) {
+        return '<div class="eng"><div class="eng-f"><label><span>Type d\'engin</span>' + engPicker(x) + '</label><label><span>Numéro</span><input class="gi" data-p="eng/' + x.id + '/n" value="' + esc(x.n) + '" placeholder="N° d\'engin"></label><label><span>Immatriculation</span><input class="gi" data-p="eng/' + x.id + '/im" value="' + esc(fmtPlaque(x.im)) + '" placeholder="AA-123-AA" data-t="im" autocapitalize="characters" autocomplete="off"></label><label><span>N° téléphone de la tablette</span><input class="gi" data-p="eng/' + x.id + '/tel" value="' + esc(fmtTel(x.tel)) + '" placeholder="06 00 00 00 00" inputmode="tel" data-t="tel"></label></div><button class="btn sm ghost danger" data-act="engdel" data-id="' + x.id + '" title="Supprimer cet engin">✕</button></div>';
+      }).join("") + (l.length ? "" : '<div class="small">Aucun engin.</div>') + '</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="engadd">+ Ajouter un engin</button></div></div>';
   }
 
   /* ---------- Paramètres (fenêtre à onglets, comme le Planning) ---------- */
@@ -4296,7 +4343,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="set-card"><h3>Apparence</h3>' + srow("Thème", '<select data-theme-sel>' + [["light", "Clair"], ["dark", "Sombre"], ["auto", "Automatique (selon le PC)"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === th ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>") + "</div>";
     } else if (set.tab === "cas") {
       body = '<div class="set-card"><h3>Caserne ouverte : ' + esc(CN()) + '</h3><p class="d">Chaque caserne a ses propres agents, équipes, stages et sa propre synchronisation GitHub. Les règles de calcul restent les mêmes.</p><div class="row"><button class="btn primary" data-act="casopen">🏛 Changer / gérer les casernes</button></div></div>' +
-        '<div class="set-card"><h3>Équipes de cette caserne</h3><p class="d">Noms des équipes séparés par des virgules (ex. 1,2,3,5,7 ou A,B,C,D). Les agents gardent leur équipe si elle existe encore dans la liste.</p>' + srow("Équipes", '<input class="fi" id="eqlist" value="' + esc(eqList().join(", ")) + '" style="width:100%;max-width:260px"> <button class="btn" data-act="eqsave">Enregistrer</button>') + "</div>";
+        '<div class="set-card"><h3>Équipes de cette caserne</h3><p class="d">Noms des équipes séparés par des virgules (ex. 1,2,3,5,7 ou A,B,C,D). Les agents gardent leur équipe si elle existe encore dans la liste.</p>' + srow("Équipes", '<input class="fi" id="eqlist" value="' + esc(eqList().join(", ")) + '" style="width:100%;max-width:260px"> <button class="btn" data-act="eqsave">Enregistrer</button>') + "</div>" + engSettingsCard();
     } else if (set.tab === "regles") {
       var RG0 = R.doc.cfg.regles || {};
       var rv = function (k) { var v = RG0[k]; return v === undefined || v === "" || v === null ? E.REGLES_DEF.filter(function (r) { return r[0] === k; })[0][3] : v; };
@@ -4614,7 +4661,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var f1 = e.target.closest("[data-fclear1]"); if (f1) { view.fil[f1.dataset.fclear1] = []; render(true); return; }
     var qv = e.target.closest("[data-qv]"); if (qv) { var qa = view.fil.qual, k0 = qv.dataset.qv, was = qa.indexOf(k0) >= 0 ? "oui" : qa.indexOf("!" + k0) >= 0 ? "non" : ""; view.fil.qual = qa.filter(function (x) { return x !== k0 && x !== "!" + k0; }); if (was !== qv.dataset.v) view.fil.qual.push(qv.dataset.v === "non" ? "!" + k0 : k0); render(true); return; }
     var wh = e.target.closest("[data-who]"); if (wh) { view.who = view.who === wh.dataset.who ? "" : wh.dataset.who; render(true); return; }
-    var op = e.target.closest("[data-open]"); if (op && !e.target.closest("[data-act]")) { view.sel = op.dataset.open; render(); return; }
+    var op = e.target.closest("[data-open]"); if (op && !e.target.closest("[data-act]") && !e.target.closest("a[href^='tel:']")) { view.sel = op.dataset.open; render(); return; }
     var t = e.target.closest("[data-tab],[data-act],[data-stab],[data-gf]"); if (!t) return;
     if (t.dataset.stab) { set.tab = t.dataset.stab; set.msg = ""; renderSettings(); return; }
     if (t.dataset.tab === "bkp") { openSettings("data"); return; }
@@ -4649,6 +4696,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (a === "fmpaxlsx") { view.expMenu = false; render(true); fmpaXlsx(); return; }
     if (a === "gloadd") { gloMaterialize(); var gl = gloList(), no = gl.length ? gl[gl.length - 1].o + 1 : 0; setPath(["glo", "g" + Date.now().toString(36)], { i: "", a: "", o: no, c: view.gf && view.gf !== "Tout" ? view.gf : "Autre" }); touch(); return; }
     if (a === "glodel") { var gid = t.dataset.id, gx = gloList().filter(function (z) { return z.id === gid; })[0]; ask({ title: "Supprimer cette ligne ?", msg: "« " + (gx && gx.i ? gx.i : "ligne vide") + (gx && gx.a ? " → " + gx.a : "") + " » sera retirée du glossaire. Vous pourrez la retrouver avec « Restaurer les lignes supprimées ».", ok: "Supprimer" }).then(function (v) { if (!v) return; gloMaterialize(); var old = st.doc.glo[gid] || {}; st.doc.glo[gid] = { i: gx ? gx.i : old.i, a: gx ? gx.a : old.a, o: gx ? gx.o : old.o, c: gx ? gx.c : old.c, _del: true }; touch(); }); return; }
+    if (a === "engedit") { openSettings("cas"); return; }
     if (a === "engpick") { view.engPop = view.engPop === t.dataset.id ? "" : t.dataset.id; render(); return; }
     if (a === "engset") { engMaterialize(); setPath(["eng", t.dataset.id, "t"], t.dataset.t); view.engPop = ""; touch(); return; }
     if (a === "engadd") { engMaterialize(); var el = engList(), eo = el.length ? el[el.length - 1].o + 1 : 0; setPath(["eng", "e" + Date.now().toString(36)], { t: "", n: "", im: "", tel: "", o: eo }); touch(); return; }
@@ -4719,6 +4767,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (pp[0] === "glo") gloMaterialize();
     if (pp[0] === "eng") engMaterialize();
     if (pp[0] === "people" && (pp[2] === "nf" || pp[2] === "pr")) { var rp = st.doc.people[pp[1]], pr0 = R.byId[pp[1]]; if (rp && pr0 && rp.nf === undefined && rp.pr === undefined) { setPath(["people", pp[1], "nf"], pr0.nf); setPath(["people", pp[1], "pr"], pr0.pr); } }
+    if (t.dataset.t === "tel") v = fmtTel(v);
+    if (t.dataset.t === "im") v = fmtPlaque(v);
     if (t.dataset.t === "n") v = v === "" ? "" : Number(String(v).replace(",", "."));
     if (t.dataset.t === "pct") { v = v === "" ? "" : Math.round(Number(String(v).replace(",", ".")) * 1e4) / 1e6; }
     setPath(t.dataset.p.split("/"), v); touch(!!t.closest("#drawerRoot"));
