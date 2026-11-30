@@ -971,6 +971,15 @@ td .tel-c{justify-content:center}
 @media(min-width:821px){.arch-n2 .arch-fiche{width:190px!important;padding-left:6px!important;padding-right:6px!important}}
 .arch-q{display:flex;margin-top:8px}.arch-q input{width:100%}
 .arch-q input{height:36px!important;font-size:14px!important;padding:0 12px!important}
+/* v65 menu colonnes par catégorie */
+.colmenu .colg{grid-column:1/-1;font-style:normal;font-size:11px;font-weight:800;color:var(--accent,#2a9d8f);border-top:1px solid var(--line2);padding-top:6px;margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
+.colmenu b+.colg{border-top:0;margin-top:0}
+.colmenu{max-height:75vh;overflow:auto}
+.colmenu .btn.sm{white-space:normal;width:100%;height:auto;min-height:32px}
+/* v66 proposition d'équipes : toutes les lignes de même hauteur, nom toujours au même endroit */
+.eqp-a{grid-template-rows:auto auto;align-items:baseline;min-height:46px;box-sizing:border-box;align-content:center}
+.eqp-a i:empty::before{content:"\00a0"}
+.eqp-a span{font-size:13px;font-weight:600}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -3386,7 +3395,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     var arrow = function (k) { return view.sort && view.sort.k === k ? (view.sort.d === 1 ? " ▲" : " ▼") : ""; };
     var h = head("Effectifs", "",
-      '<span class="colwrap"><button class="btn" data-act="colmenu">☷ Colonnes</button>' + (view.colmenu ? '<div class="colmenu"><b>Colonnes affichées</b>' + ECOLS.map(function (c) { return '<label><input type="checkbox" data-col="' + c[0] + '"' + (view.cols.indexOf(c[0]) >= 0 ? " checked" : "") + "> " + esc(c[1]) + "</label>"; }).join("") + '<button class="btn sm" data-act="colreset">Colonnes par défaut</button></div>' : "") + "</span>" +
+      '<span class="colwrap"><button class="btn" data-act="colmenu">☷ Colonnes</button>' + (view.colmenu ? '<div class="colmenu"><b>Colonnes affichées</b>' + colMenuBody() + '<button class="btn sm" data-act="colreset">↺ Revenir au défaut</button><button class="btn sm" data-act="colsetdef">★ Définir comme mon défaut</button>' + (hasUserDef() ? '<button class="btn sm" data-act="colorig">Défaut d\'origine</button>' : '') + '</div>' : "") + "</span>" +
       '<button class="btn" data-act="oxio">⇩ Import OXIO</button><button class="btn" data-act="oxliste" title="Copier-coller de la recherche d agents AGATT : équipe, grade, tél…">⇩ Import AGATT</button><button class="btn" data-act="addp">+ Ajouter un agent</button><button class="btn primary" data-act="effcsv">⇧ Exporter / Imprimer</button>') +
       '<div class="filters"><label class="search"><input id="effq" placeholder="Nom ou matricule…" value="' + esc(view.eff) + '"></label>' +
       mfil("statut", "Statut", E.STATUTS.map(function (x) { return [x, x, cnt(x)]; }).filter(function (c) { return c[2] > 0; })) +
@@ -3447,7 +3456,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["mailPro", "Mail pro", 0, function (p) { return (p.mailPro || "").toLowerCase(); }, function (p) { return esc(p.mailPro || ""); }],
     ["obs", "Observations", 0, function (p) { return p.obs || ""; }, function (p) { return '<span class="obs">' + esc(p.obs || "") + "</span>"; }]
   ];
-  function defCols() { return ECOLS.filter(function (c) { return c[2]; }).map(function (c) { return c[0]; }); }
+  function origCols() { return ECOLS.filter(function (c) { return c[2]; }).map(function (c) { return c[0]; }); }
+  function hasUserDef() { try { var v = JSON.parse(localStorage.getItem("suivi_cols_def")); return Array.isArray(v) && v.length > 0; } catch (x) { return false; } }
+  function defCols() { try { var v = JSON.parse(localStorage.getItem("suivi_cols_def")); if (Array.isArray(v) && v.length) return v.filter(function (k) { return ECOLS.some(function (c) { return c[0] === k; }); }); } catch (x) { } return origCols(); }
+  var COLGRP = [["Identité", ["mat", "sexe", "dNaiss"]], ["Poste", ["statut", "equipe", "type"]], ["Contrat et ancienneté", ["dContrat", "dArr", "dFI", "anciennete", "ancGrade"]], ["Grades et montée", ["dCpl", "dSgt", "dAdj", "souhaite"]], ["Qualifications", ["quals", "qualsF", "elig", "eligN1", "dFmpa"]], ["Contact", ["tel", "mailPerso", "mailPro"]], ["Divers", ["obs"]]];
+  function colMenuBody() {
+    var seen = {}, lab = function (c) { return '<label><input type="checkbox" data-col="' + c[0] + '"' + (view.cols.indexOf(c[0]) >= 0 ? " checked" : "") + "> " + esc(c[1]) + "</label>"; }, out = "";
+    COLGRP.forEach(function (g) { var cs = g[1].map(function (k) { return ECOLS.filter(function (c) { return c[0] === k; })[0]; }).filter(Boolean); if (!cs.length) return; cs.forEach(function (c) { seen[c[0]] = 1; }); out += '<i class="colg">' + g[0] + "</i>" + cs.map(lab).join(""); });
+    var rest = ECOLS.filter(function (c) { return !seen[c[0]]; }); if (rest.length) out += '<i class="colg">Autres</i>' + rest.map(lab).join("");
+    return out;
+  }
   function loadCols() { try { var v = JSON.parse(localStorage.getItem("suivi_cols")); if (Array.isArray(v) && v.length) { if (!localStorage.getItem("suivi_cols_v2")) { localStorage.setItem("suivi_cols_v2", "1"); if (v.indexOf("quals") >= 0 && v.indexOf("qualsF") < 0) v.splice(v.indexOf("quals") + 1, 0, "qualsF"); } return v; } } catch (x) { } return defCols(); }
   function saveCols() { try { localStorage.setItem("suivi_cols", JSON.stringify(view.cols)); } catch (x) { } }
   /* ---------- export compact du suivi FMPA : une page, tableau détaillé (comme l'écran) ---------- */
@@ -3746,7 +3764,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function pagePdf(portrait) { if (portrait === undefined) portrait = isPortrait(); htmlPdf(pageHtml(portrait), !portrait, (tab || "page") + "_" + E.iso(E.todayUTC()) + ".pdf"); }
   /* menu d'export unique : toujours PDF, Excel, CSV, Imprimer (on ne garde que ce qui existe pour la page) */
   function exportMenu(title, h) {
-    var L = [["pdf", "📄 PDF", "Document A4, plusieurs pages si besoin"], ["xlsx", "📊 Excel", "Tableau .xlsx"], ["csv", "📄 CSV", "Pour un autre logiciel"], ["print", "🖨 Imprimer", "Impression mise en forme"]], it = [];
+    var L = [["pdf", "📄 PDF", "Document A4, plusieurs pages si besoin"], ["xlsx", "📊 Excel", "Tableau .xlsx"], ["csv", "📄 CSV", "Pour un autre logiciel"], ["png", "🖼 Image", "Image PNG à envoyer ou insérer"], ["print", "🖨 Imprimer", "Impression mise en forme"]], it = [];
     L.forEach(function (l) { if (h[l[0]]) it.push([l[1], (h.d && h.d[l[0]]) || l[2], h[l[0]]]); });
     outMenu(title, it);
   }
@@ -4005,10 +4023,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     h += '</div><div class="eqp-leg small">Fond coloré = l\'agent change d\'équipe par rapport à aujourd\'hui.</div>';
     h += '<div class="tw"><table class="mini eqp-tab"><thead><tr><th>Équipe</th><th>Effectif</th><th>CATE</th><th>CA1E</th><th>CE</th><th>PL utiles</th><th>COD 1</th><th>Inf.</th><th>SAV</th><th>FI</th><th>Femmes</th></tr></thead><tbody>' +
       r.teams.map(function (t) { var s = st[t]; return "<tr><td><b>Équipe " + t + "</b></td><td>" + s.n + "</td><td>" + s.cate + "</td><td>" + s.ca1e + "</td><td>" + s.ce + "</td><td>" + s.pl + "</td><td>" + s.cod1 + "</td><td>" + s.inf + "</td><td>" + s.sav + "</td><td>" + s.fi + "</td><td>" + s.f + "</td></tr>"; }).join("") + '</tbody></table></div>' +
-      '<p class="small">PL utiles : un CATE n\'est compté comme conducteur poids lourd que si l\'équipe a au moins 2 CATE. CATE / CA1E / CE : chaque agent est compté une seule fois, dans sa qualification la plus haute.</p>' +
+      '</tbody></table></div><p class="small">PL utiles : un CATE n\'est compté comme conducteur poids lourd que si l\'équipe a au moins 2 CATE. CATE / CA1E / CE : chaque agent est compté une seule fois, dans sa qualification la plus haute.</p>' +
       (r.exc && r.exc.length ? '<p class="small"><b>Exclus de la proposition :</b> ' + r.exc.map(function (p) { return esc(p.nom); }).join(", ") + "</p>" : "") +
       (r.out.length ? '<p class="small"><b>Non répartis (officiers hors des équipes choisies) :</b> ' + r.out.map(function (p) { return esc(p.nom); }).join(", ") + "</p>" : "");
     return h;
+  }
+  function eqpDocHtml() {
+    var css = stripMedia(Array.prototype.map.call(document.querySelectorAll("style"), function (x) { return x.textContent; }).join("\n"));
+    var over = "html,body{background:#fff!important;color:#1c2b33;margin:0;overflow:hidden!important}html{scrollbar-width:none}body{padding:14px;width:860px;box-sizing:border-box}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.eqp-col,.eqp-a{break-inside:avoid}.tw{max-height:none!important;overflow:visible!important}";
+    return '<!DOCTYPE html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><style>' + css + "</style><style>" + over + '</style></head><body><div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">' + (shieldSrc() ? '<img src="' + shieldSrc() + '" style="height:42px">' : "") + "<div><b>CS " + esc(CN()) + " · Proposition de répartition des équipes</b><br><span class=\"small\">Édité le " + esc(fd(E.iso(E.todayUTC()))) + "</span></div></div>" + eqpResHtml() + "</body></html>";
+  }
+  function eqpExport() {
+    if (!eqp.res) return;
+    var day = E.iso(E.todayUTC());
+    exportMenu("Proposition d'équipes", {
+      pdf: function () { docCanvas(eqpDocHtml(), 860, function (c, w, h) { pdfFromCanvas(c, w, h, "proposition_equipes_" + day + ".pdf"); }); },
+      xlsx: eqpXlsx,
+      png: function () { docCanvas(eqpDocHtml(), 860, function (c) { c.toBlob(function (b) { saveBlob(b, "proposition_equipes_" + day + ".png"); toast("Image téléchargée."); }, "image/png"); }); },
+      print: function () { printHtml(eqpDocHtml().replace("</style></head>", "@page{size:A4 landscape;margin:9mm}body{width:auto!important}</style></head>")); },
+      d: { pdf: "Document A4 (une page)", xlsx: "Équipes + tableau d'équilibre", png: "Image de la proposition", print: "Impression en paysage" }
+    });
   }
   function eqpXlsx() {
     var r = eqp.res; if (!r) return; var S = eqp.sel;
@@ -4036,7 +4070,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="eqp-sel">' + E.EQUIPES.map(function (t) { var s = eqp.sel[t]; return '<div class="eqp-row"><label class="eqp-on"><input type="checkbox" data-eqp-on="' + t + '"' + (s.on ? " checked" : "") + "> Équipe " + t + '</label><label><span>Chef</span><select data-eqp-c="' + t + '">' + opt(s.chef) + '</select></label><label><span>Adjoint</span><select data-eqp-a="' + t + '">' + opt(s.adj) + "</select></label></div>"; }).join("") + "</div>" +
         '<div class="eqp-ex"><b>Exclus de la proposition</b> <span class="small">(agents qui ne doivent être dans aucune équipe, ex. SPP — liste mémorisée)</span><div class="eqp-chips">' + (eqp.ex.length ? eqp.ex.map(function (id) { var p = R.byId[id]; return p ? '<button type="button" class="eqp-chip" data-eqp-rm="' + id + '">' + esc(p.nom) + " ✕</button>" : ""; }).join("") : '<span class="small">Personne.</span>') + '</div><select data-eqp-add="1"><option value="">+ Exclure un agent…</option>' + act.filter(function (p) { return eqp.ex.indexOf(p.id) < 0; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, "fr"); }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.nom + (p.type && p.type !== "SPV" ? " (" + p.type + ")" : "")) + "</option>"; }).join("") + "</select></div>" +
         '<label class="eqp-o"><input type="checkbox" data-eqp-off="1"' + (eqp.off ? " checked" : "") + "> Garder les officiers dans leur équipe actuelle</label>" +
-        '<div class="row"><button class="btn primary" data-eqp="go">Calculer la proposition</button>' + (eqp.res ? '<button class="btn" data-eqp="xl">⇩ Télécharger (Excel)</button>' : "") + '<button class="btn" data-eqp="close">Fermer</button></div><div id="eqpres">' + eqpResHtml() + "</div></div>";
+        '<div class="row"><button class="btn primary" data-eqp="go">Calculer la proposition</button>' + (eqp.res ? '<button class="btn primary" data-eqp="out">⇧ Exporter / Imprimer</button>' : "") + '<button class="btn" data-eqp="close">Fermer</button></div><div id="eqpres">' + eqpResHtml() + "</div></div>";
     }
     paint();
     ov.addEventListener("click", function (e) {
@@ -4047,6 +4081,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (b.dataset.eqp === "close") ov.remove();
       else if (b.dataset.eqp === "go") { if (eqpCompute()) { var sc = ov.querySelector(".modal").scrollTop; paint(); var res = ov.querySelector("#eqpres"); if (res) res.scrollIntoView({ behavior: "smooth", block: "start" }); } }
       else if (b.dataset.eqp === "xl") eqpXlsx();
+      else if (b.dataset.eqp === "out") eqpExport();
     });
     ov.addEventListener("change", function (e) {
       var t = e.target;
@@ -4792,6 +4827,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (a === "parcours") { openParcours(); return; }
     if (a === "oxifi") { openOxio("fi"); return; }
     if (a === "colmenu") { view.colmenu = !view.colmenu; render(true); return; }
+    if (a === "colsetdef") { try { localStorage.setItem("suivi_cols_def", JSON.stringify(view.cols)); } catch (x) { } toast("Cette sélection est maintenant ton défaut."); render(true); return; }
+    if (a === "colorig") { try { localStorage.removeItem("suivi_cols_def"); } catch (x) { } view.cols = origCols(); saveCols(); toast("Défaut d'origine rétabli."); render(true); return; }
     if (a === "colreset") { view.cols = defCols(); saveCols(); render(true); return; }
     if (a === "effcsv") { exportMenu("Effectifs", { pdf: function () { openEffExport("pdf"); }, xlsx: function () { openEffExport("xlsx"); }, csv: function () { openEffExport("csv"); }, print: function () { openEffExport("print"); }, d: { pdf: "Choix des colonnes et des agents", xlsx: "Mis en forme, avec couleurs", print: "Liste sur autant de pages que nécessaire" } }); return; }
     if (a === "fmpacsv") { fmpaCsv(); return; }
