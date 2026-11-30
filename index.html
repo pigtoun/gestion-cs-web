@@ -753,11 +753,19 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 }
 /* v34 téléphone : tous les boutons Oui / Non ont exactement la même taille partout */
 @media(max-width:820px){
- .seg{display:inline-flex!important;width:auto!important;flex:none}
+ .seg{display:flex!important;width:102px!important;max-width:100%;box-sizing:border-box}
  .seg button,
- .mrow:not(.mh)>:nth-child(5) .seg button,.mrow:not(.mh)>:nth-child(6) .seg button{flex:none!important;width:76px!important;min-width:76px!important;height:36px!important;padding:0!important;font-size:14px!important;line-height:1}
- .mrow:not(.mh)>:nth-child(5) .seg,.mrow:not(.mh)>:nth-child(6) .seg{display:inline-flex!important;width:auto!important}
+ .mrow:not(.mh)>:nth-child(5) .seg button,.mrow:not(.mh)>:nth-child(6) .seg button{flex:1 1 0!important;width:auto!important;min-width:0!important;height:36px!important;padding:0!important;font-size:14px!important;line-height:1}
+ .mrow:not(.mh)>:nth-child(5) .seg,.mrow:not(.mh)>:nth-child(6) .seg{display:flex!important;width:102px!important}
  .t2 select,.t2 input.fi,.mrow select,.mrow input{height:36px!important;font-size:14px}
+}
+
+/* v35 données à renseigner : sous-groupes, 2 colonnes */
+.set-card .reqh{margin:14px 0 4px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:820px){
+ .set-card .reqgrid{grid-template-columns:1fr 1fr!important;gap:0 8px}
+ .set-card .reqf{font-size:14px;padding:6px 0;display:flex;align-items:center;gap:8px;line-height:1.2}
+ .set-card .reqf input{width:20px;height:20px;flex:none;margin:0}
 }
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
@@ -3495,7 +3503,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         srow("Année de référence", inp(["cfg", "annee"], R.doc.cfg.annee, "number", "", ' data-t="n"')) +
         srow("Quota de sous-officiers", inp(["cfg", "quota"], R.doc.cfg.quota === "" || R.doc.cfg.quota == null ? "" : Math.round(Number(R.doc.cfg.quota) * 1000) / 10, "number", "", ' step="1" min="0" max="100" style="width:80px" data-t="pct"') + " %") +
         "</div>" +
-        '<div class="set-card"><h3>Données à renseigner</h3><p class="d">Une alerte s\'affiche dans Effectifs quand un agent (hors inactif / double affectation) n\'a pas l\'une de ces données.</p>' + '<div class="reqgrid">' + REQF.map(function (r) { return '<label class="reqf"><input type="checkbox" data-req="' + r[0] + '"' + (reqList().indexOf(r[0]) >= 0 ? " checked" : "") + "> " + r[1] + "</label>"; }).join("") + "</div></div>" +
+        '<div class="set-card"><h3>Données à renseigner</h3><p class="d">Une alerte s\'affiche dans Effectifs quand un agent (hors inactif / double affectation) n\'a pas l\'une de ces données.</p>' + [["👤 Identité", ["nf", "pr", "sexe", "dNaiss", "mat"]], ["🚒 Pompier", ["grade", "statut", "equipe", "type", "dArr", "dFI", "dContrat"]], ["🏠 Civil / contact", ["tel", "telPro", "adr", "ville", "mailPerso"]]].map(function (g) { return '<h4 class="reqh">' + g[0] + '</h4><div class="reqgrid">' + g[1].map(function (k) { var r = REQF.filter(function (x) { return x[0] === k; })[0]; return r ? '<label class="reqf"><input type="checkbox" data-req="' + r[0] + '"' + (reqList().indexOf(r[0]) >= 0 ? " checked" : "") + "> " + r[1] + "</label>" : ""; }).join("") + "</div>"; }).join("") + "</div>" +
         '<div class="set-card"><h3>Apparence</h3>' + srow("Thème", '<select data-theme-sel>' + [["light", "Clair"], ["dark", "Sombre"], ["auto", "Automatique (selon le PC)"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === th ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>") + "</div>";
     } else if (set.tab === "regles") {
       var RG0 = R.doc.cfg.regles || {};
