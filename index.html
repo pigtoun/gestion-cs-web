@@ -2371,7 +2371,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (fl.statut.length && fl.statut.indexOf(p.statut) < 0) return false;
     if (fl.equipe.length && fl.equipe.indexOf(String(p.equipe)) < 0) return false;
     if (fl.grade.length && fl.grade.indexOf(p.grade) < 0) return false;
-    if (fl.qual && fl.qual.length && !fl.qual.every(function (q) { return p[q] === "Oui"; })) return false;
+    if (fl.qual && fl.qual.length && !fl.qual.every(function (q) { return q.charAt(0) === "!" ? p[q.slice(1)] !== "Oui" : p[q] === "Oui"; })) return false;
     if (fl.alerte.length) { var pa = pAl(p); if (!fl.alerte.some(function (k) { return pa.indexOf(k) >= 0; })) return false; }
     return true;
   }
@@ -2405,7 +2405,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       mfil("statut", "Statut", E.STATUTS.map(function (x) { return [x, x, cnt(x)]; }).filter(function (c) { return c[2] > 0; })) +
       mfil("equipe", "Équipe", E.EQUIPES.map(function (t) { return [t, "Équipe " + t, named.filter(function (p) { return String(p.equipe) === t; }).length]; })) +
       mfil("grade", "Grade", E.GRADES.map(function (g) { return [g, g, named.filter(function (p) { return p.grade === g; }).length]; }).filter(function (c) { return c[2] > 0; })) +
-      mfil("qual", "Qualification", QUAL.map(function (q) { return [q[0], q[1], named.filter(function (p) { return p[q[0]] === "Oui"; }).length]; })) +
+      mfil("qual", "Qualification", QUAL.reduce(function (a, q) { a.push([q[0], q[1] + " : oui", named.filter(function (p) { return p[q[0]] === "Oui"; }).length]); a.push(["!" + q[0], q[1] + " : non", named.filter(function (p) { return p[q[0]] !== "Oui"; }).length]); return a; }, [])) +
       mfil("alerte", "Alertes", ALOPTS.map(function (o) { return [o[0], o[1], named.filter(function (p) { return pAl(p).indexOf(o[0]) >= 0; }).length]; }).filter(function (c) { return c[2] > 0; })) +
       (fl.statut.length + fl.equipe.length + fl.grade.length + fl.alerte.length + (fl.qual || []).length ? '<button class="btn sm ghost" data-fclear="1">✕ Effacer les filtres</button>' : "") +
       '<span class="small" style="margin-left:auto">' + list.length + " agent(s) affiché(s)</span></div>" +
@@ -2425,7 +2425,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var ECOLS = [
     ["mat", "Matricule", 1, function (p) { return p.mat || ""; }, function (p) { return esc(p.mat || ""); }],
     ["statut", "Statut", 1, function (p) { return p.statut || ""; }, function (p) { return '<span class="chip" style="background:' + (SCOL[p.statut] || "var(--s-ina)") + ';color:#fff">' + esc(p.statut || "—") + "</span>"; }],
-    ["equipe", "Éq.", 1, function (p) { return p.equipe || ""; }, function (p) { return p.equipe ? '<span class="chip info">' + esc(p.equipe) + "</span>" : '<span class="small">—</span>'; }],
+    ["equipe", "Équipe", 1, function (p) { return p.equipe || ""; }, function (p) { return p.equipe ? '<span class="chip info">' + esc(p.equipe) + "</span>" : '<span class="small">—</span>'; }],
     ["type", "Type", 1, function (p) { return p.type || ""; }, function (p) { return esc(p.type || ""); }],
     ["sexe", "Sexe", 0, function (p) { return p.sexe || ""; }, function (p) { return esc(p.sexe || ""); }],
     ["dNaiss", "Naissance", 1, function (p) { return p.dNaiss || ""; }, function (p) { return p.dNaiss ? '<div class="cell2"><span>' + esc(fd(p.dNaiss)) + "</span>" + (p.age != null ? '<span class="small">' + p.age + " ans</span>" : "") + "</div>" : '<span class="small">—</span>'; }],
@@ -3385,7 +3385,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (t.id === "vall") { view.all = t.value; recompute(); render(); return; }
     if (t.id === "effq") { view.eff = t.value; render(true); return; }
     if (t.id === "fexp") { view.exp = t.value; return; }
-    if (t.dataset && t.dataset.fv) { var arr = view.fil[t.dataset.fv], ix2 = arr.indexOf(t.value); if (t.checked && ix2 < 0) arr.push(t.value); else if (!t.checked && ix2 >= 0) arr.splice(ix2, 1); render(true); return; }
+    if (t.dataset && t.dataset.fv) { var arr = view.fil[t.dataset.fv], ix2 = arr.indexOf(t.value); if (t.checked && ix2 < 0) { var opp = t.value.charAt(0) === "!" ? t.value.slice(1) : "!" + t.value, io = t.dataset.fv === "qual" ? arr.indexOf(opp) : -1; if (io >= 0) arr.splice(io, 1); arr.push(t.value); } else if (!t.checked && ix2 >= 0) arr.splice(ix2, 1); render(true); return; }
     if (t.dataset && t.dataset.eqs) { var ar2 = view.eqShow, i3 = ar2.indexOf(t.value); if (t.checked && i3 < 0) ar2.push(t.value); else if (!t.checked && i3 >= 0) ar2.splice(i3, 1); render(true); return; }
     if (t.dataset && t.dataset.col) { var cc = t.dataset.col, ix = view.cols.indexOf(cc); if (ix >= 0) view.cols.splice(ix, 1); else view.cols = ECOLS.map(function (c) { return c[0]; }).filter(function (k) { return k === cc || view.cols.indexOf(k) >= 0; }); saveCols(); render(true); return; }
     if (t.id === "importfile") { importFile(t.files[0]); t.value = ""; return; }
