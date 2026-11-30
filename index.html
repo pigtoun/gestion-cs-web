@@ -615,6 +615,28 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
  .nav-ft{flex-direction:row;margin:4px 14px 8px;padding:0 0 10px;border-top:0;border-bottom:1px solid var(--line);gap:8px}
  .nav-act{flex:1;text-align:center;padding:10px 6px;font-size:13.5px}
 }
+/* v24 : menus de filtres en feuille du bas sur téléphone */
+@media(max-width:820px){
+ .mfp,.mfp.right{position:fixed!important;left:10px!important;right:10px!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important;width:auto!important;min-width:0!important;max-height:65vh!important;z-index:90!important;border-radius:16px!important;padding:10px!important;box-shadow:0 -8px 40px rgba(10,25,32,.35),0 0 0 100vmax rgba(10,25,32,.35)!important}
+ .mfp label{padding:11px 10px;font-size:15px}
+ .mfp .btn{height:44px}
+}
+/* v25 : Montée en grade, cartes propres sur téléphone */
+@media(max-width:820px){
+ .mgrp-h{flex-direction:column;align-items:flex-start!important;gap:8px;padding:12px 14px!important}
+ .mgrp-t{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:15px!important;line-height:1.25}
+ .mgrp-t span,.mgrp-t b{white-space:nowrap}
+ .mgrp-h .chips{display:flex;flex-wrap:wrap;gap:6px}
+ .mrow:not(.mh){grid-template-columns:1fr 1fr!important;gap:10px 12px!important;padding:14px!important}
+ .mrow:not(.mh)>:nth-child(4){grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 10px;background:var(--panel2);border-radius:10px}
+ .mrow:not(.mh)>:nth-child(4)::before{margin:0!important}
+ .mrow:not(.mh)>:nth-child(5),.mrow:not(.mh)>:nth-child(6){grid-column:auto;display:flex;flex-direction:column}
+ .mrow:not(.mh)>:nth-child(5) .seg,.mrow:not(.mh)>:nth-child(6) .seg{display:flex;width:100%}
+ .mrow:not(.mh)>:nth-child(5) .seg button,.mrow:not(.mh)>:nth-child(6) .seg button{flex:1;height:40px;font-size:14.5px}
+ .mrow:not(.mh)>:nth-child(7){margin-top:2px}
+ .mrow:not(.mh)>:nth-child(7) .btn{width:100%;height:46px;font-size:15.5px;font-weight:700;background:var(--green,#2E9D6B);color:#fff;border-color:transparent}
+}
+@media(min-width:821px){.t2 th,.t2 td{padding-left:6px!important;padding-right:6px!important}.t2 td input.fi{min-width:0}}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -1052,7 +1074,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     people.forEach(function (p, i) {
       p.row = 6 + i;
       p.actif = (p.statut === "Double Affectation" || p.statut === "Inactif" || p.statut === "") ? "Non" : "Oui";
-      if (!p.cod) { var fr0 = (doc.fi || {})[p.id], cs0 = fr0 && fr0.m && fr0.m.codvsav; if (cs0 && cs0.s === "Fait") p.cod = "Oui"; }
       var nb = parseISO(p.dNaiss); p.age = nb ? datedif(nb, today).y : null;
       Object.assign(p, eligibilities(p, A));
       p.anciennete = ancText(p.dFI, today);
@@ -2737,7 +2758,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     saveBlob(XlsxW.build([{ name: "Effectifs", rows: rows, cols: [28].concat(cols.map(function (c) { return wide[c[0]] || 16; })), freeze: [4, 1], heights: { 3: 32 } }]), "effectifs_" + day + ".xlsx"); toast("Excel exporté.");
   }
   function drawerHtml(p) {
-    var D = function (lab, k, full) { return '<div class="' + (full ? "full" : "") + '"><label>' + lab + "</label>" + fin(["people", p.id, k], p[k] || "", "date") + "</div>"; };
+    var D = function (lab, k, full) { return '<div class="' + (full ? "full" : "") + '"><label>' + lab + (({ dArr: p.ancCS, dFI: p.anciennete, dContrat: p.ancContrat })[k] ? ' <span class="small">(' + esc(({ dArr: p.ancCS, dFI: p.anciennete, dContrat: p.ancContrat })[k]) + ")</span>" : "") + "</label>" + fin(["people", p.id, k], p[k] || "", "date") + "</div>"; };
     var T = function (lab, k, extra) { return "<div><label>" + lab + "</label>" + fin(["people", p.id, k], p[k] || "", "text", extra) + "</div>"; };
     var S2 = function (lab, k, opts) { return "<div><label>" + lab + "</label>" + fsel(["people", p.id, k], opts, p[k] || "") + "</div>"; };
     return '<div class="dh">' + avatar(p, "lg") + '<div class="t"><h3>' + esc(p.nom || "Nouvel agent") + '</h3><div class="small">' + esc(p.grade) + '</div><div id="dr-der" class="chips" style="margin-top:5px">' + derivedHtml(p) + '</div></div><button class="btn" data-act="closedrawer">✕</button></div>' +
@@ -2778,7 +2799,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var A = R.A, fx = function (v) { return v ? esc(fd(v)) : "—"; }, x = function (v) { return v === undefined || v === null || v === "" ? "—" : esc(v); };
     var dl = function (rows) { return "<dl>" + rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>"; };
     var fiR = R.fi.filter(function (r) { return r.id === p.id; })[0], fm = (F.rows || []).filter(function (it) { return it.P && it.P.id === p.id; })[0];
-    var mont = p.mL && p.mL !== "" ? (p.mL === "REFUS" ? "Ne souhaite pas monter" : (({ RED: "En retard", ORANGE: "À surveiller", YELLOW: "Éligible", GREY: "À venir" })[p.mL] || "") + (mTo(p.grade) ? " → " + mTo(p.grade) : "")) : "";
+    var mont = p.mL && p.mL !== "" ? (p.mL === "REFUS" ? "Ne souhaite pas monter" : (({ RED: "En retard", ORANGE: "À surveiller", YELLOW: "Éligible", GREY: "À venir" })[p.mL] || "") + (mRetCpl(p) ? " → retour Sapeur de 1ère classe" : mTo(p.grade) ? " → " + mTo(p.grade) : "")) : "";
     var chips = '<span class="c s" style="background:' + (PEDCOL[p.statut] || "#8a99a2") + '">' + x(p.statut) + "</span>" + (p.equipe ? '<span class="c">Équipe ' + esc(p.equipe) + "</span>" : "") + (p.type ? '<span class="c">' + esc(p.type) + "</span>" : "") + (p.age !== null && p.age !== undefined ? '<span class="c">' + p.age + " ans</span>" : "") +
       (p.cNiv === "RED" ? '<span class="c r">Contrat échu</span>' : p.cNiv === "ORANGE" ? '<span class="c o">Contrat à renouveler</span>' : "") + (R.equipes[p.equipe] && R.equipes[p.equipe].chef === p.id ? '<span class="c g">Chef d\'équipe</span>' : R.equipes[p.equipe] && R.equipes[p.equipe].adj === p.id ? '<span class="c g">Adjoint</span>' : "");
     var FORM = ["fin0", "fora", "moni"], items = QUAL.map(function (qq) { return { k: qq[0], l: qq[1], on: p[qq[0]] === "Oui", e: p[qq[2]] }; });
@@ -2794,10 +2815,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return '<div class="ped"><div class="ph">' + (LG.shield ? '<img src="' + LG.shield + '">' : "") + '<div class="t">Fiche agent — CS La Verrie<small>Édité le ' + esc(fd(E.iso(E.todayUTC()))) + "</small></div></div>" +
       '<div class="id"><div class="av" style="background:' + (PEDCOL[p.statut] || "#8a99a2") + '">' + esc(initials(p.nom)) + '</div><div><h2>' + esc(p.nom) + '</h2><div class="sb">' + esc(p.grade) + (p.mat ? " · matricule " + esc(p.mat) : "") + '</div><div class="chs">' + chips + "</div></div></div>" +
       '<div class="cols"><div class="bx"><h3>Identité et contact</h3>' + dl([["Naissance", p.dNaiss ? fx(p.dNaiss) + (p.age != null ? " (" + p.age + " ans)" : "") : "—"], ["Sexe", x(p.sexe)], ["Adresse", x(p.adr)], ["Ville", x(p.ville)], ["Téléphone", x(p.tel)], ["Tél. pro", x(p.telPro)], ["Mail perso", x(p.mailPerso)], ["Mail pro (auto)", x(p.mailPro)]]) + "</div>" +
-      '<div class="bx"><h3>Parcours au centre</h3>' + dl([["Arrivée", fx(p.dArr) + (p.anciennete ? " (" + esc(p.anciennete) + ")" : "")], ["Début de FI", fx(p.dFI)], ["Grade actuel", x(p.grade) + (p.ancGrade ? " depuis " + esc(p.ancGrade) : "")], ["Caporal", fx(p.dCpl)], ["Sergent", fx(p.dSgt)], ["Adjudant", fx(p.dAdj)], ["Contrat signé", fx(p.dContrat)], ["Fin de contrat", fx(p.finContrat)]]) + "</div>" +
+      '<div class="bx"><h3>Parcours au centre</h3>' + dl([["Arrivée", fx(p.dArr) + (p.ancCS ? " (" + esc(p.ancCS) + ")" : "")], ["Début de FI", fx(p.dFI) + (p.dFI && p.anciennete ? " (" + esc(p.anciennete) + ")" : "")], ["Grade actuel", x(p.grade) + (p.ancGrade ? " depuis " + esc(p.ancGrade) : "")], ["Caporal", fx(p.dCpl)], ["Sergent", fx(p.dSgt)], ["Adjudant", fx(p.dAdj)], ["Contrat signé", fx(p.dContrat)], ["Fin de contrat", fx(p.finContrat)]]) + "</div>" +
       q +
       '<div class="bx"><h3>Montée en grade</h3>' + dl([["Situation", x(mont)], ["Requis", x(p.mP)], ["Seuil atteint le", p.mEligDepuis ? esc(typeof p.mEligDepuis === "number" ? fd(p.mEligDepuis) : p.mEligDepuis) : "—"], ["Souhaite monter", x(p.souhaite)], ["Demande faite", x(p.demande)]]) + "</div>" +
-      '<div class="bx"><h3>Formation et suivi</h3>' + dl([["Formation initiale", fiTxt], ["FMPA " + A, fmTxt], ["Éligible " + A, x(eligN(p, "Oui").join(", "))], ["Éligible " + (A + 1), x(eligN(p, "N+1").join(", "))]]) + "</div>" +
+      '<div class="bx"><h3>Formation et suivi</h3>' + dl([["Formation initiale", fiTxt], ["FMPA " + A, fmTxt]]) + "</div>" +
       '<div class="bx w"><h3>Observations</h3><div class="ob">' + (p.obs ? esc(p.obs) : "—") + "</div></div></div>" +
       '<div class="fo"><span>CS La Verrie · données du fichier Gestion CS</span><span>' + esc(p.nom) + "</span></div></div>";
   }
@@ -2911,7 +2932,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         h += '<div class="mrow ' + (p.mDemande === "Oui" && p.mL !== "REFUS" ? "done" : p.mL) + '">' + who(p, mRetCpl(p) ? "Caporal · risque de redescendre" : (p.mat ? "Matricule " + p.mat : p.grade)) +
           '<div><span class="chip ' + (p.mL === "RED" ? "err" : p.mL === "ORANGE" ? "warn" : p.mL === "YELLOW" ? "yel" : "mut") + '">' + esc(labTxt) + "</span>" + (p.mDemande === "Oui" && p.mL !== "REFUS" ? ' <span class="chip ok">Demande faite</span>' : "") + "</div>" +
           '<div><div>' + (p.mP ? '<span class="chip ' + (p.mL === "RED" || p.mL === "ORANGE" ? "warn" : "info") + '">' + esc(p.mP) + "</span>" : '<span class="sub">—</span>') + '</div><div class="sub">' + (depuis ? (p.mL === "YELLOW" && !futur ? "Éligible depuis " : "Seuil atteint le ") + esc(depuis) : "") + "</div></div>" +
-          "<div><b>" + esc(p.mAnc) + "</b></div><div>" + seg(["people", p.id, "souhaite"], YN, p.souhaite || "") + "</div><div>" + seg(["people", p.id, "demande"], YN, p.demande || "") + "</div><div>" + (p.mL === "REFUS" ? "" : '<button class="btn sm okb" data-act="promo" data-id="' + p.id + '" title="Valide la promotion : le grade est changé dans les effectifs">✓ Promu</button>') + "</div></div>";
+          "<div><b>" + esc(p.mAnc) + "</b></div><div>" + seg(["people", p.id, "souhaite"], YN, p.souhaite || "") + "</div><div>" + seg(["people", p.id, "demande"], YN, p.demande || "") + "</div><div>" + (p.mL === "REFUS" ? "" : '<button class="btn sm okb" data-act="promo" data-id="' + p.id + '" title="' + (mRetCpl(p) ? "Valide le retour à Sapeur de 1ère classe dans les effectifs" : "Valide la promotion : le grade est changé dans les effectifs") + '">' + (mRetCpl(p) ? "↓ Redescendu" : "✓ Promu") + '</button>') + "</div></div>";
       });
       h += "</section>";
     });
@@ -3037,6 +3058,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function promote(id) {
     var p = R.byId[id]; if (!p) return;
+    if (mRetCpl(p)) {
+      ask({ title: "Retour au grade inférieur", msg: p.nom + " : Caporal → Sapeur de 1ère classe. Il n'a pas passé le stage de chef d'équipe dans le délai. Confirmer le retour à son grade précédent ?", ok: "Confirmer" }).then(function (v) {
+        if (!v) return;
+        setPath(["people", id, "grade"], "Sapeur de 1ère classe"); setPath(["people", id, "souhaite"], ""); setPath(["people", id, "demande"], "");
+        touch(); toast(p.nom + " est de nouveau Sapeur de 1ère classe.");
+      });
+      return;
+    }
     var tg = mTo(p.grade); if (!tg) return;
     var ng = tg === "Sapeur 1ère classe" ? "Sapeur de 1ère classe" : tg, fld = tg === "Caporal" ? "dCpl" : tg === "Sergent" ? "dSgt" : tg === "Adjudant" ? "dAdj" : "";
     ask({ title: "Promotion", msg: p.nom + " : " + p.grade + " → " + ng + ". Date de nomination" + (fld ? " (si tu la laisses vide, une alerte te le rappellera)" : "") + " ?", input: "date", ok: "Valider la promotion" }).then(function (v) {
@@ -3093,9 +3122,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function gloMaterialize() { if (!st.doc.glo) { var o = {}; gloList().forEach(function (x) { o[x.id] = { i: x.i, a: x.a, o: x.o, c: x.c }; }); st.doc.glo = o; } }
   function rGlo() {
+    var nDel = st.doc.glo ? Object.keys(st.doc.glo).filter(function (k) { return st.doc.glo[k] && st.doc.glo[k]._del; }).length : 0;
     var all = gloList(), gf = view.gf || "Tout", q = (view.gq || "").toLowerCase(), rows = all.filter(function (x) { return (gf === "Tout" || x.c === gf) && (!q || (x.i + " " + x.a).toLowerCase().indexOf(q) >= 0); });
     var chips = '<div class="gfil"><label class="search"><input id="gloq" placeholder="Rechercher une formation ou une abréviation…" value="' + esc(view.gq || "") + '"></label>' + ["Tout"].concat(GLO_CATS).map(function (c) { var n = c === "Tout" ? all.length : all.filter(function (x) { return x.c === c; }).length; return n || c === "Tout" ? '<button class="fchip' + (gf === c ? " on" : "") + '" data-gf="' + c + '">' + c + " · " + n + "</button>" : ""; }).join("") + "</div>";
-    return head("Glossaire GEEF", "", '<button class="btn primary" data-act="gloadd">+ Ajouter une ligne</button>') + chips +
+    return head("Glossaire GEEF", "", (nDel ? '<button class="btn" data-act="glorest">↩ Restaurer les lignes supprimées (' + nDel + ')</button> ' : "") + '<button class="btn primary" data-act="gloadd">+ Ajouter une ligne</button>') + chips +
       '<div class="glo">' + rows.map(function (x) {
         return '<div class="glo-r"><label><span>Formation</span><input class="gi" data-p="glo/' + x.id + '/i" value="' + esc(x.i) + '" placeholder="Intitulé de la formation"></label><i class="glo-ar">→</i><label><span>Abréviation GEEF</span><input class="gi ga" data-p="glo/' + x.id + '/a" value="' + esc(x.a) + '" placeholder="Abréviation"></label><label><span>Catégorie</span><select class="gi gc" data-p="glo/' + x.id + '/c">' + GLO_CATS.map(function (c) { return "<option" + (c === x.c ? " selected" : "") + ">" + c + "</option>"; }).join("") + '</select></label><button class="btn sm ghost danger" data-act="glodel" data-id="' + x.id + '" title="Supprimer cette ligne">✕</button></div>';
       }).join("") + (rows.length ? "" : '<div class="panel small">Glossaire vide.</div>') + '</div>';
@@ -3262,7 +3292,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var ap = e.target.closest(".alert-pill,.ack-pill"); if (ap) { var aw = ap.parentNode, was = aw.classList.contains("open"); document.querySelectorAll(".alert-wrap.open").forEach(function (x) { x.classList.remove("open"); }); if (!was) aw.classList.add("open"); return; }
     if (!e.target.closest(".alert-pop")) document.querySelectorAll(".alert-wrap.open").forEach(function (x) { x.classList.remove("open"); });
     var sg = e.target.closest("[data-seg]");
-    if (sg) { var pa = sg.dataset.seg.split("/"), cur = (function () { var o = st.doc; for (var i = 0; i < pa.length; i++) { if (o == null) return ""; o = o[pa[i]]; } return o == null ? "" : o; })(); setPath(pa, cur === sg.dataset.v ? "" : sg.dataset.v); touch(); return; }
+    if (sg) { var pa = sg.dataset.seg.split("/"), cur = (function () { var o = st.doc; for (var i = 0; i < pa.length; i++) { if (o == null) return ""; o = o[pa[i]]; } return o == null ? "" : o; })(); setPath(pa, cur === sg.dataset.v ? "" : sg.dataset.v); if (pa[0] === "people" && pa[2] === "cod") setPath([pa[0], pa[1], "codManual"], "1"); touch(); return; }
     if (view.colmenu && !e.target.closest(".colwrap")) { view.colmenu = false; if (tab === "eff") render(true); }
     var sfb = e.target.closest("[data-sf]"); if (sfb) { view.sf = sfb.dataset.sf; render(true); return; }
     if (view.expMenu && !e.target.closest(".expbox")) { view.expMenu = false; if (tab === "suivi") render(true); }
@@ -3305,7 +3335,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (a === "fmpapng") { view.expMenu = false; render(true); fmpaPng(); return; }
     if (a === "fmpaxlsx") { view.expMenu = false; render(true); fmpaXlsx(); return; }
     if (a === "gloadd") { gloMaterialize(); var gl = gloList(), no = gl.length ? gl[gl.length - 1].o + 1 : 0; setPath(["glo", "g" + Date.now().toString(36)], { i: "", a: "", o: no, c: view.gf && view.gf !== "Tout" ? view.gf : "Autre" }); touch(); return; }
-    if (a === "glodel") { gloMaterialize(); st.doc.glo[t.dataset.id] = { _del: true }; touch(); return; }
+    if (a === "glodel") { var gid = t.dataset.id, gx = gloList().filter(function (z) { return z.id === gid; })[0]; ask({ title: "Supprimer cette ligne ?", msg: "« " + (gx && gx.i ? gx.i : "ligne vide") + (gx && gx.a ? " → " + gx.a : "") + " » sera retirée du glossaire. Vous pourrez la retrouver avec « Restaurer les lignes supprimées ».", ok: "Supprimer" }).then(function (v) { if (!v) return; gloMaterialize(); var old = st.doc.glo[gid] || {}; st.doc.glo[gid] = { i: gx ? gx.i : old.i, a: gx ? gx.a : old.a, o: gx ? gx.o : old.o, c: gx ? gx.c : old.c, _del: true }; touch(); }); return; }
+    if (a === "glorest") { var gg = st.doc.glo || {}; Object.keys(gg).forEach(function (k) { if (gg[k] && gg[k]._del) { if (gg[k].i === undefined) delete gg[k]; else delete gg[k]._del; } }); touch(); toast("Lignes restaurées."); return; }
     if (a === "fidone") { var fp = R.byId[t.dataset.id], fsel2 = $("#fid-" + t.dataset.id), dest = fsel2 ? fsel2.value : "Incendie"; setPath(["people", t.dataset.id, "statut"], dest); touch(); toast((fp ? fp.nom : "Agent") + " passe au statut « " + dest + " »."); return; }
     if (a === "opfmpa") { openSettings("fmpa"); return; }
     if (a === "closeset") { if (e.target === t) closeSettings(); return; }
