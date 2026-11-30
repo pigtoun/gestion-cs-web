@@ -3702,7 +3702,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var nl = function (l) { return all.filter(function (p) { return p.mL === l && p.mDemande !== "Oui"; }).length; };
     var nd = all.filter(function (p) { return p.mDemande === "Oui" && p.mL !== "REFUS"; }).length;
     var kp = [["RED", "En retard", nl("RED"), "k-red"], ["ORANGE", "À surveiller", nl("ORANGE"), "k-ora"], ["YELLOW", "Éligibles", nl("YELLOW"), "k-yel"], ["VENIR", "À venir en " + R.A, all.filter(function (p) { return p.mL === "GREY" && p.mV === "GREY" && p.mDemande !== "Oui"; }).length, "k-gry"], ["DONE", "Demandes faites", nd, "k-ok"], ["REFUS", "Refus", all.filter(function (p) { return p.mL === "REFUS"; }).length, "k-gry"]];
-    var h = head(tgt ? "Montée → " + tgt : "Montée en grade", "") + (!tgt || tgt === "Sergent" ? quotaBar() : "") +
+    var h = head(tgt ? "Montée → " + tgt : "Montée en grade", "", '<button class="btn" data-blank>📄 Formulaires vierges</button>') + (!tgt || tgt === "Sergent" ? quotaBar() : "") +
       '<div class="mkpis">' + kp.map(function (k) { return '<button class="mk ' + k[3] + (mf === k[0] ? " on" : "") + '" data-mf="' + k[0] + '"' + (k[0] === "VENIR" ? ' title="Le seuil sera atteint plus tard dans l\'année"' : "") + '><b>' + k[2] + "</b><span>" + k[1] + "</span></button>"; }).join("") + '<button class="mk' + (mf === "all" ? " on" : "") + '" data-mf="all"><b>' + all.length + "</b><span>Tout afficher</span></button></div>";
     var rows = all.filter(function (p) {
       if (mf === "all") return true;
@@ -4628,6 +4628,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     sigFromFile(f).then(function (u) { if (!u) { toast("Image illisible.", true); return; } setPath(["cfg", "chef", "sig"], u); touch(); renderSettings(); toast("Signature enregistrée."); });
   }, true);
 
+  function blankModal() {
+    var cf = chefCfg(), ov = document.createElement("div"); ov.className = "modal-overlay dosm"; ov.style.zIndex = 120; document.body.appendChild(ov);
+    var L = [["3a", "3a · Proposition de changement de grade", "Caporal, Sergent, Adjudant"], ["3b", "3b · Nomination 1ère classe (JSP)", "Sapeur 1ère classe, ancien jeune sapeur-pompier"], ["2", "2 · Période probatoire SAP 1ère classe", "2 pages : confirmation + aide à la décision"]];
+    ov.innerHTML = '<div class="modal" style="max-width:560px"><h2>Formulaires vierges</h2><p class="small">Les 3 formulaires de montée en grade, à imprimer et remplir à la main, même sans agent à proposer.</p>' +
+      '<div class="dos-c" style="margin:6px 0 10px"><label><input type="checkbox" id="bk-c" checked> Inscrire le centre et le chef de centre (grade, nom)</label><label><input type="checkbox" id="bk-s"' + (cf.sig ? "" : " disabled") + "> Ajouter ma signature</label></div>" +
+      L.map(function (f) { return '<div class="qrow"><span><b>' + f[1] + '</b><div class="small">' + f[2] + '</div></span><button class="btn sm primary" data-bk="' + f[0] + '">📄 PDF</button></div>'; }).join("") +
+      '<div class="row"><button class="btn" id="bk-x">Fermer</button></div></div>';
+    $("#bk-x", ov).onclick = function () { ov.remove(); };
+    ov.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-bk]"); if (!b) return; var k = b.dataset.bk, withC = $("#bk-c", ov).checked, withS = $("#bk-s", ov).checked && !!cf.sig;
+      sigLoad(withS ? cf.sig : "").then(function (sg) {
+        var D = { title: "Formulaire vierge " + k, cis: withC ? CN() : "", chef: withC ? { grade: cf.grade || "", nom: cf.nom || "" } : {}, comite: {}, sig: sg, useSig: !!sg, dateSig: "", agent: "", grade: "", from: "", rat: {}, cond: {} };
+        var u8 = Forms.build(k, D), blob = new Blob([u8], { type: "application/pdf" }), a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "Formulaire_" + (k === "3a" ? "3a_Proposition_changement_grade" : k === "3b" ? "3b_Nomination_1ere_classe_JSP" : "2_Periode_probatoire_SAP1") + "_vierge.pdf"; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); URL.revokeObjectURL(a.href); }, 4000);
+        toast("Formulaire vierge téléchargé.");
+      });
+    });
+  }
+  document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-blank]"); if (t) { e.stopPropagation(); blankModal(); } }, true);
   var DOSS = { "3a": "Proposition de changement de grade", "3b": "Nomination 1ère classe (JSP)", "2": "Période probatoire SAP 1ère classe" };
   var RATROWS = [["comp", "Comportement (méthode, initiatives…)"], ["conn", "Connaissances de base"], ["unif", "Aptitude au port de l'uniforme"], ["dispo", "Disponibilité opérationnelle"], ["comm", "Communication, intégration dans l'équipe"], ["ponct", "Ponctualité"], ["discr", "Discrétion"], ["cond", "Conduite, attitude"]];
   function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (x) { return ""; } }
