@@ -980,6 +980,7 @@ td .tel-c{justify-content:center}
 .eqp-a{grid-template-rows:auto auto;align-items:baseline;min-height:46px;box-sizing:border-box;align-content:center}
 .eqp-a i:empty::before{content:"\00a0"}
 .eqp-a span{font-size:13px;font-weight:600}
+.eqp-a.chg span{color:#c0392b;font-weight:700}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -4020,7 +4021,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return '<div class="eqp-a' + (cur ? "" : " chg") + '"><b>' + (p.id === S[t].chef ? "CHEF" : p.id === S[t].adj ? "ADJT" : (E.GRADE_ABBR[p.grade] || "")) + "</b><span>" + esc(p.nom) + "</span><i>" + eqpTags(p).join(" · ") + "</i></div>";
       }).join("") + "</div>";
     });
-    h += '</div><div class="eqp-leg small">Fond coloré = l\'agent change d\'équipe par rapport à aujourd\'hui.</div>';
+    h += '</div><div class="eqp-leg small">Nom en rouge sur fond coloré = l\'agent change d\'équipe par rapport à aujourd\'hui.</div>';
     h += '<div class="tw"><table class="mini eqp-tab"><thead><tr><th>Équipe</th><th>Effectif</th><th>CATE</th><th>CA1E</th><th>CE</th><th>PL utiles</th><th>COD 1</th><th>Inf.</th><th>SAV</th><th>FI</th><th>Femmes</th></tr></thead><tbody>' +
       r.teams.map(function (t) { var s = st[t]; return "<tr><td><b>Équipe " + t + "</b></td><td>" + s.n + "</td><td>" + s.cate + "</td><td>" + s.ca1e + "</td><td>" + s.ce + "</td><td>" + s.pl + "</td><td>" + s.cod1 + "</td><td>" + s.inf + "</td><td>" + s.sav + "</td><td>" + s.fi + "</td><td>" + s.f + "</td></tr>"; }).join("") + '</tbody></table></div>' +
       '</tbody></table></div><p class="small">PL utiles : un CATE n\'est compté comme conducteur poids lourd que si l\'équipe a au moins 2 CATE. CATE / CA1E / CE : chaque agent est compté une seule fois, dans sa qualification la plus haute.</p>' +
@@ -4048,7 +4049,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var r = eqp.res; if (!r) return; var S = eqp.sel;
     var HD = { bold: true, fill: "1F4E5F", color: "FFFFFF", align: "center", border: true };
     var rows = [[{ v: "Proposition de répartition des équipes — CS " + CN() + " (non enregistrée)", bold: true, size: 14, color: "1F4E5F" }], [], ["Équipe", "Agent", "Rôle", "Grade", "Qualifications", "Équipe actuelle"].map(function (x) { return Object.assign({ v: x }, HD); })];
-    r.teams.forEach(function (t) { r.asg[t].forEach(function (p) { rows.push([{ v: t, border: true, align: "center" }, { v: p.nom, border: true, bold: p.id === S[t].chef }, { v: p.id === S[t].chef ? "Chef" : p.id === S[t].adj ? "Adjoint" : "", border: true }, { v: p.grade || "", border: true }, { v: eqpTags(p).join(", "), border: true }, { v: p.equipe || "—", border: true, align: "center" }]); }); });
+    r.teams.forEach(function (t) { r.asg[t].forEach(function (p) { rows.push([{ v: t, border: true, align: "center" }, Object.assign({ v: p.nom, border: true, bold: p.id === S[t].chef || String(p.equipe) !== t }, String(p.equipe) !== t ? { color: "C0392B" } : {}), { v: p.id === S[t].chef ? "Chef" : p.id === S[t].adj ? "Adjoint" : "", border: true }, { v: p.grade || "", border: true }, { v: eqpTags(p).join(", "), border: true }, { v: p.equipe || "—", border: true, align: "center" }]); }); });
     var r2 = [["Équipe", "Effectif", "CATE", "CA1E", "CE", "PL utiles", "COD 1", "Infirmiers", "SAV", "FI", "Femmes"].map(function (x) { return Object.assign({ v: x }, HD); })];
     r.teams.forEach(function (t) { var s = eqpStat(r.asg[t]); r2.push([t, s.n, s.cate, s.ca1e, s.ce, s.pl, s.cod1, s.inf, s.sav, s.fi, s.f].map(function (v) { return { v: v, border: true, align: "center" }; })); });
     r2.push([]); r2.push([{ v: "PL utiles : un CATE n'est compté que si l'équipe a au moins 2 CATE." }]);
