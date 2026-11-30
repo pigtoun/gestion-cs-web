@@ -767,6 +767,19 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
  .set-card .reqf{font-size:14px;padding:6px 0;display:flex;align-items:center;gap:8px;line-height:1.2}
  .set-card .reqf input{width:20px;height:20px;flex:none;margin:0}
 }
+
+/* v36 téléphone : mêmes dimensions pour Oui/Non, Réussi, Promu, listes et champs */
+@media(max-width:820px){
+ #main select.ps,#main input.fi,#main .seg button,#main .btn.sm.okb{height:36px!important;font-size:14px!important;box-sizing:border-box}
+ #main .btn.sm.okb{width:102px!important;min-width:102px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:8px;font-weight:700;line-height:1}
+}
+
+/* v37 Effectifs (téléphone) : 4 boutons d'action identiques, 2 × 2 */
+@media(max-width:820px){
+ .page-hd .actions:has([data-act="colmenu"]){display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+ .page-hd .actions:has([data-act="colmenu"])>.colwrap{display:block;position:relative;min-width:0}
+ .page-hd .actions:has([data-act="colmenu"]) .btn{width:100%!important;min-width:0;height:44px!important;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:14px!important;white-space:nowrap;padding:0 6px!important;margin:0!important}
+}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -1287,7 +1300,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var row = { id: p.id, p: p, statut: st, data: data, dateElig: null, k: "" };
         if (def.dateElig) {
           var de;
-          if (def.key === "ce") de = !p.dFI ? "Date début FI SPV manquante" : edate(p.dFI, M("ce"));
+          if (def.key === "ce") de = !p.dFI ? "Date début SPV manquante" : edate(p.dFI, M("ce"));
           else if (def.key === "ca1e") de = p.ca1e === "Oui" ? "Déjà obtenu" : (p.ce !== "Oui" ? "Chef d'équipe requis" : (!p.dCpl ? "Date Caporal manquante" : edate(p.dCpl, M("ca1e"))));
           else if (def.key === "cate") de = p.cate === "Oui" ? "Déjà obtenu" : (p.ca1e !== "Oui" ? "CA1E requis" : (!p.dSgt ? "Date Sergent manquante" : edate(p.dSgt, M("cate"))));
           else if (def.key === "fmpa") de = !p.dFmpa ? "À planifier (jamais réalisée)" : edate(p.dFmpa, 24);
@@ -2102,13 +2115,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     f.grades.forEach(function (g) { var b = BASE[g.grade]; if (b && g.d) o[b[0]] = g.d; });
     if (f.dEng) o.dContrat = (+f.dEng.slice(0, 4) - 5) + f.dEng.slice(4);
     if (f.dArr) o.dArr = f.dArr;
+    if (f.dDebut) o.dFI = f.dDebut;
     if (f.tel) o.tel = f.tel; if (f.telPro) o.telPro = f.telPro;
     if (f.mail) o.mail = f.mail;
     if (f.adr) o.adr = f.adr; if (f.ville) o.ville = proper(f.ville).replace(/^(\d{5}) /, "$1 ");
     return o;
   }
-  var FLAB = { nf: "Nom", pr: "Prénom", mat: "Matricule", dNaiss: "Date de naissance", grade: "Grade", dCpl: "Grade Caporal", dSgt: "Grade Sergent", dAdj: "Grade Adjudant", dContrat: "Contrat signé le", dArr: "Arrivée à la caserne", tel: "Téléphone", telPro: "Tél. pro", mail: "Mail perso", adr: "Adresse", ville: "Ville" };
-  var FCAT = { nf: "ident", pr: "ident", mat: "ident", grade: "grade", dCpl: "grade", dSgt: "grade", dAdj: "grade", dContrat: "contrat", dArr: "arr", dNaiss: "perso", tel: "perso", telPro: "perso", mail: "perso", adr: "perso", ville: "perso" };
+  var FLAB = { nf: "Nom", pr: "Prénom", mat: "Matricule", dNaiss: "Date de naissance", grade: "Grade", dCpl: "Grade Caporal", dSgt: "Grade Sergent", dAdj: "Grade Adjudant", dContrat: "Contrat signé le", dArr: "Arrivée à la caserne", dFI: "Début SPV (1er engagement)", tel: "Téléphone", telPro: "Tél. pro", mail: "Mail perso", adr: "Adresse", ville: "Ville" };
+  var FCAT = { nf: "ident", pr: "ident", mat: "ident", grade: "grade", dCpl: "grade", dSgt: "grade", dAdj: "grade", dContrat: "contrat", dArr: "arr", dFI: "spv", dNaiss: "perso", tel: "perso", telPro: "perso", mail: "perso", adr: "perso", ville: "perso" };
   function diffFiche(people, f, today) {
     var patch = fichePatch(f, today), p = null, key = nmat(f.mat);
     people.forEach(function (q) { if (!p && q.nom && key && nmat(q.mat) === key) p = q; });
@@ -2124,7 +2138,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var isD = /^d[A-Z]/.test(k);
       by[cat].rows.push({ lab: FLAB[k], from: (isD ? fr(cur) : cur) || "—", to: isD ? fr(patch[k]) : patch[k] }); by[cat].patch[k] = patch[k];
     });
-    ["ident", "grade", "contrat", "arr", "perso"].forEach(function (c) { if (by[c]) ch.push({ id: p.id, who: p.nom, cat: c, rows: by[c].rows, patch: by[c].patch }); });
+    ["ident", "grade", "contrat", "arr", "spv", "perso"].forEach(function (c) { if (by[c]) ch.push({ id: p.id, who: p.nom, cat: c, rows: by[c].rows, patch: by[c].patch }); });
     ch.forEach(function (c) { c.paths = Object.keys(c.patch).map(function (k) { return [["people", c.id, k], c.patch[k]]; }); });
     return { changes: ch, errors: [], lus: 1, date: f.date, single: p.nom };
   }
@@ -2522,7 +2536,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* ---------- Effectifs : liste + fiche latérale ---------- */
   var QUAL = [["ce", "Chef d'équipe", "eCe", "CE"], ["ca1e", "CA1E", "eCa1e", "CA1E"], ["cate", "CATE", "eCate", "CATE"], ["cod", "COD VSAV", "eCod", "COD VSAV"], ["pl", "Poids lourd", "ePl", "PL"], ["cod1", "COD 1", "eCod1", "COD 1"], ["fin0", "FIN0", "eFin0", "FIN0"], ["fora", "FORAPROX", "eFora", "FORA"], ["moni", "Moniteur secourisme", "eMoni", "MONI"]];
   var QFO = QUAL.filter(function (q) { return ["fin0", "fora", "moni"].indexOf(q[0]) >= 0; }), QOP = QUAL.filter(function (q) { return ["fin0", "fora", "moni"].indexOf(q[0]) < 0; });
-  var REQF = [["nf", "Nom", "sans nom de famille"], ["pr", "Prénom", "sans prénom"], ["mat", "Matricule", "sans matricule"], ["sexe", "Sexe", "sans sexe renseigné"], ["dNaiss", "Date de naissance", "sans date de naissance"], ["grade", "Grade", "sans grade"], ["statut", "Statut", "sans statut"], ["equipe", "Équipe (agents actifs)", "sans équipe"], ["type", "Type d'agent", "sans type d'agent"], ["tel", "Téléphone", "sans téléphone"], ["telPro", "Tél. pro", "sans téléphone pro"], ["adr", "Adresse", "sans adresse"], ["ville", "Ville", "sans ville"], ["mailPerso", "Mail perso", "sans mail perso"], ["dArr", "Date d'arrivée", "sans date d'arrivée"], ["dFI", "Début de FI", "sans date de début de FI"], ["dContrat", "Date de contrat", "sans date de contrat"]];
+  var REQF = [["nf", "Nom", "sans nom de famille"], ["pr", "Prénom", "sans prénom"], ["mat", "Matricule", "sans matricule"], ["sexe", "Sexe", "sans sexe renseigné"], ["dNaiss", "Date de naissance", "sans date de naissance"], ["grade", "Grade", "sans grade"], ["statut", "Statut", "sans statut"], ["equipe", "Équipe (agents actifs)", "sans équipe"], ["type", "Type d'agent", "sans type d'agent"], ["tel", "Téléphone", "sans téléphone"], ["telPro", "Tél. pro", "sans téléphone pro"], ["adr", "Adresse", "sans adresse"], ["ville", "Ville", "sans ville"], ["mailPerso", "Mail perso", "sans mail perso"], ["dArr", "Date d'arrivée", "sans date d'arrivée"], ["dFI", "Début SPV (1er engagement)", "sans date de début SPV"], ["dContrat", "Date de contrat", "sans date de contrat"]];
   var REQ_OLD = { dNaiss: 1, equipe: 1 };
   function reqList() { var r = st.doc.cfg && st.doc.cfg.reqFields; return Array.isArray(r) ? r : ["mat", "dNaiss", "equipe", "tel", "mailPerso", "dArr"]; }
   function reqMiss(p, f) { return !!p.nom && p.statut !== "Inactif" && p.statut !== "Double Affectation" && reqList().indexOf(f) >= 0 && String(p[f] == null ? "" : p[f]).trim() === ""; }
@@ -2620,7 +2634,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ["qualsF", "Formateur", 1, function (p) { return QFO.filter(function (q) { return p[q[0]] === "Oui"; }).length; }, function (p) { return '<span class="chips">' + QFO.map(function (q) { return p[q[0]] === "Oui" ? '<span class="chip info" title="' + q[1] + '">' + q[3] + "</span>" : ""; }).join("") + "</span>"; }],
     ["elig", "Éligible maintenant", 1, function (p) { return eligN(p, "Oui").length; }, function (p) { return '<span class="chips">' + eligN(p, "Oui").map(function (l) { return '<span class="chip ' + (/^(FIN0|FORA|MONI)$/.test(l) ? "info" : "ok") + '">' + l + "</span>"; }).join("") + "</span>"; }],
     ["eligN1", "Éligible N+1", 1, function (p) { return eligN(p, "N+1").length; }, function (p) { return '<span class="chips">' + eligN(p, "N+1").map(function (l) { return '<span class="chip ' + (/^(FIN0|FORA|MONI)$/.test(l) ? "info" : "warn") + '">' + l + "</span>"; }).join("") + "</span>"; }],
-    ["dFI", "Début FI", 0, function (p) { return p.dFI || ""; }, function (p) { return esc(fd(p.dFI)); }],
+    ["dFI", "Début SPV", 0, function (p) { return p.dFI || ""; }, function (p) { return esc(fd(p.dFI)); }],
     ["dCpl", "Caporal le", 0, function (p) { return p.dCpl || ""; }, function (p) { return esc(fd(p.dCpl)); }],
     ["dSgt", "Sergent le", 0, function (p) { return p.dSgt || ""; }, function (p) { return esc(fd(p.dSgt)); }],
     ["dAdj", "Adjudant le", 0, function (p) { return p.dAdj || ""; }, function (p) { return esc(fd(p.dAdj)); }],
@@ -2769,7 +2783,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div><label>Statut</label>' + sel("na-statut", E.STATUTS, statut) + "</div>" +
       '<div><label>Équipe</label>' + sel("na-equipe", [""].concat(E.EQUIPES), pre.equipe || "") + "</div>" +
       "<div><label>Type d'agent</label>" + sel("na-type", E.TYPES_AGENT, pre.type || "SPV") + "</div>" +
-      inp("na-tel", "Téléphone", "text", "tel") + inp("na-mail", "Mail perso", "text", "mail") + inp("na-dNaiss", "Date de naissance", "date", "dNaiss") + inp("na-dArr", "Arrivée à la caserne", "date", "dArr") + inp("na-dFI", "Début de FI", "date", "dFI") + inp("na-dContrat", "Contrat signé le (5 ans)", "date", "dContrat") +
+      inp("na-tel", "Téléphone", "text", "tel") + inp("na-mail", "Mail perso", "text", "mail") + inp("na-dNaiss", "Date de naissance", "date", "dNaiss") + inp("na-dArr", "Arrivée à la caserne", "date", "dArr") + inp("na-dFI", "Début SPV (1er engagement)", "date", "dFI") + inp("na-dContrat", "Contrat signé le (5 ans)", "date", "dContrat") +
       '<div class="full"><label>Adresse</label><input id="na-adr" value="' + esc(pre.adr || "") + '"></div><div class="full"><label>Code postal et ville</label><input id="na-ville" value="' + esc(pre.ville || "") + '"></div>' +
       '</div><div class="oxerr" id="na-err" style="display:none"></div></div><div class="row"><button class="btn" data-na="close">Annuler</button><button class="btn primary" data-na="go">Créer l\'agent</button></div></div>';
     var g = function (id) { return (ov.querySelector("#" + id).value || "").trim(); };
@@ -2949,7 +2963,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       S2("Grade", "grade", E.GRADES) + T("Matricule", "mat") + S2("Sexe", "sexe", ["H", "F"]) + S2("Statut", "statut", E.STATUTS) + S2("Équipe", "equipe", E.EQUIPES) + S2("Type d'agent", "type", E.TYPES_AGENT) + T("Téléphone", "tel") + T("Tél. pro", "telPro") + T("Adresse", "adr") + T("Ville", "ville") + '<div class="full"><label>Mail perso</label>' + fin(["people", p.id, "mail"], p.mailPerso || "", "text", ' placeholder="adresse personnelle"') + '</div><div class="full"><label>Mail pro <span class="small">(automatique)</span></label><div class="small">' + esc(p.mailPro || "—") + "</div></div></div>" +
       '<div class="dsec">Qualifications obtenues</div>' + QUAL.map(function (q) { return '<div class="qrow"><span>' + q[1] + '<span class="el" data-el="' + q[2] + '">' + eligChip(p[q[2]], "éligible") + "</span></span>" + seg(["people", p.id, q[0]], YN, p[q[0]] || "") + "</div>"; }).join("") +
       '<div class="qrow"><span>FMPA CATE<span class="el" data-el="eFmpa">' + eligChip(p.eFmpa, "à faire") + '</span></span><span style="width:150px">' + fin(["people", p.id, "dFmpa"], p.dFmpa || "", "date") + "</span></div>" +
-      '<div class="dsec">Dates clés</div><div class="dgrid">' + D("Date de naissance", "dNaiss") + D("Arrivée à la caserne", "dArr") + D("Début FI SPV", "dFI") + D("Contrat signé le (valable 5 ans)", "dContrat") + D("Obtention grade Caporal", "dCpl") + D("Obtention grade Sergent", "dSgt") + D("Obtention grade Adjudant", "dAdj") + "</div>" +
+      '<div class="dsec">Dates clés</div><div class="dgrid">' + D("Date de naissance", "dNaiss") + D("Arrivée à la caserne", "dArr") + D("Début SPV (1er engagement)", "dFI") + D("Contrat signé le (valable 5 ans)", "dContrat") + D("Obtention grade Caporal", "dCpl") + D("Obtention grade Sergent", "dSgt") + D("Obtention grade Adjudant", "dAdj") + "</div>" +
       '<div class="dsec">Montée en grade</div><div class="qrow"><span>Souhaite monter</span>' + seg(["people", p.id, "souhaite"], YN, p.souhaite || "") + '</div><div class="qrow"><span>Demande faite</span>' + seg(["people", p.id, "demande"], YN, p.demande || "") + "</div>" +
       '<div class="dsec">Observations</div><textarea class="fi" rows="4" data-p="people/' + p.id + '/obs">' + esc(p.obs || "") + "</textarea></div>" +
       '<div class="df"><button class="btn danger" data-act="delp" data-id="' + p.id + '">Supprimer l\'agent</button><button class="btn primary" data-act="closedrawer">Terminé</button></div>';
@@ -2998,7 +3012,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return '<div class="ped"><div class="ph">' + (LG.shield ? '<img src="' + LG.shield + '">' : "") + '<div class="t">Fiche agent — CS La Verrie<small>Édité le ' + esc(fd(E.iso(E.todayUTC()))) + "</small></div></div>" +
       '<div class="id"><div class="av" style="background:' + (PEDCOL[p.statut] || "#8a99a2") + '">' + esc(initials(p.nom)) + '</div><div><h2>' + esc(p.nom) + '</h2><div class="sb">' + esc(p.grade) + (p.mat ? " · matricule " + esc(p.mat) : "") + '</div><div class="chs">' + chips + "</div></div></div>" +
       '<div class="cols"><div class="bx"><h3>Identité et contact</h3>' + dl([["Naissance", p.dNaiss ? fx(p.dNaiss) + (p.age != null ? " (" + p.age + " ans)" : "") : "—"], ["Sexe", x(p.sexe)], ["Adresse", x(p.adr)], ["Ville", x(p.ville)], ["Téléphone", x(p.tel)], ["Tél. pro", x(p.telPro)], ["Mail perso", x(p.mailPerso)], ["Mail pro (auto)", x(p.mailPro)]]) + "</div>" +
-      '<div class="bx"><h3>Parcours au centre</h3>' + dl([["Arrivée", fx(p.dArr) + (p.ancCS ? " (" + esc(p.ancCS) + ")" : "")], ["Début de FI", fx(p.dFI) + (p.dFI && p.anciennete ? " (" + esc(p.anciennete) + ")" : "")], ["Grade actuel", x(p.grade) + (p.ancGrade ? " depuis " + esc(p.ancGrade) : "")], ["Caporal", fx(p.dCpl)], ["Sergent", fx(p.dSgt)], ["Adjudant", fx(p.dAdj)], ["Contrat signé", fx(p.dContrat)], ["Fin de contrat", fx(p.finContrat)]]) + "</div>" +
+      '<div class="bx"><h3>Parcours au centre</h3>' + dl([["Arrivée", fx(p.dArr) + (p.ancCS ? " (" + esc(p.ancCS) + ")" : "")], ["Début SPV", fx(p.dFI) + (p.dFI && p.anciennete ? " (" + esc(p.anciennete) + ")" : "")], ["Grade actuel", x(p.grade) + (p.ancGrade ? " depuis " + esc(p.ancGrade) : "")], ["Caporal", fx(p.dCpl)], ["Sergent", fx(p.dSgt)], ["Adjudant", fx(p.dAdj)], ["Contrat signé", fx(p.dContrat)], ["Fin de contrat", fx(p.finContrat)]]) + "</div>" +
       q +
       '<div class="bx"><h3>Montée en grade</h3>' + dl([["Situation", x(mont)], ["Requis", x(p.mP)], ["Seuil atteint le", p.mEligDepuis ? esc(typeof p.mEligDepuis === "number" ? fd(p.mEligDepuis) : p.mEligDepuis) : "—"], ["Souhaite monter", x(p.souhaite)], ["Demande faite", x(p.demande)]]) + "</div>" +
       '<div class="bx"><h3>Formation et suivi</h3>' + dl([["Formation initiale", fiTxt], ["FMPA " + A, fmTxt]]) + "</div>" +
@@ -3280,7 +3294,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var rec = r.rec || {}, mm = rec.m || {}, last = "";
       h += '<div class="ficard' + (r.complete ? " fidone" : "") + '">' +
         (r.complete ? '<div class="fibn"><span>✓ Toutes les étapes du parcours sont faites : la FI est terminée.</span><span class="fidest"><select class="fi fsm" id="fid-' + r.id + '">' + FIDEST.map(function (o) { return "<option>" + o + "</option>"; }).join("") + '</select><button class="btn sm primary" data-act="fidone" data-id="' + r.id + '">Valider le passage</button></span></div>' : "") +
-        '<div class="fh">' + avatar(r.p) + '<div class="t"><div class="nm">' + esc(r.p.nom) + '</div><div class="small">' + esc(r.p.grade) + (r.p.dFI ? " · début de FI le " + fd(r.p.dFI) : "") + '</div><div class="small">Modules ' + r.prog + "/6 · parcours " + r.nDone + "/" + r.nSteps + " étapes</div></div>" + ringSm(r.nDone, r.nSteps, r.complete ? "var(--green)" : "var(--accent)") + "</div>" +
+        '<div class="fh">' + avatar(r.p) + '<div class="t"><div class="nm">' + esc(r.p.nom) + '</div><div class="small">' + esc(r.p.grade) + (r.p.dFI ? " · début SPV le " + fd(r.p.dFI) : "") + '</div><div class="small">Modules ' + r.prog + "/6 · parcours " + r.nDone + "/" + r.nSteps + " étapes</div></div>" + ringSm(r.nDone, r.nSteps, r.complete ? "var(--green)" : "var(--accent)") + "</div>" +
         '<div class="fjsp"><span>Ancien JSP titulaire du brevet national ?</span>' + seg(["fi", r.id, "jsp"], YN, rec.jsp || "") + "</div>" +
         '<div class="fsteps">';
       E.FI_PARCOURS.forEach(function (st) {
@@ -3815,7 +3829,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return Promise.all(ps);
     }).then(function (pages) { return Oxio.rowsFromItems(pages); });
   }
-  var OXCAT = [["new", "Nouveaux agents à créer"], ["perso", "Naissance et coordonnées"], ["ident", "Nom et matricule"], ["grade", "Grades"], ["contrat", "Dates de contrat"], ["arr", "Arrivée à la caserne"], ["jsp", "Anciens JSP"], ["fi", "Parcours de FI"]];
+  var OXCAT = [["new", "Nouveaux agents à créer"], ["perso", "Naissance et coordonnées"], ["ident", "Nom et matricule"], ["grade", "Grades"], ["contrat", "Dates de contrat"], ["arr", "Arrivée à la caserne"], ["spv", "Début SPV (1er engagement)"], ["jsp", "Anciens JSP"], ["fi", "Parcours de FI"]];
   var OXURL_FI = "https://oxio.sdis-vendee.fr/FTraitement.aspx?P=20241022170208988594";
   function readXls(file, fmt) {
     return new Promise(function (res, rej) {
