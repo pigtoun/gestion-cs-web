@@ -949,6 +949,28 @@ td .tel-c{justify-content:center}
 .arch-bt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:820px){.arch-it2{flex-direction:column;align-items:stretch}.arch-bt{justify-content:stretch}.arch-bt .btn{flex:1 1 100%}}
 @media(min-width:821px){.arch-bt{flex:none;flex-wrap:nowrap}.arch-bt .btn{white-space:nowrap;padding-left:10px;padding-right:10px}.arch-n2{flex:1;min-width:0}}
+/* v61 archive : boutons égaux, restaurer vert */
+.arch-green{background:#2e8b57!important;border-color:#2e8b57!important;color:#fff!important}.arch-green:hover{background:#25744a!important}
+.arch-tb{display:flex;gap:8px}
+@media(min-width:821px){.arch-bt{display:grid;grid-template-columns:repeat(3,186px);gap:6px}.arch-bt .btn{width:100%;justify-content:center;text-align:center;padding-left:6px;padding-right:6px}}
+/* v62 archive : restaurer / supprimer superposés, contour puis plein au survol */
+.arch-bt{display:flex!important;grid-template-columns:none!important;align-items:center;gap:10px!important;flex-wrap:nowrap}
+.arch-st{display:flex;flex-direction:column;gap:6px;width:190px}.arch-st .btn{width:100%!important;justify-content:center}
+.arch-bt .arch-fiche{width:auto!important;padding:4px 10px!important}
+.arch-st .arch-green{background:#fff!important;color:#2e8b57!important;border:1px solid #2e8b57!important}
+.arch-st .arch-green:hover{background:#2e8b57!important;color:#fff!important}
+@media(max-width:820px){.arch-bt{flex-wrap:wrap}.arch-st{width:100%}.arch-bt .arch-fiche{width:100%!important}}
+/* v63 archive : nom en haut, bouton fiche en bas à gauche */
+.arch-it2{align-items:stretch!important}
+.arch-n2{justify-content:space-between;gap:10px;align-items:flex-start}
+.arch-n2 .arch-fiche{width:auto!important;padding:8px 18px!important;font-size:14px;margin-top:auto}
+.arch-bt{align-items:center}
+@media(max-width:820px){.arch-n2 .arch-fiche{width:100%!important}}
+/* v64 archive : Supprimer aligné avec Fiche, Restaurer en haut */
+@media(min-width:821px){.arch-bt{align-self:stretch;align-items:stretch!important}.arch-st{justify-content:space-between;gap:0!important}.arch-st .btn,.arch-n2 .arch-fiche{height:38px;padding-top:0!important;padding-bottom:0!important;display:inline-flex;align-items:center;justify-content:center}}
+@media(min-width:821px){.arch-n2 .arch-fiche{width:190px!important;padding-left:6px!important;padding-right:6px!important}}
+.arch-q{display:flex;margin-top:8px}.arch-q input{width:100%}
+.arch-q input{height:36px!important;font-size:14px!important;padding:0 12px!important}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -4377,20 +4399,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var d = JSON.parse(JSON.stringify(st.doc)); delete d.people[id]._arch;
     var p = E.compute(d, TODAY || E.todayUTC()).byId[id]; if (!p) return;
     var ov = document.createElement("div"); ov.className = "modal-overlay"; ov.style.zIndex = 115;
-    ov.innerHTML = '<div class="modal arch-m"><div class="arch-top"><h2>🗄 Agent archivé</h2><button class="btn" id="archx">Fermer</button></div>' +
+    ov.innerHTML = '<div class="modal arch-m"><div class="arch-top"><h2>🗄 Agent archivé</h2><span class="arch-tb"><button class="btn primary" id="arche">⇧ Exporter / Imprimer</button><button class="btn" id="archx">Fermer</button></span></div>' +
       '<p class="d">Fiche en lecture seule' + (P._arch && String(P._arch).length === 10 ? " · archivé le " + esc(fd(P._arch)) : "") + '.</p>' +
       '<div class="arch-body"><style>' + PED_CSS + '</style>' + pedBody(p) + '</div>' +
-      '<div class="arch-act"><button class="btn primary" id="archr">↩ Restaurer cet agent</button></div>' +
-      '<div class="arch-danger"><b>Zone de danger</b><span class="d">La suppression définitive efface l\'agent et toutes ses données, sur tous les PC synchronisés. Impossible à annuler.</span><button class="btn danger" id="archd">Supprimer définitivement…</button></div></div>';
+      '</div>';
     document.body.appendChild(ov);
     var close = function () { ov.remove(); };
     $("#archx", ov).onclick = close;
+    $("#arche", ov).onclick = function () { exportMenu("Fiche de " + p.nom, { pdf: function () { pedPdf(p); }, print: function () { printHtml('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>body{margin:0;background:#fff}' + PED_CSS + '.ped{border:0;border-radius:0;width:100%}@page{size:A4 portrait;margin:10mm}</style></head><body>' + pedBody(p) + "</body></html>"); }, d: { pdf: "Fiche agent en A4", print: "Imprime la fiche" } }); };
     ov.addEventListener("mousedown", function (e) { if (e.target === ov) close(); });
-    $("#archr", ov).onclick = function () { delete st.doc.people[id]._arch; close(); touch(); toast("Agent restauré."); };
-    $("#archd", ov).onclick = function () {
-      ask({ title: "Supprimer définitivement ?", msg: (p.nom || "Cet agent") + " sera effacé pour toujours, sur tous les PC synchronisés. Impossible à annuler.", ok: "Supprimer définitivement", danger: true }).then(function (v) { if (v) { st.doc.people[id] = { _del: true }; close(); touch(); } });
-    };
   }
+  document.addEventListener("input", function (e) {
+    if (!e.target || e.target.id !== "archq") return;
+    var q = e.target.value.toLowerCase().trim(), n = 0;
+    document.querySelectorAll(".arch-it2").forEach(function (r) { var ok = !q || r.dataset.q.indexOf(q) >= 0; r.style.display = ok ? "" : "none"; if (ok) n++; });
+    var z = document.querySelector(".arch-none"); if (z) z.style.display = n ? "none" : "";
+  });
   function archList() {
     var P = st.doc.people || {};
     return Object.keys(P).filter(function (id) { return P[id] && P[id]._arch && !P[id]._del; }).map(function (id) { var x = P[id]; return { id: id, nom: x.nom || ((x.nf || "") + " " + (x.pr || "")).trim() || "(sans nom)", grade: x.grade || "", mat: x.mat || "", x: x, d: typeof x._arch === "string" && x._arch.length === 10 ? x._arch : "" }; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, "fr"); });
@@ -4466,7 +4490,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     } else if (set.tab === "arch") {
       var al = archList();
       body = '<div class="set-card"><h3>Archive des agents</h3><p class="d">Les agents supprimés sont rangés ici avec toutes leurs données. Pour chaque agent : voir sa fiche complète (lecture seule), le restaurer, ou le supprimer définitivement.</p>' +
-        (al.length ? '<div class="arch-list">' + al.map(function (x) { return '<div class="arch-it2"><div class="arch-n2"><b>' + esc(x.nom) + '</b><span class="d">' + esc([x.grade, x.mat ? "mat. " + x.mat : "", x.d ? "archivé le " + fd(x.d) : ""].filter(Boolean).join(" · ")) + '</span></div><div class="arch-bt"><button class="btn" data-act="archview" data-id="' + x.id + '">📄 Fiche complète</button><button class="btn" data-act="archrest" data-id="' + x.id + '">↩ Restaurer</button><button class="btn danger" data-act="archdel" data-id="' + x.id + '">Supprimer définitivement</button></div></div>'; }).join("") + '</div>' : '<p class="d"><i>Archive vide.</i></p>') + '</div>';
+        (al.length ? '<label class="arch-q"><input class="fi" id="archq" placeholder="Rechercher un agent archivé (nom, matricule)…" autocomplete="off"></label><div class="arch-list">' + al.map(function (x) { return '<div class="arch-it2" data-q="' + esc((x.nom + " " + x.mat).toLowerCase()) + '"><div class="arch-n2"><b>' + esc(x.nom) + '</b><span class="d">' + esc([x.d ? "archivé le " + fd(x.d) : ""].filter(Boolean).join(" · ")) + '</span><button class="btn arch-fiche" data-act="archview" data-id="' + x.id + '">📄 Fiche complète</button></div><div class="arch-bt"><span class="arch-st"><button class="btn arch-green" data-act="archrest" data-id="' + x.id + '">↩ Restaurer</button><button class="btn danger" data-act="archdel" data-id="' + x.id + '">Supprimer définitivement</button></span></div></div>'; }).join("") + '<p class="d arch-none" style="display:none"><i>Aucun agent trouvé.</i></p></div>' : '<p class="d"><i>Archive vide.</i></p>') + '</div>';
     } else if (set.tab === "data") {
       body = '<div class="set-card"><h3>Sauvegarde</h3><div class="toolbar"><button class="btn primary" data-act="export">⇧ Exporter les données</button><label class="btn" style="margin:0">⬆ Importer un fichier…<input id="importfile" type="file" accept=".json,application/json" style="display:none"></label></div>' +
         '</div>';
