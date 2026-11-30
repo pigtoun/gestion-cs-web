@@ -788,7 +788,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 
 /* v39 multi-casernes */
 .hdr h1[data-cn]{}
-@media(max-width:820px){.hdr h1[data-cn]::after{content:attr(data-cn)!important}}
+@media(max-width:820px){.hdr h1[data-cn]::after{content:attr(data-cn) " ▾"!important}}
 .nav-hd .nav-cas{flex:1;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:2px}
 .nav-hd .nav-cas b{display:block}.nav-hd .nav-cas span{font-size:12.5px;opacity:.9}
 .casm .cas-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
@@ -815,6 +815,9 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .itr-r label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);font-weight:700;min-width:0}.itr-r input{height:36px;box-sizing:border-box;width:100%}
 .itr-r label:nth-child(3){grid-column:1/-1}.itr-r .btn{grid-column:1/-1;height:34px}
 .itr-sum{background:var(--hov);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.4}
+
+.hdr-cas{cursor:pointer;-webkit-tap-highlight-color:transparent}.hdr-cas:hover h1{text-decoration:underline dotted}
+.cas-r:not(.cur){cursor:pointer}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -1253,13 +1256,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       p.row = 6 + i;
       /* interruptions de service (disponibilité…) : le début SPV « effectif » est décalé de la durée interrompue */
       (function () {
-        var days = 0, n = 0, base = parseISO(p.dFI);
+        var days = 0, n = 0, base = parseISO(p.dFI), iv = [];
         if (p.itr && typeof p.itr === "object") Object.keys(p.itr).forEach(function (k) {
           var it = p.itr[k]; if (!it || typeof it !== "object") return;
           var d0 = parseISO(it.d), d1 = it.f ? parseISO(it.f) : today;
           if (!d0 || !d1) return; if (d1 > today) d1 = today;
-          var dd = Math.round((d1.getTime() - d0.getTime()) / 86400000); if (dd > 0) { days += dd; n++; }
+          if (d1 > d0) iv.push([d0.getTime(), d1.getTime()]);
         });
+        /* périodes qui se chevauchent : comptées une seule fois */
+        iv.sort(function (a, b) { return a[0] - b[0]; });
+        var cur = null;
+        iv.forEach(function (x) { if (cur && x[0] <= cur[1]) { cur[1] = Math.max(cur[1], x[1]); } else { if (cur) { days += Math.round((cur[1] - cur[0]) / 86400000); n++; } cur = [x[0], x[1]]; } });
+        if (cur) { days += Math.round((cur[1] - cur[0]) / 86400000); n++; }
         p.itrN = n; p.itrDays = days;
         if (base && days) { p.dFe = iso(new Date(base.getTime() + days * 86400000)); var r0 = datedif(base, new Date(base.getTime() + days * 86400000)); p.itrTxt = r0.y + " an" + (r0.y > 1 ? "s" : "") + " et " + r0.ym + " mois"; }
         else { p.dFe = p.dFI; p.itrTxt = ""; }
@@ -2115,8 +2123,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   /* ---------- Fiche individuelle (« Détail de l'agent ») ---------- */
   function isFiche(lines) { return lines.some(function (l) { return /DETAIL DE L.AGENT/i.test(l); }); }
+  function daysBetween(a, b) { return Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 86400000); }
   function parseFiche(lines) {
-    var f = { grades: [], aff: [] }, sec = "", cur = "";
+    var f = { grades: [], aff: [], fonc: [], susp: [] }, sec = "", cur = "";
     /* pdf.js place parfois la valeur sur la ligne au-dessus de son libellé : on les recolle */
     var LAB = /^(Nom Pr.nom|Matricule|Date de naissance|Adresse|CP - Ville|Tel perso|Tel pro|Mail|Date d.but|Affectation principale)$/i, mg = [];
     lines.forEach(function (raw, i) {
@@ -2130,7 +2139,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var l = raw.replace(/\s+/g, " ").trim(), m;
       if (/^Historique de grade/i.test(l)) { sec = "grade"; return; }
       if (/^Historique affectation/i.test(l)) { sec = "aff"; return; }
-      if (/^Historique fonction|^Engagements|^Suspensions|^Employeurs|^D.corations/i.test(l)) { sec = ""; }
+      if (/^Historique fonction/i.test(l)) { sec = "fonc"; return; }
+      if (/^Suspensions/i.test(l)) { sec = "susp"; return; }
+      if (/^Engagements|^Employeurs|^D.corations/i.test(l)) { sec = ""; }
       if ((m = /mises? . jour le (\d{2})\/(\d{2})\/(\d{2,4})/i.exec(l))) f.date = (m[3].length === 2 ? "20" + m[3] : m[3]) + "-" + m[2] + "-" + m[1];
       if ((m = /^Nom Pr.nom (.+)$/i.exec(l))) f.full = m[1].trim();
       else if ((m = /^Matricule (\d+)/i.exec(l))) f.mat = m[1];
@@ -2145,12 +2156,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       else if ((m = /Date Prochain Engagement (\d{2}\/\d{2}\/\d{4})/i.exec(l))) f.dEng = dmy(m[1]);
       else if (sec === "grade" && (m = /((?:SAPEUR|CAPORAL|SERGENT|ADJUDANT|LIEUTENANT|CAPITAINE|COMMANDANT)\b.*?)\s+(\d{2}\/\d{2}\/\d{4})\s*$/i.exec(strip(l).replace(/^.*?(?=sapeur.pompier|caporal|sergent|adjudant|lieutenant|capitaine|commandant)/i, "")))) f.grades.push({ txt: m[1], grade: gradeOf(m[1]), d: dmy(m[2]) });
       else if (sec === "aff") { var ds = l.match(D); if (ds) f.aff.push({ txt: l, d: dmy(ds[0]) }); }
+      else if (sec === "fonc") { var df = l.match(D); if (df && df.length) f.fonc.push({ d: dmy(df[0]), f: df[1] ? dmy(df[1]) : "" }); }
+      else if (sec === "susp") { var dsu = l.match(D); if (dsu && dsu.length) f.susp.push({ m: l.replace(/\d{2}\/\d{2}\/\d{4}/g, "").replace(/\s+/g, " ").trim(), d: dmy(dsu[0]), f: dsu[1] ? dmy(dsu[1]) : "" }); }
     });
     /* grade courant = nomination la plus récente */
     f.grades.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
     var last = f.grades[f.grades.length - 1]; if (last) { f.grade = last.grade; f.dGrade = last.d; }
     if (f.centre) { var re = new RegExp("\\b" + f.centre + "\\b", "i"), ar = f.aff.filter(function (a) { return re.test(a.txt); }).map(function (a) { return a.d; }).sort(); if (ar.length) f.dArr = ar[ar.length - 1]; }
     if (f.full) { var w = f.full.split(" "); f.nf = w[0]; f.pr = w.slice(1).join(" "); }
+    /* interruptions de service : trous entre deux périodes de l'historique des fonctions (≥ 2 mois), + suspensions déclarées */
+    f.itr = [];
+    var fo = f.fonc.filter(function (x) { return x.d; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }), prevEnd = "";
+    fo.forEach(function (x) {
+      if (prevEnd && daysBetween(prevEnd, x.d) >= 60) f.itr.push({ d: prevEnd, f: x.d, m: "Interruption (historique des fonctions)" });
+      if (!x.f) prevEnd = "9999-12-31"; else if (x.f > prevEnd || prevEnd === "") prevEnd = x.f;
+    });
+    f.susp.forEach(function (s) { if (s.d && !f.itr.some(function (i) { return Math.abs(daysBetween(i.d, s.d)) < 32; })) f.itr.push({ d: s.d, f: s.f, m: s.m || "Suspension" }); });
+    f.itr.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
     return f;
   }
   /* champs à poser pour un agent d'après la fiche (patch complet) */
@@ -2164,6 +2186,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (f.dEng) o.dContrat = (+f.dEng.slice(0, 4) - 5) + f.dEng.slice(4);
     if (f.dArr) o.dArr = f.dArr;
     if (f.dDebut) o.dFI = f.dDebut;
+    if (f.itr && f.itr.length) { o.itr = {}; f.itr.forEach(function (x, i) { o.itr["a" + (i + 1)] = { d: x.d, f: x.f, m: x.m }; }); }
     if (f.tel) o.tel = f.tel; if (f.telPro) o.telPro = f.telPro;
     if (f.mail) o.mail = f.mail;
     if (f.adr) o.adr = f.adr; if (f.ville) o.ville = proper(f.ville).replace(/^(\d{5}) /, "$1 ");
@@ -2178,6 +2201,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!p) return { create: patch, fiche: f, changes: [], errors: [], lus: 1, date: f.date };
     var by = {}, ch = [];
     Object.keys(patch).forEach(function (k) {
+      if (k === "itr") return;
       var cur = p[k] || "";
       if (k === "nf" || k === "pr") { if (norm(p.nom) === norm(f.full) || norm(p.nom) === norm(f.pr + " " + f.nf)) return; }
       if (String(cur) === String(patch[k])) return;
@@ -2186,8 +2210,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var isD = /^d[A-Z]/.test(k);
       by[cat].rows.push({ lab: FLAB[k], from: (isD ? fr(cur) : cur) || "—", to: isD ? fr(patch[k]) : patch[k] }); by[cat].patch[k] = patch[k];
     });
+    var newItr = (f.itr || []).filter(function (x) { var ex = p.itr && typeof p.itr === "object" ? Object.keys(p.itr).map(function (k) { return p.itr[k]; }) : []; return !ex.some(function (e) { return e && e.d && Math.abs(daysBetween(e.d, x.d)) < 32; }); });
     ["ident", "grade", "contrat", "arr", "spv", "perso"].forEach(function (c) { if (by[c]) ch.push({ id: p.id, who: p.nom, cat: c, rows: by[c].rows, patch: by[c].patch }); });
     ch.forEach(function (c) { c.paths = Object.keys(c.patch).map(function (k) { return [["people", c.id, k], c.patch[k]]; }); });
+    if (newItr.length) {
+      var base = Date.now(), ci = { id: p.id, who: p.nom, cat: "itr", rows: newItr.map(function (x) { return { lab: "Interruption", from: "—", to: "du " + fr(x.d) + " au " + (x.f ? fr(x.f) : "aujourd'hui") }; }), patch: {} };
+      ci.paths = newItr.map(function (x, i) { return [["people", p.id, "itr", "o" + (base + i).toString(36)], { d: x.d, f: x.f, m: x.m }]; });
+      ch.push(ci);
+    }
     return { changes: ch, errors: [], lus: 1, date: f.date, single: p.nom };
   }
 
@@ -2359,6 +2389,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div class="print-hd"><img src="' + shieldSrc() + '" alt=""><div><b>Centre de secours de ' + esc(CN()) + '</b><div id="phd"></div></div></div>' +
       '<div class="app"><aside id="side"></aside><main id="main"></main></div><div id="drawerRoot"></div><div id="modalRoot"></div><div id="syncRoot"></div><div id="navbd"></div>';
     $("#burger").onclick = function () { document.body.classList.toggle("navopen"); };
+    var hb = document.querySelector(".hdr-brand > div"); if (hb) { hb.classList.add("hdr-cas"); hb.title = "Changer de caserne"; hb.onclick = function () { casModal(); }; }
     $("#navbd").onclick = function () { document.body.classList.remove("navopen"); };
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") document.body.classList.remove("navopen"); });
     var tx0 = null; document.addEventListener("touchstart", function (e) { tx0 = e.touches[0].clientX; }, { passive: true });
@@ -3814,6 +3845,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function keep(fn) { var m = ov.querySelector(".modal"), sc = m ? m.scrollTop : 0; fn(); paint(); var m2 = ov.querySelector(".modal"); if (m2) m2.scrollTop = sc; }
     ov.addEventListener("click", function (e) {
       if (e.target === ov) { ov.remove(); return; }
+      var rw = e.target.closest(".cas-r"); if (rw && !cm.admin && !e.target.closest("button,input,label")) { var gb = rw.querySelector("[data-cas-go]"); if (gb && !gb.disabled) casGo(gb.dataset.casGo); else if (REG.lock && !rw.classList.contains("cur")) toast("Cet appareil est verrouillé sur sa caserne.", true); return; }
       var b = e.target.closest("[data-cas],[data-cas-go],[data-cas-pin],[data-cas-del],[data-cas-nologo]"); if (!b) return;
       var d = b.dataset;
       if (d.casGo) { casGo(d.casGo); return; }
@@ -4038,7 +4070,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return Promise.all(ps);
     }).then(function (pages) { return Oxio.rowsFromItems(pages); });
   }
-  var OXCAT = [["new", "Nouveaux agents à créer"], ["perso", "Naissance et coordonnées"], ["ident", "Nom et matricule"], ["grade", "Grades"], ["contrat", "Dates de contrat"], ["arr", "Arrivée à la caserne"], ["spv", "Début SPV (1er engagement)"], ["jsp", "Anciens JSP"], ["fi", "Parcours de FI"]];
+  var OXCAT = [["new", "Nouveaux agents à créer"], ["perso", "Naissance et coordonnées"], ["ident", "Nom et matricule"], ["grade", "Grades"], ["contrat", "Dates de contrat"], ["arr", "Arrivée à la caserne"], ["spv", "Début SPV (1er engagement)"], ["itr", "Interruptions de service"], ["jsp", "Anciens JSP"], ["fi", "Parcours de FI"]];
   var OXURL_FI = "https://oxio.sdis-vendee.fr/FTraitement.aspx?P=20241022170208988594";
   function readXls(file, fmt) {
     return new Promise(function (res, rej) {
@@ -4190,5 +4222,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
 
-</script>
+</script><button id="xg" type="button" aria-label="Fermer">✕</button>
+
 </body></html>
