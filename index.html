@@ -719,6 +719,46 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
  .mgrp-h{padding:8px 12px!important}.mgrp-t{font-size:13.5px!important}
 }
 @media(max-width:820px){.set-body .mini td[data-l]::before{min-height:2.5em}}
+
+/* v32 proposition d'équipes */
+.eqp-sel{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.eqp-row{display:grid;grid-template-columns:120px 1fr 1fr;gap:10px;align-items:end}
+.eqp-row label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.eqp-row .eqp-on{flex-direction:row;align-items:center;gap:8px;font-size:14px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--text);padding-bottom:8px}
+.eqp-row select{height:36px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--text);padding:0 8px;width:100%;font-size:14px}
+.eqp-o{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.eqp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:8px}
+.eqp-col{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.eqp-col h4{margin:0;padding:7px 10px;background:var(--deep);color:#fff;font:700 14px var(--disp);display:flex;justify-content:space-between}
+.eqp-a{display:grid;grid-template-columns:42px 1fr;gap:0 6px;padding:5px 10px;border-top:1px solid var(--line);font-size:13px;align-items:baseline}
+.eqp-a b{font-size:10.5px;color:var(--accent);font-weight:800}.eqp-a span{font-weight:600}.eqp-a i{grid-column:2;font-style:normal;font-size:11px;color:var(--muted)}
+.eqp-a.chg{background:rgba(242,163,58,.14)}
+.eqp-tab td,.eqp-tab th{text-align:center!important}.eqp-tab td:first-child,.eqp-tab th:first-child{text-align:left!important}
+@media(max-width:820px){.eqp-row{grid-template-columns:1fr}.eqpm{padding:14px!important;border-radius:0!important;width:100%!important;max-width:100%!important;height:100vh;max-height:100vh!important}.eqp-grid{grid-template-columns:1fr 1fr}}
+.eqp-ex{margin:8px 0;padding:10px;border:1px dashed var(--line2);border-radius:10px;display:flex;flex-direction:column;gap:8px}
+.eqp-chips{display:flex;flex-wrap:wrap;gap:6px}.eqp-chip{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer;color:inherit}
+.eqp-ex select{height:36px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--text);padding:0 8px;max-width:320px}
+/* v33 téléphone : fenêtres à la hauteur réellement visible (barre Chrome en bas) + marge de défilement */
+@media(max-width:820px){
+ .modal-overlay{padding:0!important;align-items:stretch!important}
+ .modal{max-height:100dvh!important;height:100dvh;border-radius:0!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 90px)!important;overflow-y:auto}
+ .modal:not(.set-modal):not(.eqpm):not(.oxm){height:auto;max-height:100dvh!important;align-self:center}
+ .set-modal{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;padding-bottom:0!important;display:flex;flex-direction:column}
+ .set-modal .set-layout{flex:1;min-height:0;display:flex!important;flex-direction:column}
+ .set-body{flex:1;min-height:0;overflow-y:auto!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 110px)!important}
+ .eqpm{height:100dvh!important;max-height:100dvh!important}
+ .drawer{height:100dvh;bottom:auto}
+ .drawer .db{padding-bottom:20px}
+ .drawer .df{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+}
+/* v34 téléphone : tous les boutons Oui / Non ont exactement la même taille partout */
+@media(max-width:820px){
+ .seg{display:inline-flex!important;width:auto!important;flex:none}
+ .seg button,
+ .mrow:not(.mh)>:nth-child(5) .seg button,.mrow:not(.mh)>:nth-child(6) .seg button{flex:none!important;width:76px!important;min-width:76px!important;height:36px!important;padding:0!important;font-size:14px!important;line-height:1}
+ .mrow:not(.mh)>:nth-child(5) .seg,.mrow:not(.mh)>:nth-child(6) .seg{display:inline-flex!important;width:auto!important}
+ .t2 select,.t2 input.fi,.mrow select,.mrow input{height:36px!important;font-size:14px}
+}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -3005,7 +3045,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function rEq() {
     var shown = view.eqShow.length ? E.EQUIPES.filter(function (t) { return view.eqShow.indexOf(t) >= 0; }) : E.EQUIPES;
     var pop = '<span class="mf"><button class="btn' + (view.eqShow.length ? " primary" : "") + '" data-pop="eq">☷ Équipes affichées' + (view.eqShow.length ? " · " + view.eqShow.length : "") + ' ▾</button>' + (view.pop === "eq" ? '<div class="mfp right">' + E.EQUIPES.map(function (t) { return '<label><input type="checkbox" data-eqs="1" value="' + t + '"' + (view.eqShow.indexOf(t) >= 0 ? " checked" : "") + "> <span>Équipe " + t + "</span><small>" + R.equipes[t].members.length + "</small></label>"; }).join("") + '<button class="btn sm" data-eqall="1">Toutes les équipes</button></div>' : "") + "</span>";
-    var h = head("Équipes", "", pop + '<button class="btn primary" data-act="eqout">⇧ Exporter / Imprimer</button>') + '<div class="teams">';
+    var h = head("Équipes", "", pop + '<button class="btn" data-act="eqprop">✨ Proposer une répartition</button><button class="btn primary" data-act="eqout">⇧ Exporter / Imprimer</button>') + '<div class="teams">';
     shown.forEach(function (t) {
       var T = R.equipes[t], opts = T.members.map(function (m) { return [m.id, m.label]; });
       h += '<div class="team"><h4><span>Équipe ' + t + "</span><span>" + T.members.length + " agent(s)</span></h4><div class=tb><div class=f><label>Chef</label>" + fsel(["eq", t, "chef"], opts, T.chef) + "<label>Adjoint</label>" + fsel(["eq", t, "adj"], opts, T.adj) + "</div><ul>" +
@@ -3014,6 +3054,153 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var sans = R.people.filter(function (p) { return p.nom && p.actif === "Oui" && p.equipe === ""; });
     h += "</div>" + eqBoard();
     return h + (sans.length ? '<div class="alert warn" style="margin-top:14px"><span class="ai">●</span><span><b>Sans équipe (actifs) :</b> ' + sans.map(function (p) { return esc(p.nom); }).join(", ") + "</span></div>" : "");
+  }
+
+
+  /* ---------- Proposition automatique de répartition des équipes (rien n'est modifié dans les données) ---------- */
+  var OFFG = ["Lieutenant", "Capitaine", "Commandant", "Lieutenant-colonel", "Colonel"];
+  var eqp = { sel: null, off: true, res: null, ex: [] };
+  function eqpAttr(p) {
+    var cate = p.cate === "Oui", ca1e = !cate && p.ca1e === "Oui", ce = !cate && !ca1e && p.ce === "Oui", inf = p.statut === "Infirmier(re) SAV" || p.statut === "Infirmier(re) Incendie";
+    return { cate: cate, ca1e: ca1e, ce: ce, pl: p.pl === "Oui", cod1: p.cod1 === "Oui", inf: inf, sav: p.statut === "SAV" || p.statut === "Infirmier(re) SAV", fi: p.statut === "En cours de FI", f: p.sexe === "F" };
+  }
+  /* poids lourd : un CATE ne compte pas comme conducteur PL, sauf si l'équipe compte au moins 2 CATE */
+  function eqpStat(list) {
+    var s = { n: list.length, cate: 0, ca1e: 0, ce: 0, pl: 0, cod1: 0, inf: 0, sav: 0, fi: 0, f: 0 }, A = list.map(eqpAttr);
+    A.forEach(function (a) { ["cate", "ca1e", "ce", "cod1", "inf", "sav", "fi", "f"].forEach(function (k) { if (a[k]) s[k]++; }); });
+    A.forEach(function (a) { if (a.pl && (!a.cate || s.cate >= 2)) s.pl++; });
+    return s;
+  }
+  var EQP_W = { n: 8, cate: 6, ca1e: 4, ce: 3, pl: 5, cod1: 2, inf: 3, sav: 2, fi: 2, f: 1 };
+  function eqpCost(teams, asg) {
+    var st = teams.map(function (t) { return eqpStat(asg[t]); }), c = 0;
+    Object.keys(EQP_W).forEach(function (k) {
+      var m = st.reduce(function (a, s) { return a + s[k]; }, 0) / st.length;
+      st.forEach(function (s) { c += EQP_W[k] * (s[k] - m) * (s[k] - m); });
+    });
+    return c;
+  }
+  function eqpCompute() {
+    var S = eqp.sel, teams = E.EQUIPES.filter(function (t) { return S[t].on && S[t].chef; });
+    if (teams.length < 2) { toast("Coche au moins 2 équipes avec un chef.", true); return false; }
+    var used = {}, bad = "";
+    teams.forEach(function (t) { [S[t].chef, S[t].adj].forEach(function (id) { if (!id) return; if (used[id]) bad = (R.byId[id] || {}).nom; used[id] = t; }); });
+    if (bad) { toast(bad + " est choisi deux fois (chef ou adjoint).", true); return false; }
+    var asg = {}; teams.forEach(function (t) { asg[t] = []; });
+    var fixed = {}, pool = R.people.filter(function (p) { return p.nom && p.actif === "Oui" && (eqp.ex.indexOf(p.id) < 0 || used[p.id]); }), out = [];
+    pool.forEach(function (p) {
+      if (used[p.id]) { asg[used[p.id]].push(p); fixed[p.id] = 1; }
+      else if (eqp.off && OFFG.indexOf(p.grade) >= 0) { if (teams.indexOf(String(p.equipe)) >= 0) { asg[String(p.equipe)].push(p); fixed[p.id] = 1; } else { out.push(p); fixed[p.id] = 1; } }
+    });
+    var mov = pool.filter(function (p) { return !fixed[p.id]; });
+    var rar = function (p) { var a = eqpAttr(p); return (a.cate ? 100 : 0) + (a.ca1e ? 60 : 0) + (a.ce ? 30 : 0) + (a.pl ? 20 : 0) + (a.inf ? 12 : 0) + (a.fi ? 8 : 0) + (a.cod1 ? 6 : 0) + (a.f ? 3 : 0); };
+    mov.sort(function (a, b) { return rar(b) - rar(a) || a.nom.localeCompare(b.nom, "fr"); });
+    mov.forEach(function (p) {
+      var best = null, bc = 1e18;
+      teams.forEach(function (t) { asg[t].push(p); var c = eqpCost(teams, asg); asg[t].pop(); if (c < bc - 1e-9) { bc = c; best = t; } });
+      asg[best].push(p);
+    });
+    var cur = eqpCost(teams, asg), improved = true, it = 0;
+    var where = function (p) { for (var i = 0; i < teams.length; i++) if (asg[teams[i]].indexOf(p) >= 0) return teams[i]; };
+    while (improved && it++ < 60) {
+      improved = false;
+      for (var i = 0; i < mov.length; i++) {
+        var p = mov[i], tp = where(p);
+        for (var j = i + 1; j < mov.length; j++) {
+          var q = mov[j], tq = where(q); if (tq === tp) continue;
+          asg[tp].splice(asg[tp].indexOf(p), 1); asg[tq].splice(asg[tq].indexOf(q), 1); asg[tp].push(q); asg[tq].push(p);
+          var c = eqpCost(teams, asg);
+          if (c < cur - 1e-9) { cur = c; improved = true; tp = tq; }
+          else { asg[tp].splice(asg[tp].indexOf(q), 1); asg[tq].splice(asg[tq].indexOf(p), 1); asg[tp].push(p); asg[tq].push(q); }
+        }
+        tp = where(p);
+        teams.forEach(function (t) {
+          if (t === tp) return;
+          asg[tp].splice(asg[tp].indexOf(p), 1); asg[t].push(p);
+          var c = eqpCost(teams, asg);
+          if (c < cur - 1e-9) { cur = c; improved = true; tp = t; } else { asg[t].pop(); asg[tp].push(p); }
+        });
+      }
+    }
+    var ord = function (t) {
+      var L = asg[t].slice(), rk = function (p) { return p.id === S[t].chef ? 0 : p.id === S[t].adj ? 1 : 2; };
+      return L.sort(function (a, b) { return rk(a) - rk(b) || (E.GRADE_RANK[b.grade] || 0) - (E.GRADE_RANK[a.grade] || 0) || a.nom.localeCompare(b.nom, "fr"); });
+    };
+    eqp.res = { exc: eqp.ex.map(function (id) { return R.byId[id]; }).filter(Boolean), teams: teams, asg: teams.reduce(function (o, t) { o[t] = ord(t); return o; }, {}), out: out };
+    return true;
+  }
+  function eqpTags(p) {
+    var a = eqpAttr(p), t = [];
+    if (a.cate) t.push("CATE"); else if (a.ca1e) t.push("CA1E"); else if (a.ce) t.push("CE");
+    if (a.pl) t.push("PL"); if (a.cod1) t.push("COD 1"); if (a.inf) t.push("Inf."); if (a.fi) t.push("FI");
+    return t;
+  }
+  function eqpResHtml() {
+    var r = eqp.res; if (!r) return "";
+    var S = eqp.sel, st = {}, h = '<h3 class="sec" style="margin-top:14px">Proposition (non enregistrée)</h3><div class="eqp-grid">';
+    r.teams.forEach(function (t) {
+      st[t] = eqpStat(r.asg[t]);
+      h += '<div class="eqp-col"><h4>Équipe ' + t + " <small>" + r.asg[t].length + "</small></h4>" + r.asg[t].map(function (p) {
+        var cur = String(p.equipe) === t;
+        return '<div class="eqp-a' + (cur ? "" : " chg") + '"><b>' + (p.id === S[t].chef ? "CHEF" : p.id === S[t].adj ? "ADJT" : (E.GRADE_ABBR[p.grade] || "")) + "</b><span>" + esc(p.nom) + "</span><i>" + eqpTags(p).join(" · ") + "</i></div>";
+      }).join("") + "</div>";
+    });
+    h += '</div><div class="eqp-leg small">Fond coloré = l\'agent change d\'équipe par rapport à aujourd\'hui.</div>';
+    h += '<div class="tw"><table class="mini eqp-tab"><thead><tr><th>Équipe</th><th>Effectif</th><th>CATE</th><th>CA1E</th><th>CE</th><th>PL utiles</th><th>COD 1</th><th>Inf.</th><th>SAV</th><th>FI</th><th>Femmes</th></tr></thead><tbody>' +
+      r.teams.map(function (t) { var s = st[t]; return "<tr><td><b>Équipe " + t + "</b></td><td>" + s.n + "</td><td>" + s.cate + "</td><td>" + s.ca1e + "</td><td>" + s.ce + "</td><td>" + s.pl + "</td><td>" + s.cod1 + "</td><td>" + s.inf + "</td><td>" + s.sav + "</td><td>" + s.fi + "</td><td>" + s.f + "</td></tr>"; }).join("") + '</tbody></table></div>' +
+      '<p class="small">PL utiles : un CATE n\'est compté comme conducteur poids lourd que si l\'équipe a au moins 2 CATE. CATE / CA1E / CE : chaque agent est compté une seule fois, dans sa qualification la plus haute.</p>' +
+      (r.exc && r.exc.length ? '<p class="small"><b>Exclus de la proposition :</b> ' + r.exc.map(function (p) { return esc(p.nom); }).join(", ") + "</p>" : "") +
+      (r.out.length ? '<p class="small"><b>Non répartis (officiers hors des équipes choisies) :</b> ' + r.out.map(function (p) { return esc(p.nom); }).join(", ") + "</p>" : "");
+    return h;
+  }
+  function eqpXlsx() {
+    var r = eqp.res; if (!r) return; var S = eqp.sel;
+    var HD = { bold: true, fill: "1F4E5F", color: "FFFFFF", align: "center", border: true };
+    var rows = [[{ v: "Proposition de répartition des équipes — CS La Verrie (non enregistrée)", bold: true, size: 14, color: "1F4E5F" }], [], ["Équipe", "Agent", "Rôle", "Grade", "Qualifications", "Équipe actuelle"].map(function (x) { return Object.assign({ v: x }, HD); })];
+    r.teams.forEach(function (t) { r.asg[t].forEach(function (p) { rows.push([{ v: t, border: true, align: "center" }, { v: p.nom, border: true, bold: p.id === S[t].chef }, { v: p.id === S[t].chef ? "Chef" : p.id === S[t].adj ? "Adjoint" : "", border: true }, { v: p.grade || "", border: true }, { v: eqpTags(p).join(", "), border: true }, { v: p.equipe || "—", border: true, align: "center" }]); }); });
+    var r2 = [["Équipe", "Effectif", "CATE", "CA1E", "CE", "PL utiles", "COD 1", "Infirmiers", "SAV", "FI", "Femmes"].map(function (x) { return Object.assign({ v: x }, HD); })];
+    r.teams.forEach(function (t) { var s = eqpStat(r.asg[t]); r2.push([t, s.n, s.cate, s.ca1e, s.ce, s.pl, s.cod1, s.inf, s.sav, s.fi, s.f].map(function (v) { return { v: v, border: true, align: "center" }; })); });
+    r2.push([]); r2.push([{ v: "PL utiles : un CATE n'est compté que si l'équipe a au moins 2 CATE." }]);
+    saveBlob(XlsxW.build([{ name: "Proposition", rows: rows, cols: [10, 28, 12, 22, 30, 16], freeze: [3, 0] }, { name: "Équilibre", rows: r2, cols: [10, 10, 8, 8, 8, 10, 8, 11, 8, 8, 10] }]), "proposition_equipes_" + E.iso(E.todayUTC()) + ".xlsx"); toast("Excel téléchargé.");
+  }
+  function eqpSaveEx() { setPath(["cfg", "eqExclude"], eqp.ex.slice()); touch(); }
+  function eqpModal() {
+    if (!eqp.sel) {
+      var cx = st.doc.cfg && st.doc.cfg.eqExclude;
+      eqp.ex = Array.isArray(cx) ? cx.slice() : R.people.filter(function (p) { return p.nom && p.actif === "Oui" && p.type && p.type !== "SPV"; }).map(function (p) { return p.id; });
+      eqp.sel = {}; E.EQUIPES.forEach(function (t) { var T = R.equipes[t]; eqp.sel[t] = { on: !!T.chef, chef: T.chef || "", adj: T.adj || "" }; });
+    }
+    var act = R.people.filter(function (p) { return p.nom && p.actif === "Oui"; }), lv = function (p) { var a = eqpAttr(p); return a.cate ? 0 : a.ca1e ? 1 : a.ce ? 2 : 3; };
+    act.sort(function (a, b) { return lv(a) - lv(b) || a.nom.localeCompare(b.nom, "fr"); });
+    var ov = document.createElement("div"); ov.className = "modal-overlay"; ov.style.zIndex = 120; document.body.appendChild(ov);
+    function paint() {
+      var opt = function (cur) { return '<option value="">— choisir —</option>' + act.map(function (p) { var tg = eqpTags(p).filter(function (x) { return /^(CATE|CA1E|CE)$/.test(x); })[0]; return '<option value="' + p.id + '"' + (p.id === cur ? " selected" : "") + ">" + esc((E.GRADE_ABBR[p.grade] || "") + " " + p.nom + (tg ? " · " + tg : "")) + "</option>"; }).join(""); };
+      ov.innerHTML = '<div class="modal oxm eqpm" style="max-width:1040px;width:96vw"><h2>✨ Proposer une répartition des équipes</h2><p class="small">Choisis le chef et l\'adjoint de chaque équipe : le logiciel répartit tous les autres agents actifs pour équilibrer les équipes (CATE, CA1E, chefs d\'équipe, poids lourd, COD 1, infirmiers, FI…). <b>Rien n\'est modifié</b> dans tes données : c\'est une proposition à télécharger.</p>' +
+        '<div class="eqp-sel">' + E.EQUIPES.map(function (t) { var s = eqp.sel[t]; return '<div class="eqp-row"><label class="eqp-on"><input type="checkbox" data-eqp-on="' + t + '"' + (s.on ? " checked" : "") + "> Équipe " + t + '</label><label><span>Chef</span><select data-eqp-c="' + t + '">' + opt(s.chef) + '</select></label><label><span>Adjoint</span><select data-eqp-a="' + t + '">' + opt(s.adj) + "</select></label></div>"; }).join("") + "</div>" +
+        '<div class="eqp-ex"><b>Exclus de la proposition</b> <span class="small">(agents qui ne doivent être dans aucune équipe, ex. SPP — liste mémorisée)</span><div class="eqp-chips">' + (eqp.ex.length ? eqp.ex.map(function (id) { var p = R.byId[id]; return p ? '<button type="button" class="eqp-chip" data-eqp-rm="' + id + '">' + esc(p.nom) + " ✕</button>" : ""; }).join("") : '<span class="small">Personne.</span>') + '</div><select data-eqp-add="1"><option value="">+ Exclure un agent…</option>' + act.filter(function (p) { return eqp.ex.indexOf(p.id) < 0; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, "fr"); }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.nom + (p.type && p.type !== "SPV" ? " (" + p.type + ")" : "")) + "</option>"; }).join("") + "</select></div>" +
+        '<label class="eqp-o"><input type="checkbox" data-eqp-off="1"' + (eqp.off ? " checked" : "") + "> Garder les officiers dans leur équipe actuelle</label>" +
+        '<div class="row"><button class="btn primary" data-eqp="go">Calculer la proposition</button>' + (eqp.res ? '<button class="btn" data-eqp="xl">⇩ Télécharger (Excel)</button>' : "") + '<button class="btn" data-eqp="close">Fermer</button></div><div id="eqpres">' + eqpResHtml() + "</div></div>";
+    }
+    paint();
+    ov.addEventListener("click", function (e) {
+      if (e.target === ov) { ov.remove(); return; }
+      var rm = e.target.closest("[data-eqp-rm]");
+      if (rm) { eqp.ex = eqp.ex.filter(function (x) { return x !== rm.dataset.eqpRm; }); eqpSaveEx(); eqp.res = null; var m0 = ov.querySelector(".modal"), s0 = m0.scrollTop; paint(); ov.querySelector(".modal").scrollTop = s0; return; }
+      var b = e.target.closest("[data-eqp]"); if (!b) return;
+      if (b.dataset.eqp === "close") ov.remove();
+      else if (b.dataset.eqp === "go") { if (eqpCompute()) { var sc = ov.querySelector(".modal").scrollTop; paint(); var res = ov.querySelector("#eqpres"); if (res) res.scrollIntoView({ behavior: "smooth", block: "start" }); } }
+      else if (b.dataset.eqp === "xl") eqpXlsx();
+    });
+    ov.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t.dataset.eqpAdd) { if (!t.value) return; if (eqp.ex.indexOf(t.value) < 0) eqp.ex.push(t.value); eqpSaveEx(); }
+      else if (t.dataset.eqpOn) eqp.sel[t.dataset.eqpOn].on = t.checked;
+      else if (t.dataset.eqpC) eqp.sel[t.dataset.eqpC].chef = t.value;
+      else if (t.dataset.eqpA) eqp.sel[t.dataset.eqpA].adj = t.value;
+      else if (t.dataset.eqpOff) eqp.off = t.checked;
+      else return;
+      eqp.res = null; var m = ov.querySelector(".modal"), sc = m.scrollTop; paint(); ov.querySelector(".modal").scrollTop = sc;
+    });
   }
 
   /* tableau d'équipes à imprimer (inspiré du document « Equipes ») : une colonne par équipe, une case par agent */
@@ -3140,9 +3327,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else if (/^INC.*Man/i.test(l)) full = "Incendie – Manœuvres et fondamentaux";
     else if (/^INC.*ARI/i.test(l)) full = "Incendie – Appareil respiratoire isolant (ARI)";
     else if (/^INC.*Sauv/i.test(l)) full = "Incendie – Sauvegarde opérationnelle";
-    else if (/^Sauv/i.test(l)) full = "Sauvegarde – Mise en sécurité";
+    else if (/^Sauv/i.test(l)) full = "Sauvetages – Mise en sécurité";
     else if (/^OD/i.test(l)) full = "Opérations diverses – Petit matériel";
-    return full + (m.quotaTxt ? " (" + m.quotaTxt.toLowerCase().replace("h", " h") + ")" : "");
+    return full;
   }
   function rSuivi() {
     var warnb = F.bannerLevel !== "ok" || F.ctrl.length;
@@ -3504,6 +3691,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (a === "closedrawer") { view.sel = ""; renderDrawer(); render(true); return; }
     if (t.dataset.gf) { view.gf = t.dataset.gf; render(); return; }
     if (a === "fout") { var pf = R.byId[t.dataset.id]; if (pf) exportMenu("Fiche de " + pf.nom, { pdf: function () { pedPdf(pf); }, print: function () { printPage(true); }, d: { pdf: "Fiche agent en A4", print: "Imprime la fiche affichée" } }); return; }
+    if (a === "eqprop") { eqp.sel = null; eqp.res = null; eqpModal(); return; }
     if (a === "eqout") { exportMenu("Équipes", { pdf: function () { pagePdf(); }, xlsx: eqXlsx, print: function () { printPage(); }, d: { xlsx: "Agent, rôle, grade, qualifications" } }); return; }
     if (a === "pout") { pageMenu(); return; }
     if (a === "stok") { stageOk(t.dataset.key, t.dataset.id); return; }
