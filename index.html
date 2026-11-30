@@ -913,6 +913,11 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .tel-btn{padding:2px 8px;line-height:1.2}
 td .tel-c{justify-content:center}
 @media print{.tel-btn{display:none!important}}
+
+/* v52 kilométrage discret */
+.eng-km{font-size:13px;color:var(--muted);font-weight:600}.eng-kd{font-size:11.5px;color:var(--muted);font-weight:500}
+.eng-ed{background:none;border:0;color:var(--muted);opacity:.55;cursor:pointer;font-size:13px;padding:0 4px}.eng-ed:hover{opacity:1;color:var(--accent)}
+@media print{.eng-ed{display:none!important}}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -4280,15 +4285,29 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return o;
   }
   document.addEventListener("input", function (e) { var t = e.target; if (t && t.dataset && t.dataset.t === "im" && t.selectionStart === t.value.length) { var f = fmtPlaque(t.value); if (f !== t.value) t.value = f; } });
+  function openKm(id) {
+    var x = engList().filter(function (z) { return z.id === id; })[0]; if (!x) return;
+    var ov = document.createElement("div"); ov.className = "modal-overlay"; ov.style.zIndex = 120; document.body.appendChild(ov);
+    ov.innerHTML = '<div class="modal oxm" style="max-width:380px"><h2>Kilométrage — ' + esc(x.t || "engin") + (x.n ? " " + esc(x.n) : "") + '</h2><div class="set-row" style="grid-template-columns:1fr"><div><label class="small">Kilométrage (km)</label><input class="fi" id="km-v" type="number" min="0" step="1" inputmode="numeric" value="' + esc(x.km) + '" style="width:100%"></div><div><label class="small">Date du relevé</label><input class="fi" id="km-d" type="date" value="' + esc(x.kmd || E.iso(E.todayUTC())) + '" style="width:100%"></div></div><div class="row"><button class="btn" data-km="x">Annuler</button><button class="btn primary" data-km="ok">Enregistrer</button></div></div>';
+    ov.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-km]"); if (!b) { if (e.target === ov) ov.remove(); return; }
+      if (b.dataset.km === "ok") {
+        var v = $("#km-v", ov).value, d = $("#km-d", ov).value;
+        engMaterialize(); setPath(["eng", id, "km"], v === "" ? "" : Math.max(0, Math.round(Number(v)))); setPath(["eng", id, "kmd"], v === "" ? "" : d); touch();
+      }
+      ov.remove();
+    });
+    setTimeout(function () { var i = $("#km-v", ov); if (i) i.focus(); }, 30);
+  }
   function telBtn(s) { var tl = String(s || "").replace(/[^\d+]/g, ""); return tl ? '<a class="btn sm tel-btn noprint" href="tel:' + tl + '" title="Appeler">📞</a>' : ""; }
   function engList() {
     var g = st.doc.eng, arr = [];
-    if (g && typeof g === "object") Object.keys(g).forEach(function (id) { var x = g[id]; if (x && !x._del) arr.push({ id: id, t: x.t || "", n: x.n || "", im: x.im || "", tel: x.tel || "", o: typeof x.o === "number" ? x.o : 0 }); });
+    if (g && typeof g === "object") Object.keys(g).forEach(function (id) { var x = g[id]; if (x && !x._del) arr.push({ id: id, t: x.t || "", n: x.n || "", im: x.im || "", tel: x.tel || "", km: x.km === "" || x.km == null ? "" : x.km, kmd: x.kmd || "", o: typeof x.o === "number" ? x.o : 0 }); });
     else ENG_DEF.forEach(function (r, i) { arr.push({ id: r[0], t: r[1], n: "", im: "", tel: "", o: i }); });
     return arr.sort(function (x, y) { return x.o - y.o; });
   }
   document.addEventListener("click", function (e) { if (view.engPop && !e.target.closest(".eng-sel")) { view.engPop = ""; render(); } });
-  function engMaterialize() { if (!st.doc.eng || typeof st.doc.eng !== "object") { var o = {}; engList().forEach(function (x) { o[x.id] = { t: x.t, n: x.n, im: x.im, tel: x.tel, o: x.o }; }); st.doc.eng = o; } }
+  function engMaterialize() { if (!st.doc.eng || typeof st.doc.eng !== "object") { var o = {}; engList().forEach(function (x) { o[x.id] = { t: x.t, n: x.n, im: x.im, tel: x.tel, km: x.km, kmd: x.kmd, o: x.o }; }); st.doc.eng = o; } }
   function engPicker(x) {
     var k = engKey(x.t), inList = ENG_TYPES.some(function (r) { return r[0] === x.t; }), open = view.engPop === x.id;
     var btn = '<button type="button" class="eng-pick" data-act="engpick" data-id="' + x.id + '"><span class="eng-pi">' + engIcon(x.t) + "</span><b>" + esc(x.t || "Choisir un engin") + '</b><i>▾</i></button>';
@@ -4299,10 +4318,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* Onglet « Engins » : simple visualisation (la modification se fait dans Paramètres > Caserne) */
   function rEng() {
     var l = engList();
-    return head("Engins", "", '<button class="btn" data-act="engedit">⚙ Modifier</button>') + '<p class="small" style="margin:0 0 12px">Les engins de la caserne : type, numéro, immatriculation et numéro de téléphone de la tablette embarquée. Pour les modifier : Paramètres › Caserne.</p>' +
+    return head("Engins", "", '<button class="btn" data-act="engedit">⚙ Modifier</button>') + '<p class="small" style="margin:0 0 12px">Les engins de la caserne : type, numéro, immatriculation et numéro de téléphone de la tablette embarquée. Pour les modifier : Paramètres › Caserne (le kilométrage se change ici, avec le petit ✎).</p>' +
       '<div class="eng-g">' + l.map(function (x) {
         var tl = String(x.tel).replace(/[^\d+]/g, "");
-        return '<div class="eng eng-v"><div class="eng-ic">' + engIcon(x.t) + '</div><h3 class="eng-t">' + esc(x.t || "Engin") + (x.n ? ' <small>' + esc(x.n) + "</small>" : "") + '</h3><dl class="eng-d"><dt>Immatriculation</dt><dd>' + (x.im ? esc(fmtPlaque(x.im)) : "—") + "</dd><dt>Tablette</dt><dd>" + (x.tel ? '<span class="eng-tel"><span class="eng-num">' + esc(fmtTel(x.tel)) + "</span>" + (tl ? '<a class="btn sm" href="tel:' + tl + '" title="Appeler">📞</a>' : "") + "</span>" : "—") + "</dd></dl></div>";
+        return '<div class="eng eng-v"><div class="eng-ic">' + engIcon(x.t) + '</div><h3 class="eng-t">' + esc(x.t || "Engin") + (x.n ? ' <small>' + esc(x.n) + "</small>" : "") + '</h3><dl class="eng-d"><dt>Immatriculation</dt><dd>' + (x.im ? esc(fmtPlaque(x.im)) : "—") + "</dd><dt>Kilométrage</dt><dd>" + (x.km !== "" ? '<span class="eng-km">' + esc(Number(x.km).toLocaleString("fr-FR")) + " km</span>" + (x.kmd ? ' <small class="eng-kd">relevé le ' + esc(fd(x.kmd)) + "</small>" : "") : "—") + ' <button type="button" class="eng-ed noprint" data-act="engkm" data-id="' + x.id + '" title="Modifier le kilométrage">✎</button></dd><dt>Tablette</dt><dd>' + (x.tel ? '<span class="eng-tel"><span class="eng-num">' + esc(fmtTel(x.tel)) + "</span>" + (tl ? '<a class="btn sm" href="tel:' + tl + '" title="Appeler">📞</a>' : "") + "</span>" : "—") + "</dd></dl></div>";
       }).join("") + (l.length ? "" : '<div class="panel small">Aucun engin. Ajoute-les dans Paramètres › Caserne.</div>') + '</div>';
   }
   /* Paramètres > Caserne : ajout, modification et suppression des engins */
@@ -4696,6 +4715,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (a === "fmpaxlsx") { view.expMenu = false; render(true); fmpaXlsx(); return; }
     if (a === "gloadd") { gloMaterialize(); var gl = gloList(), no = gl.length ? gl[gl.length - 1].o + 1 : 0; setPath(["glo", "g" + Date.now().toString(36)], { i: "", a: "", o: no, c: view.gf && view.gf !== "Tout" ? view.gf : "Autre" }); touch(); return; }
     if (a === "glodel") { var gid = t.dataset.id, gx = gloList().filter(function (z) { return z.id === gid; })[0]; ask({ title: "Supprimer cette ligne ?", msg: "« " + (gx && gx.i ? gx.i : "ligne vide") + (gx && gx.a ? " → " + gx.a : "") + " » sera retirée du glossaire. Vous pourrez la retrouver avec « Restaurer les lignes supprimées ».", ok: "Supprimer" }).then(function (v) { if (!v) return; gloMaterialize(); var old = st.doc.glo[gid] || {}; st.doc.glo[gid] = { i: gx ? gx.i : old.i, a: gx ? gx.a : old.a, o: gx ? gx.o : old.o, c: gx ? gx.c : old.c, _del: true }; touch(); }); return; }
+    if (a === "engkm") { openKm(t.dataset.id); return; }
     if (a === "engedit") { openSettings("cas"); return; }
     if (a === "engpick") { view.engPop = view.engPop === t.dataset.id ? "" : t.dataset.id; render(); return; }
     if (a === "engset") { engMaterialize(); setPath(["eng", t.dataset.id, "t"], t.dataset.t); view.engPop = ""; touch(); return; }
