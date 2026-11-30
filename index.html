@@ -918,6 +918,11 @@ td .tel-c{justify-content:center}
 .eng-km{font-size:13px;color:var(--muted);font-weight:600}.eng-kd{font-size:11.5px;color:var(--muted);font-weight:500}
 .eng-ed{background:none;border:0;color:var(--muted);opacity:.55;cursor:pointer;font-size:13px;padding:0 4px}.eng-ed:hover{opacity:1;color:var(--accent)}
 @media print{.eng-ed{display:none!important}}
+/* v53 effectifs : centrer aussi les cellules à contenu flex (date de contrat, qualifications…) */
+@media(min-width:641px){.etab td:not(.stk)>div,.etab td:not(.stk)>span{justify-content:center;text-align:center}.etab td:not(.stk) .chips{justify-content:center}}
+/* v54 archive agents */
+.arch-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line,#e5e7eb)}
+.arch-n{display:flex;flex-direction:column;gap:2px}.arch-b{display:flex;gap:6px;flex-wrap:wrap}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -1358,7 +1363,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var R = { doc: doc, today: today, T: T, A: A };
 
     /* personnes triées comme la feuille Effectifs */
-    var people = Object.keys(doc.people).filter(function (id) { return !doc.people[id]._del; }).map(function (id) { var p = Object.assign({ id: id }, doc.people[id]); splitName(p); p.key = effKey(p); return p; });
+    var people = Object.keys(doc.people).filter(function (id) { return !doc.people[id]._del && !doc.people[id]._arch; }).map(function (id) { var p = Object.assign({ id: id }, doc.people[id]); splitName(p); p.key = effKey(p); return p; });
     people.sort(function (a, b) { return cmp(a.key, b.key) || (a.id < b.id ? -1 : 1); });
     people.forEach(function (p, i) {
       p.row = 6 + i;
@@ -2405,7 +2410,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return;
       }
       used[p.id] = 1;
-      if (a.actif === "non") { ch.push({ id: p.id, who: p.nom, cat: "suppr", rows: [{ lab: "AGATT", from: "agent présent dans le fichier", to: "colonne actif = NON → SUPPRIMER l'agent" }], patch: {}, paths: [[["people", p.id], { _del: true }]] }); return; }
+      if (a.actif === "non") { ch.push({ id: p.id, who: p.nom, cat: "suppr", rows: [{ lab: "AGATT", from: "agent présent dans le fichier", to: "colonne actif = NON → ARCHIVER l'agent" }], patch: {}, paths: [[["people", p.id, "_arch"], new Date().toISOString().slice(0, 10)]] }); return; }
       if (norm(p.nom) !== norm(full) && norm(p.nom) !== norm(a.pr + " " + a.nf)) add(p, "ident", "Nom", p.nom, proper(a.nf) + " " + proper(a.pr), "nf", proper(a.nf)), ch[ch.length - 1].patch.pr = proper(a.pr);
       if (nmat(p.mat) !== nmat(a.mat)) add(p, "ident", "Matricule", p.mat, a.mat, "mat", a.mat);
       if (a.grade && a.grade !== p.grade) add(p, "grade", "Grade", p.grade, a.grade, "grade", a.grade);
@@ -2422,7 +2427,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     people.forEach(function (p) {
       if (!p.nom || used[p.id]) return;
-      ch.push({ id: p.id, who: p.nom, cat: "suppr", rows: [{ lab: "AGATT", from: "dans le logiciel (" + (p.statut || "—") + (p.mat ? ", mat. " + p.mat : "") + ")", to: "absent de la liste → SUPPRIMER l'agent ?" }], patch: {}, paths: [[["people", p.id], { _del: true }]] });
+      ch.push({ id: p.id, who: p.nom, cat: "suppr", rows: [{ lab: "AGATT", from: "dans le logiciel (" + (p.statut || "—") + (p.mat ? ", mat. " + p.mat : "") + ")", to: "absent de la liste → ARCHIVER l'agent ?" }], patch: {}, paths: [[["people", p.id, "_arch"], new Date().toISOString().slice(0, 10)]] });
     });
     ch.forEach(function (c) { if (!c.paths) c.paths = Object.keys(c.patch).map(function (f) { return [["people", c.id, f], c.patch[f]]; }); });
     return { changes: ch, errors: err, lus: parsed.agents.length, date: "", liste: true };
@@ -3736,7 +3741,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var S2 = function (lab, k, opts) { return "<div><label>" + lab + "</label>" + fsel(["people", p.id, k], opts, p[k] || "") + "</div>"; };
     return '<div class="dh">' + avatar(p, "lg") + '<div class="t"><h3>' + esc(p.nom || "Nouvel agent") + '</h3><div class="small">' + esc(p.grade) + '</div><div id="dr-der" class="chips" style="margin-top:5px">' + derivedHtml(p) + '</div></div><button class="btn" data-act="closedrawer">✕</button></div>' +
       '<div class="db"><div class="dsec" style="margin-top:12px">Identité</div><div class="dgrid"><div><label>Nom</label>' + fin(["people", p.id, "nf"], p.nf || "") + "</div><div><label>Prénom</label>" + fin(["people", p.id, "pr"], p.pr || "") + "</div>" +
-      S2("Grade", "grade", E.GRADES) + T("Matricule", "mat") + S2("Sexe", "sexe", ["H", "F"]) + S2("Statut", "statut", E.STATUTS) + S2("Équipe", "equipe", E.EQUIPES) + S2("Type d'agent", "type", E.TYPES_AGENT) + TC("Téléphone", "tel") + TC("Tél. pro", "telPro") + T("Adresse", "adr") + T("Ville", "ville") + '<div class="full"><label>Mail perso</label>' + fin(["people", p.id, "mail"], p.mailPerso || "", "text", ' placeholder="adresse personnelle"') + '</div><div class="full"><label>Mail pro <span class="small">(automatique)</span></label><div class="small">' + esc(p.mailPro || "—") + "</div></div></div>" +
+      S2("Grade", "grade", E.GRADES) + T("Matricule", "mat") + S2("Sexe", "sexe", ["H", "F"]) + S2("Statut", "statut", E.STATUTS) + S2("Équipe", "equipe", E.EQUIPES) + S2("Type d'agent", "type", E.TYPES_AGENT) + TC("Téléphone", "tel") + TC("Tél. pro", "telPro") + T("Adresse", "adr") + T("Ville", "ville") + '<div class="full"><label>Mail perso</label><span class="tel-c">' + fin(["people", p.id, "mail"], p.mailPerso || "", "text", ' placeholder="adresse personnelle" inputmode="email"') + mailBtn(p.mailPerso) + '</span></div><div class="full"><label>Mail pro <span class="small">(automatique)</span></label><span class="tel-c"><span class="small">' + esc(p.mailPro || "—") + "</span>" + mailBtn(p.mailPro) + "</span></div></div>" +
       '<div class="dsec">Qualifications obtenues</div>' + QUAL.map(function (q) { return '<div class="qrow"><span>' + q[1] + '<span class="el" data-el="' + q[2] + '">' + eligChip(p[q[2]], "éligible") + "</span></span>" + seg(["people", p.id, q[0]], YN, p[q[0]] || "") + "</div>"; }).join("") +
       '<div class="qrow"><span>FMPA CATE<span class="el" data-el="eFmpa">' + eligChip(p.eFmpa, "à faire") + '</span></span><span style="width:150px">' + fin(["people", p.id, "dFmpa"], p.dFmpa || "", "date") + "</span></div>" +
       '<div class="dsec">Dates clés</div><div class="dgrid">' + D("Date de naissance", "dNaiss") + D("Arrivée à la caserne", "dArr") + D("Début SPV (1er engagement)", "dFI") + D("Contrat signé le (valable 5 ans)", "dContrat") + D("Obtention grade Caporal", "dCpl") + D("Obtention grade Sergent", "dSgt") + D("Obtention grade Adjudant", "dAdj") + '</div><div id="dr-calc">' + calcHtml(p) + "</div>" + itrBlock(p) +
@@ -4299,6 +4304,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     setTimeout(function () { var i = $("#km-v", ov); if (i) i.focus(); }, 30);
   }
+  function mailBtn(s) { var m = String(s || "").trim(); return /^[^\s@]+@[^\s@]+$/.test(m) ? '<a class="btn sm tel-btn noprint" href="mailto:' + esc(m) + '" title="Écrire un mail">✉</a>' : ""; }
   function telBtn(s) { var tl = String(s || "").replace(/[^\d+]/g, ""); return tl ? '<a class="btn sm tel-btn noprint" href="tel:' + tl + '" title="Appeler">📞</a>' : ""; }
   function engList() {
     var g = st.doc.eng, arr = [];
@@ -4321,7 +4327,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return head("Engins", "", '<button class="btn" data-act="engedit">⚙ Modifier</button>') + '<p class="small" style="margin:0 0 12px">Les engins de la caserne : type, numéro, immatriculation et numéro de téléphone de la tablette embarquée. Pour les modifier : Paramètres › Caserne (le kilométrage se change ici, avec le petit ✎).</p>' +
       '<div class="eng-g">' + l.map(function (x) {
         var tl = String(x.tel).replace(/[^\d+]/g, "");
-        return '<div class="eng eng-v"><div class="eng-ic">' + engIcon(x.t) + '</div><h3 class="eng-t">' + esc(x.t || "Engin") + (x.n ? ' <small>' + esc(x.n) + "</small>" : "") + '</h3><dl class="eng-d"><dt>Immatriculation</dt><dd>' + (x.im ? esc(fmtPlaque(x.im)) : "—") + "</dd><dt>Kilométrage</dt><dd>" + (x.km !== "" ? '<span class="eng-km">' + esc(Number(x.km).toLocaleString("fr-FR")) + " km</span>" + (x.kmd ? ' <small class="eng-kd">relevé le ' + esc(fd(x.kmd)) + "</small>" : "") : "—") + ' <button type="button" class="eng-ed noprint" data-act="engkm" data-id="' + x.id + '" title="Modifier le kilométrage">✎</button></dd><dt>Tablette</dt><dd>' + (x.tel ? '<span class="eng-tel"><span class="eng-num">' + esc(fmtTel(x.tel)) + "</span>" + (tl ? '<a class="btn sm" href="tel:' + tl + '" title="Appeler">📞</a>' : "") + "</span>" : "—") + "</dd></dl></div>";
+        return '<div class="eng eng-v"><div class="eng-ic">' + engIcon(x.t) + '</div><h3 class="eng-t">' + esc(x.t || "Engin") + (x.n ? ' <small>' + esc(x.n) + "</small>" : "") + '</h3><dl class="eng-d"><dt>Immatriculation</dt><dd>' + (x.im ? esc(fmtPlaque(x.im)) : "—") + "</dd><dt>Kilométrage</dt><dd>" + (x.km !== "" && x.km != null && !isNaN(Number(x.km)) ? '<span class="eng-km">' + esc(Number(x.km).toLocaleString("fr-FR")) + " km</span>" + (x.kmd ? ' <small class="eng-kd">relevé le ' + esc(fd(x.kmd)) + "</small>" : "") : "—") + ' <button type="button" class="eng-ed noprint" data-act="engkm" data-id="' + x.id + '" title="Modifier le kilométrage">✎</button></dd><dt>Tablette</dt><dd>' + (x.tel ? '<span class="eng-tel"><span class="eng-num">' + esc(fmtTel(x.tel)) + "</span>" + (tl ? '<a class="btn sm" href="tel:' + tl + '" title="Appeler">📞</a>' : "") + "</span>" : "—") + "</dd></dl></div>";
       }).join("") + (l.length ? "" : '<div class="panel small">Aucun engin. Ajoute-les dans Paramètres › Caserne.</div>') + '</div>';
   }
   /* Paramètres > Caserne : ajout, modification et suppression des engins */
@@ -4334,7 +4340,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   /* ---------- Paramètres (fenêtre à onglets, comme le Planning) ---------- */
-  var STABS = [["general", "📅 Général", "Année, quota, apparence"], ["regles", "📏 Règles d'éligibilité", "Durées par grade et stage"], ["fmpa", "🎯 Objectifs FMPA", "Heures par statut / type"], ["sync", "🔄 Synchronisation", "Partage PC et téléphone"], ["data", "💾 Sauvegarde", "Exporter / importer"], ["cas", "🏛 Casernes", "Caserne, équipes, changer"], ["admin", "🔒 Administration", "Code, zone de danger"]];
+  function archList() {
+    var P = st.doc.people || {};
+    return Object.keys(P).filter(function (id) { return P[id] && P[id]._arch && !P[id]._del; }).map(function (id) { var x = P[id]; return { id: id, nom: x.nom || ((x.nf || "") + " " + (x.pr || "")).trim() || "(sans nom)", grade: x.grade || "", mat: x.mat || "", d: typeof x._arch === "string" && x._arch.length === 10 ? x._arch : "" }; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, "fr"); });
+  }
+  var STABS = [["general", "📅 Général", "Année, quota, apparence"], ["regles", "📏 Règles d'éligibilité", "Durées par grade et stage"], ["fmpa", "🎯 Objectifs FMPA", "Heures par statut / type"], ["sync", "🔄 Synchronisation", "Partage PC et téléphone"], ["data", "💾 Sauvegarde", "Exporter / importer"], ["cas", "🏛 Casernes", "Caserne, équipes, changer"], ["arch", "🗄 Archive", "Agents supprimés : restaurer"], ["admin", "🔒 Administration", "Code, zone de danger"]];
   function openSettings(t) {
     var go = function () { set.open = true; set.tab = t || "general"; set.msg = ""; renderSettings(); };
     var code = st.doc.adminCode;
@@ -4402,6 +4412,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         E.OBJ_ROWS.map(function (n, ix) { var vals = R.doc.obj[n] || [], r = "<tr><td><b>" + esc(n) + "</b></td>"; for (var j = 0; j < 7; j++) r += "<td>" + inp(["obj", n, String(j)], vals[j] === undefined ? "" : vals[j], "number", "", ' style="width:62px" step="0.5" min="0" data-t="n"') + "</td>"; return r + "<td>" + F.objCount[ix] + "</td></tr>"; }).join("") +
         '<tr><td><b>Autres statuts</b></td><td colspan="6"></td><td>' + inp(["cfg", "fmpaObj"], R.doc.cfg.fmpaObj, "number", "", ' style="width:62px" step="0.5" min="0" data-t="n"') + "</td><td></td></tr></tbody></table>" +
         (noObj.length ? '<div class="bn warn" style="margin-top:10px">Total à renseigner : ' + noObj.map(esc).join(", ") + ". En attendant, « Autres statuts » (" + esc(R.doc.cfg.fmpaObj) + " h) s'applique.</div>" : "") + "</div>";
+    } else if (set.tab === "arch") {
+      var al = archList();
+      body = '<div class="set-card"><h3>Archive des agents</h3><p class="d">Les agents supprimés arrivent ici avec toutes leurs données (stages, FMPA…). Tu peux les restaurer ou les supprimer définitivement.</p>' +
+        (al.length ? '<div class="arch-list">' + al.map(function (x) { return '<div class="arch-row"><div class="arch-n"><b>' + esc(x.nom) + '</b><span class="d">' + esc([x.grade, x.mat ? "mat. " + x.mat : "", x.d ? "archivé le " + fd(x.d) : ""].filter(Boolean).join(" · ")) + '</span></div><div class="arch-b"><button class="btn" data-act="archrest" data-id="' + x.id + '">↩ Restaurer</button><button class="btn danger" data-act="archdel" data-id="' + x.id + '">Supprimer définitivement</button></div></div>'; }).join("") + '</div>' +
+          '<div class="toolbar" style="margin-top:10px"><button class="btn danger" data-act="archall">Vider toute l\'archive (' + al.length + ')</button></div>' : '<p class="d"><i>Archive vide.</i></p>') + '</div>';
     } else if (set.tab === "data") {
       body = '<div class="set-card"><h3>Sauvegarde</h3><div class="toolbar"><button class="btn primary" data-act="export">⇧ Exporter les données</button><label class="btn" style="margin:0">⬆ Importer un fichier…<input id="importfile" type="file" accept=".json,application/json" style="display:none"></label></div>' +
         '</div>';
@@ -4732,7 +4747,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else if (a === "itrdel") { var pi = st.doc.people[t.dataset.id]; if (pi && pi.itr) { delete pi.itr[t.dataset.k]; if (!Object.keys(pi.itr).length) delete pi.itr; } touch(true); }
     else if (a === "delp") {
       var p = R.byId[t.dataset.id];
-      ask({ title: "Supprimer cet agent ?", msg: (p ? p.nom : "Cet agent") + " sera supprimé, sur tous les PC synchronisés.", ok: "Supprimer", danger: true }).then(function (v) { if (v) { st.doc.people[t.dataset.id] = { _del: true }; if (view.sel === t.dataset.id) view.sel = ""; touch(); } });
+      ask({ title: "Archiver cet agent ?", msg: (p ? p.nom : "Cet agent") + " sera retiré des effectifs et placé dans Paramètres › Archive (récupérable, ou suppression définitive depuis là).", ok: "Archiver", danger: true }).then(function (v) { if (v) { st.doc.people[t.dataset.id]._arch = E.iso(E.todayUTC()); if (view.sel === t.dataset.id) view.sel = ""; touch(); } });
+    } else if (a === "archrest") { var ap = st.doc.people[t.dataset.id]; if (ap) { delete ap._arch; touch(); toast("Agent restauré."); }
+    } else if (a === "archdel") {
+      var ad = st.doc.people[t.dataset.id];
+      ask({ title: "Supprimer définitivement ?", msg: ((ad && (ad.nom || ad.nf)) || "Cet agent") + " sera effacé pour toujours, sur tous les PC synchronisés. Impossible à annuler.", ok: "Supprimer définitivement", danger: true }).then(function (v) { if (v) { st.doc.people[t.dataset.id] = { _del: true }; touch(); } });
+    } else if (a === "archall") {
+      var an = archList().length;
+      ask({ title: "Vider l'archive ?", msg: an + " agent(s) seront effacés pour toujours, sur tous les PC synchronisés. Impossible à annuler.", ok: "Tout supprimer", danger: true }).then(function (v) { if (v) { archList().forEach(function (x) { st.doc.people[x.id] = { _del: true }; }); touch(); } });
     } else if (a === "paste") { var tx = $("#paste").value; if (!tx.trim()) return; setPath(["imp", "grid"], E.parseClipboard(tx)); touch(); toast("Extrait importé."); }
     else if (a === "clearimp") ask({ title: "Vider l'extrait ?", msg: "L'extrait FMPA importé sera supprimé.", ok: "Vider", danger: true }).then(function (v) { if (v) { setPath(["imp", "grid"], []); touch(); } });
     else if (a === "copycode") { var cb = $("#codebox"); cb.select(); try { navigator.clipboard.writeText(cb.value); } catch (x) { document.execCommand("copy"); } toast("Code copié."); }
@@ -4820,7 +4842,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return Promise.all(ps);
     }).then(function (pages) { return Oxio.rowsFromItems(pages); });
   }
-  var OXCAT = [["new", "Nouveaux agents à créer"], ["perso", "Naissance et coordonnées"], ["eq", "Équipes"], ["arret", "Arrêt / suspension → passage en inactif (AGATT)"], ["isp", "Statut infirmier(ère) (Equipe ISP)"], ["suppr", "⚠ Agents à SUPPRIMER (actif = non, ou absents de la liste AGATT)"], ["ident", "Nom et matricule"], ["grade", "Grades"], ["contrat", "Dates de contrat"], ["arr", "Arrivée à la caserne"], ["spv", "Début SPV (1er engagement)"], ["itr", "Interruptions de service"], ["jsp", "Anciens JSP"], ["fi", "Parcours de FI"]];
+  var OXCAT = [["new", "Nouveaux agents à créer"], ["perso", "Naissance et coordonnées"], ["eq", "Équipes"], ["arret", "Arrêt / suspension → passage en inactif (AGATT)"], ["isp", "Statut infirmier(ère) (Equipe ISP)"], ["suppr", "⚠ Agents à ARCHIVER (actif = non, ou absents de la liste AGATT) → récupérables dans Paramètres › Archive"], ["ident", "Nom et matricule"], ["grade", "Grades"], ["contrat", "Dates de contrat"], ["arr", "Arrivée à la caserne"], ["spv", "Début SPV (1er engagement)"], ["itr", "Interruptions de service"], ["jsp", "Anciens JSP"], ["fi", "Parcours de FI"]];
   var OXURL_FI = "https://oxio.sdis-vendee.fr/FTraitement.aspx?P=20241022170208988594";
   function readXls(file, fmt) {
     return new Promise(function (res, rej) {
