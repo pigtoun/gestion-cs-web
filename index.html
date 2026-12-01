@@ -558,7 +558,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
  .etab thead{display:none}.etab tbody{display:block}
  .etab tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
  .etab tr.sel{border-color:var(--accent)}
- .etab td{display:block;padding:0!important;border:0!important;min-width:0;white-space:normal!important;background:none!important}
+ .etab td{display:block;padding:0!important;border:0!important;min-width:0;white-space:normal!important}.etab td:not([style*=background]){background:none!important}.etab td[style*=background]{padding:3px 8px!important;border-radius:6px}
  .etab td.stk{grid-column:1/-1;position:static!important;border-bottom:1px solid var(--line)!important;padding-bottom:8px!important;margin-bottom:2px}
  .etab td.wd{grid-column:1/-1}
  .etab td[data-l]::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:3px}
@@ -585,7 +585,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
  .t2{display:block;width:100%;min-width:0!important}
  .t2 thead{display:none}.t2 tbody{display:block}
  .t2 tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
- .t2 td{display:block;border:0!important;padding:0!important;white-space:normal!important;min-width:0;background:none!important;text-align:left!important;font-size:13.5px}
+ .t2 td{display:block;border:0!important;padding:0!important;white-space:normal!important;min-width:0;text-align:left!important;font-size:13.5px}.t2 td:not([style*=background]){background:none!important}.t2 td[style*=background]{padding:3px 8px!important;border-radius:6px}.t2 td{text-align:left!important;font-size:13.5px}
  .t2 td.ag,.t2 td.cs{grid-column:1/-1}
  .t2 td.ag{border-bottom:1px solid var(--line)!important;padding-bottom:8px!important;margin-bottom:2px}
  .t2 td[data-l]::before{content:attr(data-l);display:block;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:2px}
@@ -1071,6 +1071,18 @@ body.ro .status-pill{cursor:default}
  .opd+.tw,.tw table.mini{font-size:13px}.tw th,.tw td{padding-left:6px;padding-right:6px}
 }
 @media(max-width:820px){.panel{min-width:0;max-width:100%;box-sizing:border-box}.panel .tw,.panel .etw{overflow-x:auto;-webkit-overflow-scrolling:touch}}
+@media(max-width:820px){
+ .modal>h2:first-child,.modal>.oxhead,.modal>.arch-top,.modal>.oxm-h{padding-right:60px;box-sizing:border-box}
+ .modal .oxhead{flex-wrap:wrap;gap:8px}
+ .modal>.oxhead>h2{flex:1 1 100%;margin:0}
+ .modal>.oxhead .btn{align-self:flex-start}
+}
+@media(max-width:820px){.modal>h2:first-child,.modal>.oxhead,.modal>.arch-top{min-height:44px;margin-bottom:12px}.modal>.oxhead>h2{min-height:0}}
+@media(max-width:820px){
+ .actions{flex-wrap:wrap}.actions .btn{white-space:normal;line-height:1.25;height:auto;min-height:44px;padding-top:8px;padding-bottom:8px;max-width:100%;min-width:0;box-sizing:border-box}
+ .actions .btn[data-act=glorest]{flex:1 1 100%}
+ .glo-r{gap:4px;padding:12px 14px}.glo-ar{display:none}.glo-r>*:last-child{justify-self:end}
+}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -4204,6 +4216,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     m.querySelectorAll("textarea").forEach(function (x) { var d = document.createElement("div"); d.textContent = x.value; x.replaceWith(d); });
     m.querySelectorAll("input").forEach(function (x) { var sp = document.createElement("span"); sp.textContent = x.type === "date" ? fd(x.value) : x.value; x.replaceWith(sp); });
     m.querySelectorAll(".seg").forEach(function (x) { var on = x.querySelector("button.on"), sp = document.createElement("b"); sp.textContent = on ? on.textContent : ""; x.replaceWith(sp); });
+    m.querySelectorAll("button.ctile").forEach(function (x) { var d = document.createElement("div"); d.className = x.className.replace(/\blink\b|\bopen\b/g, ""); d.innerHTML = x.innerHTML; x.replaceWith(d); });
     m.querySelectorAll(".noprint,.filters,.mf,.mfp,.gfil,.expbox,button,.drop,.scrim,.drawer,.mkpis").forEach(function (x) { x.remove(); });
     var css = Array.prototype.map.call(document.querySelectorAll("style"), function (x) { return x.textContent; }).join("\n");
     css = stripMedia(css);
@@ -4232,8 +4245,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     saveBlob(new Blob(["\ufeff" + txt], { type: "text/csv;charset=utf-8" }), (tab || "page") + "_" + E.iso(E.todayUTC()) + ".csv"); toast("CSV exporté.");
   }
   function pdfMulti(c, w, land, name, fixH) {
-    var PW = land ? 842 : 595, PH = land ? 595 : 842, M = 24, sc = (PW - 2 * M) / w, sh = Math.floor((PH - 2 * M) / sc * (c.width / w)), n = Math.max(1, Math.ceil(c.height / sh)), jobs = []; if (fixH) { sh = Math.round(fixH * c.width / w); n = Math.max(1, Math.round(c.height / sh)); }
-    for (var i = 0; i < n; i++) (function (i) { jobs.push(new Promise(function (ok) { var h = Math.min(sh, c.height - i * sh), pc = document.createElement("canvas"); pc.width = c.width; pc.height = h; var cx = pc.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, pc.width, h); cx.drawImage(c, 0, i * sh, c.width, h, 0, 0, c.width, h); pc.toBlob(function (b) { b.arrayBuffer().then(function (buf) { ok({ jpg: new Uint8Array(buf), w: pc.width, h: h }); }); }, "image/jpeg", 0.92); })); })(i);
+    var PW = land ? 842 : 595, PH = land ? 595 : 842, M = 24, sc = (PW - 2 * M) / w, sh = Math.floor((PH - 2 * M) / sc * (c.width / w)), n = Math.max(1, Math.ceil(c.height / sh)), jobs = [], st = [];
+    if (fixH) { sh = Math.round(fixH * c.width / w); n = Math.max(1, Math.round(c.height / sh)); for (var k = 0; k < n; k++) st.push(k * sh); }
+    else {
+      /* coupures de page propres : on remonte jusqu'à une ligne blanche (entre deux blocs) pour ne jamais couper un bouton ou une ligne en deux */
+      var gx = null; try { gx = c.getContext("2d"); gx.getImageData(0, 0, 1, 1); } catch (e) { gx = null; }
+      var blank = function (y, strict) { if (!gx) return false; var d = gx.getImageData(strict ? 0 : Math.floor(c.width * .09), y, strict ? c.width : Math.floor(c.width * .82), 1).data; for (var q = 0; q < d.length; q += 4) if (d[q] < 232 || d[q + 1] < 232 || d[q + 2] < 232) return false; return true; };
+      st.push(0);
+      while (c.height - st[st.length - 1] > sh) {
+        var a0 = st[st.length - 1], t = a0 + sh, lim = a0 + Math.floor(sh * .55), y = t;
+        var found = false; for (var pass = 1; pass >= 0 && !found; pass--) for (var yy = t; yy > lim; yy--) if (blank(yy, pass) && blank(yy - 2, pass)) { y = yy; found = true; break; }
+        st.push(y);
+      }
+      n = st.length;
+    }
+    st.push(c.height);
+    for (var i = 0; i < n; i++) (function (i) { jobs.push(new Promise(function (ok) { var h = Math.min(st[i + 1] - st[i], c.height - st[i]), pc = document.createElement("canvas"); pc.width = c.width; pc.height = h; var cx = pc.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, pc.width, h); cx.drawImage(c, 0, st[i], c.width, h, 0, 0, c.width, h); pc.toBlob(function (b) { b.arrayBuffer().then(function (buf) { ok({ jpg: new Uint8Array(buf), w: pc.width, h: h }); }); }, "image/jpeg", 0.92); })); })(i);
     Promise.all(jobs).then(function (P) {
       var enc = new TextEncoder(), parts = [], off = [], len = 0, push = function (x) { var u = typeof x === "string" ? enc.encode(x) : x; parts.push(u); len += u.length; }, nobj = 3 + 3 * n;
       var obj = function (k, b) { off[k] = len; push(k + " 0 obj\n" + b + "\nendobj\n"); };
