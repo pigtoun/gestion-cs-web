@@ -5663,7 +5663,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<li>Quand le logiciel est mis à jour, remplace simplement le fichier index.html dans ce dépôt (Add file → Upload files, même nom).</li></ol>' +
       '<b>2. Enregistrer l\'adresse de la page</b></div>' +
       '<div class="toolbar" style="margin:8px 0"><input id="pageurl" placeholder="Adresse de la page, ex. https://' + esc(owner) + '.github.io/gestion-cs-web/" value="' + esc(pu) + '" style="flex:1;min-width:260px"><button class="btn primary" data-act="genqr">Enregistrer l\'adresse</button></div>';
-    if (link) { h += '<p class="small">✔ Page enregistrée. Les liens et QR codes sont plus haut, dans les cartes Utilisateur et Lecteur.</p></div>'; return pubCard(c) + h; }
+    if (link) return pubCard(c);
     return h + "</div>";
   }
   function connectWith(code, fromJoin) {
