@@ -3395,7 +3395,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function isDirty() { return JSON.stringify(sortKeys(S.flatten(st.doc))) !== JSON.stringify(sortKeys(st.base || {})); }
   /* mode consultation : lien avec un jeton GitHub en lecture seule → on ne fait que lire */
   function RO() { var c = st.code ? S.parseCode(st.code) : null; return !!(c && c.ro); }
-  var RO_BLOCK = {}; ("addp aloff alon alreset alunack ack ackall unack archdel archrest delp docdel docfadd docfdel docfren docren engadd engdel engedit engkm engpick engset eqprop eqsave fedit fidone gloadd glodel gloncat glorest impm itradd itrdel lkadd lkdel lkedit oxact oxdispo oxfag oxifi oxio oxliste parcours paste profapply promo pubpage setcode wipe join2 stok create export genqr copycode copylink disconnect syncnow rolink rocopy").split(" ").forEach(function (k) { RO_BLOCK[k] = 1; });
+  var RO_BLOCK = {}; ("rodel addp aloff alon alreset alunack ack ackall unack archdel archrest delp docdel docfadd docfdel docfren docren engadd engdel engedit engkm engpick engset eqprop eqsave fedit fidone gloadd glodel gloncat glorest impm itradd itrdel lkadd lkdel lkedit oxact oxdispo oxfag oxifi oxio oxliste parcours paste profapply promo pubpage setcode wipe join2 stok create export genqr copycode copylink disconnect syncnow rolink rocopy").split(" ").forEach(function (k) { RO_BLOCK[k] = 1; });
   function roLock(root) { if (!RO()) return; (root || document).querySelectorAll("[data-p]").forEach(function (el) { el.disabled = true; }); }
   function setPath(a, v) {
     if (RO()) return;
@@ -5454,7 +5454,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var P = st.doc.people || {};
     return Object.keys(P).filter(function (id) { return P[id] && P[id]._arch && !P[id]._del; }).map(function (id) { var x = P[id]; return { id: id, nom: x.nom || ((x.nf || "") + " " + (x.pr || "")).trim() || "(sans nom)", grade: x.grade || "", mat: x.mat || "", x: x, d: typeof x._arch === "string" && x._arch.length === 10 ? x._arch : "" }; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, "fr"); });
   }
-  var STABS = [["general", "📅 Général", "Année, quota, chef de centre, apparence"], ["cas", "🏛 Casernes", "Caserne, équipes, engins, profils"], ["regles", "📏 Règles d'éligibilité", "Durées par grade et stage"], ["fmpa", "🎯 Objectifs FMPA", "Heures par statut / type"], ["alr", "🔔 Alertes", "Choisir lesquelles s'affichent"], ["sync", "🔄 Synchronisation", "Partage PC et téléphone"], ["data", "💾 Sauvegarde", "Exporter / importer"], ["arch", "🗄 Archive", "Agents supprimés : restaurer"], ["admin", "🔒 Administration", "Code, zone de danger"]];
+  var STABS = [["general", "📅 Général", "Année, quota, chef de centre, apparence"], ["cas", "🏛 Casernes", "Caserne, équipes, engins, profils"], ["regles", "📏 Règles d'éligibilité", "Durées par grade et stage"], ["fmpa", "🎯 Objectifs FMPA", "Heures par statut / type"], ["alr", "🔔 Alertes", "Choisir lesquelles s'affichent"], ["sync", "🔄 Synchronisation", "Connexion GitHub, page téléphone"], ["access", "👥 Accès et liens", "Utilisateur / lecteur · PC / téléphone"], ["data", "💾 Sauvegarde", "Exporter / importer"], ["arch", "🗄 Archive", "Agents supprimés : restaurer"], ["admin", "🔒 Administration", "Code, zone de danger"]];
   function openSettings(t) {
     if (RO()) { toast("Mode consultation : les paramètres ne sont pas accessibles.", true); return; }
     var go = function () { set.open = true; set.tab = t || "general"; set.msg = ""; renderSettings(); };
@@ -5511,7 +5511,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (c) {
         body += '<p class="d">Dépôt : <b>' + esc(c.repo) + "</b></p>" +
           '<div class="bn ' + (st.status === "err" ? "err" : st.status === "ok" ? "ok" : "warn") + '">' + esc(({ ok: "Synchronisé à " + (st.last ? st.last.toLocaleTimeString("fr-FR") : ""), dirty: "Modifications en attente d'envoi", sync: "Synchronisation en cours…", err: "Erreur : " + st.msg, offline: st.msg, local: "" })[st.status] || "") + "</div>" +
-          '<p class="small"><b>Code de synchro</b> à donner à tes collègues :</p><textarea class="codebox" id="codebox" readonly>' + esc(st.code) + '</textarea><div class="toolbar" style="margin-top:8px"><button class="btn" data-act="copycode">Copier le code</button><button class="btn primary" data-act="syncnow">Synchroniser maintenant</button><button class="btn danger" data-act="disconnect">Se déconnecter</button></div></div>' + phoneBlock(c) + '<div class="set-card" style="display:none">';
+          '<p class="small">Les liens, codes et QR codes à donner (utilisateurs et lecteurs, PC et téléphone) sont dans l\'onglet <b>👥 Accès et liens</b>.</p><div class="toolbar" style="margin-top:8px"><button class="btn primary" data-act="syncnow">Synchroniser maintenant</button><button class="btn danger" data-act="disconnect">Se déconnecter</button></div></div>' + phoneBlock(c) + '<div class="set-card" style="display:none">';
       } else {
         body += '' +
           '<div class="set-card" style="background:var(--panel)"><h3>Créer la synchronisation (1er PC, 10 min, une seule fois)</h3><div class="help"><ol>' +
@@ -5523,7 +5523,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<div class="fld"><label class="small">Dépôt (propriétaire/nom)</label><br><input id="ghrepo" placeholder="pseudo/suivi-formations" style="width:100%;margin:3px 0 8px"><label class="small">Jeton</label><br><input id="ghtok" type="password" placeholder="github_pat_…" style="width:100%;margin:3px 0 8px"></div><button class="btn primary" data-act="create">Connecter</button></div>';
         if (set.msg) body += '<div class="bn err">' + esc(set.msg) + "</div>";
       }
-      body += "</div>" + '<div class="set-card"><h3>Liens de l\'application</h3><p class="d">Pour retrouver la version en ligne et remplacer le fichier <b>index.html</b> après une mise à jour.</p><div class="toolbar"><a class="btn" href="https://pigtoun.github.io/gestion-cs-web/" target="_blank" rel="noopener">Gestion CS (cette application) ↗</a><a class="btn" href="https://github.com/pigtoun/gestion-cs-web" target="_blank" rel="noopener">Dépôt GitHub ↗</a></div></div>' + roCard();
+      body += "</div>" + '<div class="set-card"><h3>Liens de l\'application</h3><p class="d">Pour retrouver la version en ligne et remplacer le fichier <b>index.html</b> après une mise à jour.</p><div class="toolbar"><a class="btn" href="https://pigtoun.github.io/gestion-cs-web/" target="_blank" rel="noopener">Gestion CS (cette application) ↗</a><a class="btn" href="https://github.com/pigtoun/gestion-cs-web" target="_blank" rel="noopener">Dépôt GitHub ↗</a></div></div>';
+    } else if (set.tab === "access") {
+      body = accessTab(c);
     } else if (set.tab === "fmpa") {
       var noObj = E.OBJ_ROWS.filter(function (n, ix) { var v = (R.doc.obj[n] || [])[6]; return F.objCount[ix] > 0 && (v === "" || v === undefined || v === null); });
       body = '<div class="set-card"><h3>Objectif annuel par statut / type</h3><table class="mini"><thead><tr><th>Statut / type</th>' +
@@ -5581,14 +5583,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       pubCheck.c = null; try { localStorage.setItem("cs_pub_at", new Date().toLocaleString("fr-FR")); } catch (e) { } toast("Logiciel publié : le téléphone aura la nouvelle version dans 1 à 2 minutes."); if (set.open) renderSettings();
     }).catch(function (e) { toast("Publication impossible : " + e.message, true); });
   }
-  /* lien de consultation : jeton GitHub en lecture seule (Contents : Read-only), jamais enregistré dans les données */
-  function roCard() {
-    var c = conn(); if (!c || c.ro) return "";
-    var h = '<div class="set-card"><h3>👁 Lien de consultation (lecture seule)</h3><p class="d">Pour les chefs d\'équipe et toute personne qui doit seulement <b>voir</b> le logiciel : elle ouvre le lien, voit tout, et ne peut rien modifier ni supprimer (pas de paramètres, pas d\'import).</p>' +
-      '<ol class="d" style="margin:0 0 10px 18px;padding:0"><li>Sur GitHub, crée un <b>deuxième jeton</b> : <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token ↗</a>, dépôt <b>' + esc(c.repo) + '</b> uniquement, droit <b>Contents : Read-only</b>.</li><li>Colle ce jeton ci-dessous, puis « Créer le lien ».</li><li>Envoie le lien obtenu. Pour retirer l\'accès à tout le monde : supprime ce jeton sur GitHub.</li></ol>' +
-      '<div class="toolbar"><input class="fi" id="rotok" type="password" autocomplete="off" placeholder="Jeton en lecture seule (github_pat_…)" style="flex:1;min-width:220px"><button class="btn primary" data-act="rolink">Créer le lien</button></div>';
-    if (set.rolink) h += '<div class="toolbar" style="margin-top:8px"><input class="fi" id="rolnk" readonly value="' + esc(set.rolink) + '" style="flex:1;min-width:220px"><button class="btn" data-act="rocopy">Copier</button></div><p class="d" style="margin-top:6px">⚠ Ce lien contient l\'accès en lecture à tes données de personnel : ne l\'envoie qu\'aux personnes concernées.</p>';
-    if (set.romsg) h += '<div class="bn err" style="margin-top:8px">' + esc(set.romsg) + "</div>";
+  function pageBase() { return ((R.doc.cfg && R.doc.cfg.pageUrl) || "https://pigtoun.github.io/gestion-cs-web/").replace(/#.*$/, ""); }
+  /* onglet « Accès et liens » : 2 catégories (utilisateur / lecteur) × 2 appareils (PC / smartphone) */
+  function accessTab(c) {
+    if (!c) return '<div class="set-card"><h3>Accès et liens</h3><p class="d">Configure d\'abord la synchronisation (onglet <b>Synchronisation</b>) : les liens et QR codes se créent ensuite ici.</p></div>';
+    var ul = pageBase() + "#code=" + encodeURIComponent(st.code), ro = (R.doc.cfg && R.doc.cfg.roLink) || "";
+    var lnk = function (id, v, act) { return '<div class="toolbar" style="margin:4px 0"><input class="fi" id="' + id + '" readonly value="' + esc(v) + '" style="flex:1;min-width:220px"><button class="btn" data-act="' + act + '">Copier le lien</button></div>'; };
+    var qr = function (v) { return '<div class="qrbox"><div class="qr">' + qrSvg(v) + '</div><div class="help">Ouvre l\'<b>appareil photo</b> du téléphone, vise le QR code et touche le lien. Pour l\'avoir comme une appli : <b>iPhone</b> (Safari) → Partager ⬆ → <b>Sur l\'écran d\'accueil</b> ; <b>Android</b> (Chrome) → menu ⋮ → <b>Ajouter à l\'écran d\'accueil</b>.</div></div>'; };
+    var h = '<div class="set-card"><h3>👤 Utilisateur <span class="d">— peut tout modifier</span></h3><p class="d">Pour les personnes qui tiennent le logiciel à jour. ⚠ Ce lien donne un accès <b>complet (lecture et écriture)</b> aux données : ne le donne qu\'à elles.</p>' +
+      '<h4 class="reqh">💻 PC</h4><p class="d">Ouvrir ce lien sur l\'autre PC : il se connecte tout seul. Sinon, coller le code dans Paramètres › Synchronisation.</p>' + lnk("ulnk", ul, "copylink") +
+      '<textarea class="codebox" id="codebox" readonly>' + esc(st.code) + '</textarea><div class="toolbar" style="margin-top:6px"><button class="btn" data-act="copycode">Copier le code</button></div>' +
+      '<h4 class="reqh">📱 Smartphone</h4>' + qr(ul) + "</div>";
+    h += '<div class="set-card"><h3>👁 Lecteur <span class="d">— consultation seulement</span></h3><p class="d">Pour les chefs d\'équipe et toute personne qui doit seulement <b>voir</b> : elle ne peut rien modifier ni supprimer (pas de paramètres, pas d\'import). ⚠ Ce lien donne accès en lecture à tes données de personnel : ne l\'envoie qu\'aux personnes concernées.</p>';
+    if (ro) {
+      h += '<h4 class="reqh">💻 PC</h4>' + lnk("rolnk", ro, "rocopy") + '<h4 class="reqh">📱 Smartphone</h4>' + qr(ro) +
+        '<div class="toolbar" style="margin-top:10px"><button class="btn danger" data-act="rodel">Supprimer ce lien</button></div><p class="d" style="margin-top:6px">Pour couper l\'accès à tout le monde, supprime aussi le jeton de consultation sur <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub ↗</a>.</p>';
+    } else {
+      h += '<ol class="d" style="margin:0 0 10px 18px;padding:0"><li>Sur GitHub, crée un <b>deuxième jeton</b> : <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token ↗</a>, dépôt <b>' + esc(c.repo) + '</b> (et <b>Contents : Read-only</b>, rien d\'autre).</li><li>Colle ce jeton ci-dessous, puis « Créer le lien ».</li></ol>' +
+        '<div class="toolbar"><input class="fi" id="rotok" type="password" autocomplete="off" placeholder="Jeton en lecture seule (github_pat_…)" style="flex:1;min-width:220px"><button class="btn primary" data-act="rolink">Créer le lien</button></div>';
+      if (set.romsg) h += '<div class="bn err" style="margin-top:8px">' + esc(set.romsg) + "</div>";
+    }
     return h + "</div>";
   }
   function phoneLink() { var pu = (R.doc.cfg && R.doc.cfg.pageUrl) || ""; return pu && st.code ? pu.replace(/#.*$/, "") + "#code=" + encodeURIComponent(st.code) : ""; }
@@ -5621,7 +5635,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function phoneBlock(c) {
     var pu = (R.doc.cfg && R.doc.cfg.pageUrl) || "", owner = c.repo.split("/")[0].toLowerCase(), link = pu ? pu.replace(/#.*$/, "") + "#code=" + encodeURIComponent(st.code) : "";
-    var h = '<div class="set-card"><h3>📱 Utiliser le logiciel sur le téléphone (modification possible)</h3>' +
+    var h = '<div class="set-card"><h3>📱 Page web du logiciel (pour le téléphone)</h3>' +
       '<p class="d">Le téléphone ouvre le même logiciel depuis une page web, et se synchronise avec le dépôt : tout ce que tu modifies sur le téléphone ou sur le PC arrive des deux côtés.</p>' +
       '<div class="help"><b>1. Publier la page (une seule fois, 5 min)</b><ol>' +
       '<li>Sur GitHub, crée un 2e dépôt, <b>public</b> cette fois (<a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>), par ex. <i>gestion-cs-web</i>. Il ne contient <b>aucune donnée</b> : seulement le logiciel (les données restent dans le dépôt privé).</li>' +
@@ -5630,9 +5644,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<li>Quand le logiciel est mis à jour, remplace simplement le fichier index.html dans ce dépôt (Add file → Upload files, même nom).</li></ol>' +
       '<b>2. Fabriquer le QR code</b></div>' +
       '<div class="toolbar" style="margin:8px 0"><input id="pageurl" placeholder="Adresse de la page, ex. https://' + esc(owner) + '.github.io/gestion-cs-web/" value="' + esc(pu) + '" style="flex:1;min-width:260px"><button class="btn primary" data-act="genqr">Générer le QR code</button></div>';
-    if (link) {
-      h += phoneQrHtml(link) + '</div>'; return pubCard(c) + h;
-    }
+    if (link) { h += '<p class="small">✔ Page enregistrée. Le QR code et les liens sont dans l\'onglet <b>👥 Accès et liens</b>.</p></div>'; return pubCard(c) + h; }
     return h + "</div>";
   }
   function connectWith(code, fromJoin) {
@@ -5957,21 +5969,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!/^[\w.\-]+\/[\w.\-]+$/.test(repo) || !tok) { set.msg = "Renseignez le dépôt (pseudo/nom) et le jeton."; renderSettings(); return; }
       connectWith(S.makeCode({ token: tok, repo: repo, file: "formation.json" }), false);
     } else if (a === "rolink") {
-      var c0 = conn(), tk = ($("#rotok") && $("#rotok").value || "").trim(); set.romsg = ""; set.rolink = "";
+      var c0 = conn(), tk = ($("#rotok") && $("#rotok").value || "").trim(); set.romsg = "";
       if (!c0 || !tk) { set.romsg = "Colle d'abord le jeton en lecture seule."; renderSettings(); return; }
       if (tk === c0.token) { set.romsg = "C'est le jeton de cet appareil (écriture). Crée un deuxième jeton avec le droit « Contents : Read-only »."; renderSettings(); return; }
       var cc = { token: tk, repo: c0.repo, file: c0.file, ro: true };
       S.ghGet(cc).then(function (r) {
         if (!r.doc) throw new Error("Aucune donnée trouvée avec ce jeton.");
         var pu2 = ((R.doc.cfg && R.doc.cfg.pageUrl) || "https://pigtoun.github.io/gestion-cs-web/").replace(/#.*$/, "");
-        set.rolink = pu2 + "#code=" + encodeURIComponent(S.makeCode(cc)); set.romsg = ""; renderSettings();
+        setPath(["cfg", "roLink"], pu2 + "#code=" + encodeURIComponent(S.makeCode(cc))); set.romsg = ""; touch(); renderSettings();
       }).catch(function (e) { set.romsg = "Ce jeton ne fonctionne pas : " + (e && e.message ? e.message : e); renderSettings(); });
       return;
+    } else if (a === "rodel") {
+      ask({ title: "Supprimer le lien de consultation ?", msg: "Le lien disparaît d'ici. Pour qu'il ne marche plus du tout, supprime aussi le jeton sur GitHub.", ok: "Supprimer", danger: true }).then(function (v) { if (v) { setPath(["cfg", "roLink"], ""); touch(); renderSettings(); } });
     } else if (a === "rocopy") { var rl = $("#rolnk"); if (rl) { try { navigator.clipboard.writeText(rl.value); toast("Lien copié."); } catch (x) { rl.select(); toast("Sélectionné : copie-le avec Ctrl+C."); } }
     } else if (a === "genqr") { var pu0 = ($("#pageurl").value || "").trim(); if (!/^https:\/\/[^\s]+$/.test(pu0)) { toast("Colle l'adresse de la page (elle commence par https://).", true); return; } setPath(["cfg", "pageUrl"], pu0); touch(); renderSettings(); }
     else if (a === "pubpage") publishPage();
     else if (a === "rmqr") { setPath(["cfg", "pageUrl"], ""); touch(); renderSettings(); }
-    else if (a === "copylink") { var pu1 = (R.doc.cfg && R.doc.cfg.pageUrl) || ""; var lk = pu1.replace(/#.*$/, "") + "#code=" + encodeURIComponent(st.code); try { navigator.clipboard.writeText(lk); toast("Lien copié."); } catch (x) { toast("Copie impossible.", true); } }
+    else if (a === "copylink") { var lk = pageBase() + "#code=" + encodeURIComponent(st.code); try { navigator.clipboard.writeText(lk); toast("Lien copié."); } catch (x) { toast("Copie impossible.", true); } }
     else if (a === "export") exportFile();
     else if (a === "casopen") casModal();
     else if (a === "eqsave") { var ev = ($("#eqlist").value || "").split(/[,;\s]+/).map(function (s) { return s.trim(); }).filter(Boolean); if (!ev.length) { toast("Indique au moins une équipe.", true); return; } setPath(["cfg", "equipes"], ev.join(",")); touch(); renderSettings(); toast("Équipes enregistrées."); }
