@@ -514,7 +514,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .outi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);color:var(--text);cursor:pointer;font:inherit}
 .outi b{font-size:14px}.outi span{font-size:12px;color:var(--muted)}.outi:hover{border-color:var(--accent);background:var(--accent-bg)}
 .gfil .search{position:relative;display:inline-block;margin-right:8px}.gfil .search input{height:32px;border:1px solid var(--line2);border-radius:18px;padding:0 14px 0 32px;background:var(--panel);color:var(--text);min-width:260px}.gfil .search:before{content:"⌕";position:absolute;left:11px;top:4px;color:var(--muted);font-size:16px}
-.qrbox{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-top:10px}.qrbox .qr{background:#fff;padding:8px;border:1px solid var(--line2);border-radius:10px;flex:0 0 auto}.qrbox .qr svg{display:block;width:210px;height:210px}.qrbox .help{flex:1;min-width:240px;margin:0}.set-card .help a{color:var(--accent,#1F4E5F);font-weight:600}
+.qrbox{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-top:10px}.qrbox .qr{background:#fff;padding:8px;border:1px solid var(--line2);border-radius:10px;flex:0 0 auto}.qrbox .qr svg{display:block;width:210px;height:210px}.qrbox .lks{flex:1;min-width:260px}.lkl{margin:0 0 10px}.qrbox .help{flex:1;min-width:240px;margin:0}.set-card .help a{color:var(--accent,#1F4E5F);font-weight:600}
 .alerts.soon .alert{background:var(--panel2,#eef3f5);border-color:var(--line2,#d5dee3);color:var(--text)}.alerts.soon .alert .ai{color:var(--muted,#5b6b75)}
 
 /* v20 : menu téléphone */
@@ -3395,7 +3395,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function isDirty() { return JSON.stringify(sortKeys(S.flatten(st.doc))) !== JSON.stringify(sortKeys(st.base || {})); }
   /* mode consultation : lien avec un jeton GitHub en lecture seule → on ne fait que lire */
   function RO() { var c = st.code ? S.parseCode(st.code) : null; return !!(c && c.ro); }
-  var RO_BLOCK = {}; ("rodel addp aloff alon alreset alunack ack ackall unack archdel archrest delp docdel docfadd docfdel docfren docren engadd engdel engedit engkm engpick engset eqprop eqsave fedit fidone gloadd glodel gloncat glorest impm itradd itrdel lkadd lkdel lkedit oxact oxdispo oxfag oxifi oxio oxliste parcours paste profapply promo pubpage setcode wipe join2 stok create export genqr copycode copylink disconnect syncnow rolink rocopy").split(" ").forEach(function (k) { RO_BLOCK[k] = 1; });
+  var RO_BLOCK = {}; ("rodel addp aloff alon alreset alunack ack ackall unack archdel archrest delp docdel docfadd docfdel docfren docren engadd engdel engedit engkm engpick engset eqprop eqsave fedit fidone gloadd glodel gloncat glorest impm itradd itrdel lkadd lkdel lkedit oxact oxdispo oxfag oxifi oxio oxliste parcours paste profapply promo pubpage setcode wipe join2 stok create export genqr copycode copylink disconnect syncnow rolink rocopy accpdf cpl").split(" ").forEach(function (k) { RO_BLOCK[k] = 1; });
   function roLock(root) { if (!RO()) return; (root || document).querySelectorAll("[data-p]").forEach(function (el) { el.disabled = true; }); }
   function setPath(a, v) {
     if (RO()) return;
@@ -3782,8 +3782,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (c) {
       b += '<div class="bn ' + (st.status === "err" ? "err" : st.status === "ok" ? "ok" : "warn") + '">' + esc(({ ok: "Synchronisé à " + (st.last ? st.last.toLocaleTimeString("fr-FR") : ""), dirty: "Modifications en attente d'envoi", sync: "Synchronisation en cours…", err: "Erreur : " + st.msg, offline: st.msg, local: "" })[st.status] || "") + "</div>" +
         '<p class="small">Dépôt : <b>' + esc(c.repo) + '</b></p><div class="toolbar"><button class="btn primary" data-act="syncnow">Synchroniser maintenant</button><button class="btn" data-act="disconnect">Désactiver sur ce PC</button></div>';
-      var pl = phoneLink();
-      b += pl ? '<h3 class="sec" style="margin-top:14px">📱 Voir et modifier sur son téléphone</h3>' + phoneQrHtml(pl) : '<p class="small" style="margin-top:12px">📱 QR code téléphone : à créer une fois dans Paramètres › Synchronisation.</p>';
+      b += '<p class="small" style="margin-top:12px">Liens, QR codes et PDF à donner : <b>Paramètres › Synchronisation</b>.</p>';
     } else {
       b += '<h3 class="sec" style="margin-top:10px">Rejoindre une synchronisation existante</h3><textarea class="codebox" id="joincode2" placeholder="Collez le code ici"></textarea><div class="toolbar" style="margin-top:8px"><button class="btn primary" data-act="join2">Rejoindre</button></div>' ;
     }
@@ -5454,7 +5453,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var P = st.doc.people || {};
     return Object.keys(P).filter(function (id) { return P[id] && P[id]._arch && !P[id]._del; }).map(function (id) { var x = P[id]; return { id: id, nom: x.nom || ((x.nf || "") + " " + (x.pr || "")).trim() || "(sans nom)", grade: x.grade || "", mat: x.mat || "", x: x, d: typeof x._arch === "string" && x._arch.length === 10 ? x._arch : "" }; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, "fr"); });
   }
-  var STABS = [["general", "📅 Général", "Année, quota, chef de centre, apparence"], ["cas", "🏛 Casernes", "Caserne, équipes, engins, profils"], ["regles", "📏 Règles d'éligibilité", "Durées par grade et stage"], ["fmpa", "🎯 Objectifs FMPA", "Heures par statut / type"], ["alr", "🔔 Alertes", "Choisir lesquelles s'affichent"], ["sync", "🔄 Synchronisation", "Connexion GitHub, page téléphone"], ["access", "👥 Accès et liens", "Utilisateur / lecteur · PC / téléphone"], ["data", "💾 Sauvegarde", "Exporter / importer"], ["arch", "🗄 Archive", "Agents supprimés : restaurer"], ["admin", "🔒 Administration", "Code, zone de danger"]];
+  var STABS = [["general", "📅 Général", "Année, quota, chef de centre, apparence"], ["cas", "🏛 Casernes", "Caserne, équipes, engins, profils"], ["regles", "📏 Règles d'éligibilité", "Durées par grade et stage"], ["fmpa", "🎯 Objectifs FMPA", "Heures par statut / type"], ["alr", "🔔 Alertes", "Choisir lesquelles s'affichent"], ["sync", "🔄 Synchronisation", "Connexion, liens, QR codes (utilisateur / lecteur)"], ["data", "💾 Sauvegarde", "Exporter / importer"], ["arch", "🗄 Archive", "Agents supprimés : restaurer"], ["admin", "🔒 Administration", "Code, zone de danger"]];
   function openSettings(t) {
     if (RO()) { toast("Mode consultation : les paramètres ne sont pas accessibles.", true); return; }
     var go = function () { set.open = true; set.tab = t || "general"; set.msg = ""; renderSettings(); };
@@ -5511,7 +5510,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (c) {
         body += '<p class="d">Dépôt : <b>' + esc(c.repo) + "</b></p>" +
           '<div class="bn ' + (st.status === "err" ? "err" : st.status === "ok" ? "ok" : "warn") + '">' + esc(({ ok: "Synchronisé à " + (st.last ? st.last.toLocaleTimeString("fr-FR") : ""), dirty: "Modifications en attente d'envoi", sync: "Synchronisation en cours…", err: "Erreur : " + st.msg, offline: st.msg, local: "" })[st.status] || "") + "</div>" +
-          '<p class="small">Les liens, codes et QR codes à donner (utilisateurs et lecteurs, PC et téléphone) sont dans l\'onglet <b>👥 Accès et liens</b>.</p><div class="toolbar" style="margin-top:8px"><button class="btn primary" data-act="syncnow">Synchroniser maintenant</button><button class="btn danger" data-act="disconnect">Se déconnecter</button></div></div>' + phoneBlock(c) + '<div class="set-card" style="display:none">';
+          '<div class="toolbar" style="margin-top:8px"><button class="btn primary" data-act="syncnow">Synchroniser maintenant</button><button class="btn danger" data-act="disconnect">Se déconnecter</button></div></div>' + accessTab(c) + phoneBlock(c) + '<div class="set-card" style="display:none">';
       } else {
         body += '' +
           '<div class="set-card" style="background:var(--panel)"><h3>Créer la synchronisation (1er PC, 10 min, une seule fois)</h3><div class="help"><ol>' +
@@ -5524,8 +5523,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (set.msg) body += '<div class="bn err">' + esc(set.msg) + "</div>";
       }
       body += "</div>" + '<div class="set-card"><h3>Liens de l\'application</h3><p class="d">Pour retrouver la version en ligne et remplacer le fichier <b>index.html</b> après une mise à jour.</p><div class="toolbar"><a class="btn" href="https://pigtoun.github.io/gestion-cs-web/" target="_blank" rel="noopener">Gestion CS (cette application) ↗</a><a class="btn" href="https://github.com/pigtoun/gestion-cs-web" target="_blank" rel="noopener">Dépôt GitHub ↗</a></div></div>';
-    } else if (set.tab === "access") {
-      body = accessTab(c);
     } else if (set.tab === "fmpa") {
       var noObj = E.OBJ_ROWS.filter(function (n, ix) { var v = (R.doc.obj[n] || [])[6]; return F.objCount[ix] > 0 && (v === "" || v === undefined || v === null); });
       body = '<div class="set-card"><h3>Objectif annuel par statut / type</h3><table class="mini"><thead><tr><th>Statut / type</th>' +
@@ -5585,25 +5582,47 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function pageBase() { return ((R.doc.cfg && R.doc.cfg.pageUrl) || "https://pigtoun.github.io/gestion-cs-web/").replace(/#.*$/, ""); }
   /* onglet « Accès et liens » : 2 catégories (utilisateur / lecteur) × 2 appareils (PC / smartphone) */
+  function accessPdf(k) {
+    var ro = k === "ro", cc = conn(); if (!cc) return;
+    var link = ro ? ((R.doc.cfg && R.doc.cfg.roLink) || "") : pageBase() + "#code=" + encodeURIComponent(st.code);
+    if (!link) { toast("Crée d'abord le lien lecteur.", true); return; }
+    var sh = shieldSrc(), d = new Date().toLocaleDateString("fr-FR");
+    var col = ro ? "#0b6b3a" : "#b3261e";
+    var html = '<div style="width:794px;box-sizing:border-box;padding:48px 56px;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;background:#fff">' +
+      '<div style="display:flex;align-items:center;gap:16px;border-bottom:3px solid ' + col + ';padding-bottom:14px">' + (sh ? '<img src="' + sh + '" style="height:64px">' : "") +
+      '<div><div style="font-size:13px;color:#666">' + esc(CN()) + " · Suivi des formations</div><div style=\"font-size:26px;font-weight:700\">Accès au logiciel</div></div></div>" +
+      '<div style="margin-top:22px;display:inline-block;background:' + col + ';color:#fff;font-weight:700;font-size:20px;padding:8px 18px;border-radius:8px">' + (ro ? "👁 LECTEUR — consultation seulement" : "👤 UTILISATEUR — modification") + "</div>" +
+      '<p style="font-size:15px;line-height:1.5;margin:16px 0 0">' + (ro ? "Permet de <b>voir</b> les effectifs, les montées et le suivi. Aucune modification, aucun import, aucune suppression possible." : "Permet de <b>tout consulter et modifier</b>. Accès complet en lecture et écriture : à réserver aux personnes qui tiennent le logiciel à jour.") + "</p>" +
+      '<div style="display:flex;gap:32px;margin-top:22px;align-items:flex-start"><div style="width:300px;height:300px;flex:0 0 300px;border:1px solid #ccc;border-radius:10px;padding:8px;box-sizing:border-box"><div style="width:100%;height:100%">' + qrSvg(link).replace("<svg", '<svg style="width:100%;height:100%"') + "</div></div>" +
+      '<div style="flex:1;font-size:14px;line-height:1.55"><b>📱 Smartphone</b><ol style="margin:6px 0 14px 18px;padding:0"><li>Ouvrir l\'appareil photo et viser le QR code.</li><li>Toucher le lien qui s\'affiche.</li><li>Pour l\'avoir comme une appli : <b>iPhone</b> (Safari) → Partager → Sur l\'écran d\'accueil ; <b>Android</b> (Chrome) → menu ⋮ → Ajouter à l\'écran d\'accueil.</li></ol>' +
+      '<b>💻 PC</b><ol style="margin:6px 0 0 18px;padding:0"><li>Ouvrir le lien ci-dessous dans le navigateur (copier-coller).</li><li>Le logiciel se connecte tout seul.</li></ol></div></div>' +
+      '<div style="margin-top:22px;font-size:12px;color:#555">Lien :</div><div style="font-family:monospace;font-size:10px;word-break:break-all;border:1px solid #ddd;background:#f6f6f6;padding:8px;border-radius:6px;line-height:1.35">' + esc(link) + "</div>" +
+      '<p style="margin-top:22px;font-size:12px;color:' + col + ';font-weight:700">⚠ Document confidentiel : ne pas diffuser en dehors du centre.</p><div style="font-size:11px;color:#888;margin-top:6px">Édité le ' + d + "</div></div>";
+    htmlPdf(html, false, "acces_" + (ro ? "lecteur" : "utilisateur") + "_" + new Date().toISOString().slice(0, 10) + ".pdf");
+  }
   function accessTab(c) {
-    if (!c) return '<div class="set-card"><h3>Accès et liens</h3><p class="d">Configure d\'abord la synchronisation (onglet <b>Synchronisation</b>) : les liens et QR codes se créent ensuite ici.</p></div>';
+    if (!c) return "";
     var ul = pageBase() + "#code=" + encodeURIComponent(st.code), ro = (R.doc.cfg && R.doc.cfg.roLink) || "";
-    var lnk = function (id, v, act) { return '<div class="toolbar" style="margin:4px 0"><input class="fi" id="' + id + '" readonly value="' + esc(v) + '" style="flex:1;min-width:220px"><button class="btn" data-act="' + act + '">Copier le lien</button></div>'; };
-    var qr = function (v) { return '<div class="qrbox"><div class="qr">' + qrSvg(v) + '</div><div class="help">Ouvre l\'<b>appareil photo</b> du téléphone, vise le QR code et touche le lien. Pour l\'avoir comme une appli : <b>iPhone</b> (Safari) → Partager ⬆ → <b>Sur l\'écran d\'accueil</b> ; <b>Android</b> (Chrome) → menu ⋮ → <b>Ajouter à l\'écran d\'accueil</b>.</div></div>'; };
-    var h = '<div class="set-card"><h3>👤 Utilisateur <span class="d">— peut tout modifier</span></h3><p class="d">Pour les personnes qui tiennent le logiciel à jour. ⚠ Ce lien donne un accès <b>complet (lecture et écriture)</b> aux données : ne le donne qu\'à elles.</p>' +
-      '<h4 class="reqh">💻 PC</h4><p class="d">Ouvrir ce lien sur l\'autre PC : il se connecte tout seul. Sinon, coller le code dans Paramètres › Synchronisation.</p>' + lnk("ulnk", ul, "copylink") +
-      '<textarea class="codebox" id="codebox" readonly>' + esc(st.code) + '</textarea><div class="toolbar" style="margin-top:6px"><button class="btn" data-act="copycode">Copier le code</button></div>' +
-      '<h4 class="reqh">📱 Smartphone</h4>' + qr(ul) + "</div>";
-    h += '<div class="set-card"><h3>👁 Lecteur <span class="d">— consultation seulement</span></h3><p class="d">Pour les chefs d\'équipe et toute personne qui doit seulement <b>voir</b> : elle ne peut rien modifier ni supprimer (pas de paramètres, pas d\'import). ⚠ Ce lien donne accès en lecture à tes données de personnel : ne l\'envoie qu\'aux personnes concernées.</p>';
+    var lrow = function (id, ico, lab, v) { return '<div class="lkl"><b>' + ico + " " + lab + '</b><div class="toolbar" style="margin:3px 0 0"><input class="fi" id="' + id + '" readonly value="' + esc(v) + '" style="flex:1;min-width:200px"><button class="btn" data-act="cpl" data-i="' + id + '">Copier</button></div></div>'; };
+    var card = function (k, title, sub, warn, v, extra, tail) {
+      return '<div class="set-card"><h3>' + title + ' <span class="d">— ' + sub + '</span></h3><p class="d">' + warn + "</p>" +
+        '<div class="qrbox"><div class="qr">' + qrSvg(v) + '</div><div class="lks">' +
+        lrow(k + "pc", "💻", "Lien PC", v) + lrow(k + "ph", "📱", "Lien smartphone", v) +
+        '<p class="small" style="margin:8px 0 0">📷 <b>QR code</b> : ouvre l\'appareil photo du téléphone, vise-le et touche le lien. Pour l\'avoir comme une appli : <b>iPhone</b> (Safari) → Partager → Sur l\'écran d\'accueil ; <b>Android</b> (Chrome) → menu ⋮ → Ajouter à l\'écran d\'accueil.</p>' +
+        '<div class="toolbar" style="margin-top:10px"><button class="btn primary" data-act="accpdf" data-k="' + k + '">⇩ Exporter en PDF (avec QR code)</button>' + (extra || "") + "</div></div></div>" + (tail || "") + "</div>";
+    };
+    var codeD = '<details style="margin-top:10px"><summary class="small" style="cursor:pointer">Code de synchro (pour un autre PC avec le fichier hors-ligne)</summary><textarea class="codebox" id="codebox" readonly>' + esc(st.code) + '</textarea><div class="toolbar" style="margin-top:6px"><button class="btn" data-act="copycode">Copier le code</button></div></details>';
+    var h = card("user", "👤 Utilisateur", "peut tout modifier", "Pour les personnes qui tiennent le logiciel à jour. ⚠ Accès <b>complet (lecture et écriture)</b> aux données : ne le donne qu'à elles.", ul, "", codeD);
     if (ro) {
-      h += '<h4 class="reqh">💻 PC</h4>' + lnk("rolnk", ro, "rocopy") + '<h4 class="reqh">📱 Smartphone</h4>' + qr(ro) +
-        '<div class="toolbar" style="margin-top:10px"><button class="btn danger" data-act="rodel">Supprimer ce lien</button></div><p class="d" style="margin-top:6px">Pour couper l\'accès à tout le monde, supprime aussi le jeton de consultation sur <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub ↗</a>.</p>';
+      h += card("ro", "👁 Lecteur", "consultation seulement", "Pour les chefs d'équipe et toute personne qui doit seulement <b>voir</b> : rien à modifier, supprimer ni importer. ⚠ Accès en lecture à tes données de personnel : ne l'envoie qu'aux personnes concernées.", ro, '<button class="btn danger" data-act="rodel">Supprimer ce lien</button>');
     } else {
-      h += '<ol class="d" style="margin:0 0 10px 18px;padding:0"><li>Sur GitHub, crée un <b>deuxième jeton</b> : <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token ↗</a>, dépôt <b>' + esc(c.repo) + '</b> (et <b>Contents : Read-only</b>, rien d\'autre).</li><li>Colle ce jeton ci-dessous, puis « Créer le lien ».</li></ol>' +
+      h += '<div class="set-card"><h3>👁 Lecteur <span class="d">— consultation seulement</span></h3><p class="d">Pour les chefs d\'équipe : ils voient tout, ne modifient rien. Il faut un 2e jeton GitHub en lecture seule :</p>' +
+        '<ol class="d" style="margin:0 0 10px 18px;padding:0"><li>Sur GitHub, crée un <b>deuxième jeton</b> : <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token ↗</a>, dépôt <b>' + esc(c.repo) + '</b> (et <b>Contents : Read-only</b>, rien d\'autre).</li><li>Colle ce jeton ci-dessous, puis « Créer le lien ».</li></ol>' +
         '<div class="toolbar"><input class="fi" id="rotok" type="password" autocomplete="off" placeholder="Jeton en lecture seule (github_pat_…)" style="flex:1;min-width:220px"><button class="btn primary" data-act="rolink">Créer le lien</button></div>';
       if (set.romsg) h += '<div class="bn err" style="margin-top:8px">' + esc(set.romsg) + "</div>";
+      h += "</div>";
     }
-    return h + "</div>";
+    return h;
   }
   function phoneLink() { var pu = (R.doc.cfg && R.doc.cfg.pageUrl) || ""; return pu && st.code ? pu.replace(/#.*$/, "") + "#code=" + encodeURIComponent(st.code) : ""; }
   function phoneQrHtml(link) {
@@ -5642,9 +5661,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<li>Dans ce dépôt : <b>Add file → Upload files</b>, glisse le fichier du logiciel <b>renommé en index.html</b>, puis <b>Commit changes</b>.</li>' +
       '<li><b>Settings → Pages</b> : Source « Deploy from a branch », branche <b>main</b>, dossier <b>/ (root)</b>, <b>Save</b>. Après 1 à 2 minutes, GitHub affiche l\'adresse du site : <i>https://' + esc(owner) + '.github.io/gestion-cs-web/</i></li>' +
       '<li>Quand le logiciel est mis à jour, remplace simplement le fichier index.html dans ce dépôt (Add file → Upload files, même nom).</li></ol>' +
-      '<b>2. Fabriquer le QR code</b></div>' +
-      '<div class="toolbar" style="margin:8px 0"><input id="pageurl" placeholder="Adresse de la page, ex. https://' + esc(owner) + '.github.io/gestion-cs-web/" value="' + esc(pu) + '" style="flex:1;min-width:260px"><button class="btn primary" data-act="genqr">Générer le QR code</button></div>';
-    if (link) { h += '<p class="small">✔ Page enregistrée. Le QR code et les liens sont dans l\'onglet <b>👥 Accès et liens</b>.</p></div>'; return pubCard(c) + h; }
+      '<b>2. Enregistrer l\'adresse de la page</b></div>' +
+      '<div class="toolbar" style="margin:8px 0"><input id="pageurl" placeholder="Adresse de la page, ex. https://' + esc(owner) + '.github.io/gestion-cs-web/" value="' + esc(pu) + '" style="flex:1;min-width:260px"><button class="btn primary" data-act="genqr">Enregistrer l\'adresse</button></div>';
+    if (link) { h += '<p class="small">✔ Page enregistrée. Les liens et QR codes sont plus haut, dans les cartes Utilisateur et Lecteur.</p></div>'; return pubCard(c) + h; }
     return h + "</div>";
   }
   function connectWith(code, fromJoin) {
@@ -5981,6 +6000,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return;
     } else if (a === "rodel") {
       ask({ title: "Supprimer le lien de consultation ?", msg: "Le lien disparaît d'ici. Pour qu'il ne marche plus du tout, supprime aussi le jeton sur GitHub.", ok: "Supprimer", danger: true }).then(function (v) { if (v) { setPath(["cfg", "roLink"], ""); touch(); renderSettings(); } });
+    } else if (a === "cpl") { var ci = $("#" + t.dataset.i); if (ci) { try { navigator.clipboard.writeText(ci.value); toast("Lien copié."); } catch (x) { ci.select(); toast("Sélectionné : copie-le avec Ctrl+C."); } }
+    } else if (a === "accpdf") { accessPdf(t.dataset.k);
     } else if (a === "rocopy") { var rl = $("#rolnk"); if (rl) { try { navigator.clipboard.writeText(rl.value); toast("Lien copié."); } catch (x) { rl.select(); toast("Sélectionné : copie-le avec Ctrl+C."); } }
     } else if (a === "genqr") { var pu0 = ($("#pageurl").value || "").trim(); if (!/^https:\/\/[^\s]+$/.test(pu0)) { toast("Colle l'adresse de la page (elle commence par https://).", true); return; } setPath(["cfg", "pageUrl"], pu0); touch(); renderSettings(); }
     else if (a === "pubpage") publishPage();
