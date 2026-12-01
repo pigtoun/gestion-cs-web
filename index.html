@@ -1040,6 +1040,10 @@ details.opd .etab td{vertical-align:top}
 .improw .opn{white-space:nowrap}
 @media(max-width:820px){.improw>span:first-child{width:auto!important;flex:1 0 100%}}
 @media(max-width:820px){.improw{flex-wrap:wrap;gap:2px 10px}.improw .bar,.improw .obar{flex:1;min-width:90px}}
+
+body.ro [data-act=addp],body.ro [data-act=aloff],body.ro [data-act=alon],body.ro [data-act=alreset],body.ro [data-act=alunack],body.ro [data-act=ack],body.ro [data-act=ackall],body.ro [data-act=unack],body.ro [data-act=archdel],body.ro [data-act=archrest],body.ro [data-act=delp],body.ro [data-act=docdel],body.ro [data-act=docfadd],body.ro [data-act=docfdel],body.ro [data-act=docfren],body.ro [data-act=docren],body.ro [data-act=engadd],body.ro [data-act=engdel],body.ro [data-act=engedit],body.ro [data-act=engkm],body.ro [data-act=engpick],body.ro [data-act=engset],body.ro [data-act=eqprop],body.ro [data-act=eqsave],body.ro [data-act=fedit],body.ro [data-act=fidone],body.ro [data-act=gloadd],body.ro [data-act=glodel],body.ro [data-act=gloncat],body.ro [data-act=glorest],body.ro [data-act=impm],body.ro [data-act=itradd],body.ro [data-act=itrdel],body.ro [data-act=lkadd],body.ro [data-act=lkdel],body.ro [data-act=lkedit],body.ro [data-act=oxact],body.ro [data-act=oxdispo],body.ro [data-act=oxfag],body.ro [data-act=oxifi],body.ro [data-act=oxio],body.ro [data-act=oxliste],body.ro [data-act=parcours],body.ro [data-act=paste],body.ro [data-act=profapply],body.ro [data-act=promo],body.ro [data-act=pubpage],body.ro [data-act=setcode],body.ro [data-act=wipe],body.ro [data-act=join2],body.ro [data-act=stok],body.ro [data-act=create],body.ro #bset,body.ro .nav-act[data-nav=set],body.ro .nav-act[data-nav=sync]{display:none!important}
+body.ro [data-p]{pointer-events:none}body.ro .drawer .qrow .seg,body.ro .lk-h{pointer-events:none}
+body.ro .status-pill{cursor:default}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -1922,11 +1926,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* ---- code de synchro ---- */
   function b64u(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function unb64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return decodeURIComponent(escape(atob(s))); }
-  function makeCode(c) { return b64u(JSON.stringify({ p: "gh", t: c.token, r: c.repo, f: c.file || "formation.json" })); }
+  function makeCode(c) { var o = { p: "gh", t: c.token, r: c.repo, f: c.file || "formation.json" }; if (c.ro) o.ro = 1; return b64u(JSON.stringify(o)); }
   function parseCode(code) {
     try {
       var o = JSON.parse(unb64u(String(code || "").replace(/\s+/g, "")));
-      if (o && o.p === "gh" && o.t && /^[\w.\-]+\/[\w.\-]+$/.test(o.r || "")) return { token: o.t, repo: o.r, file: o.f || "formation.json" };
+      if (o && o.p === "gh" && o.t && /^[\w.\-]+\/[\w.\-]+$/.test(o.r || "")) return { token: o.t, repo: o.r, file: o.f || "formation.json", ro: !!o.ro };
     } catch (e) { }
     return null;
   }
@@ -3389,12 +3393,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function sortKeys(o) { var r = {}; Object.keys(o).sort().forEach(function (k) { r[k] = o[k]; }); return r; }
   function isDirty() { return JSON.stringify(sortKeys(S.flatten(st.doc))) !== JSON.stringify(sortKeys(st.base || {})); }
+  /* mode consultation : lien avec un jeton GitHub en lecture seule → on ne fait que lire */
+  function RO() { var c = st.code ? S.parseCode(st.code) : null; return !!(c && c.ro); }
+  var RO_BLOCK = {}; ("addp aloff alon alreset alunack ack ackall unack archdel archrest delp docdel docfadd docfdel docfren docren engadd engdel engedit engkm engpick engset eqprop eqsave fedit fidone gloadd glodel gloncat glorest impm itradd itrdel lkadd lkdel lkedit oxact oxdispo oxfag oxifi oxio oxliste parcours paste profapply promo pubpage setcode wipe join2 stok create export genqr copycode copylink disconnect syncnow rolink rocopy").split(" ").forEach(function (k) { RO_BLOCK[k] = 1; });
+  function roLock(root) { if (!RO()) return; (root || document).querySelectorAll("[data-p]").forEach(function (el) { el.disabled = true; }); }
   function setPath(a, v) {
+    if (RO()) return;
     var o = st.doc;
     for (var i = 0; i < a.length - 1; i++) { if (typeof o[a[i]] !== "object" || o[a[i]] === null) o[a[i]] = {}; o = o[a[i]]; }
     o[a[a.length - 1]] = v;
   }
-  function touch(keepDrawer) { saveLocal(); recompute(); render(keepDrawer === true); scheduleSync(); }
+  function touch(keepDrawer) {
+    if (RO()) { toast("Mode consultation : lecture seule, rien n'est modifié.", true); doSync(); return; }
+    saveLocal(); recompute(); render(keepDrawer === true); scheduleSync();
+  }
   function eqList() { var l = st.doc.cfg && st.doc.cfg.equipes; if (typeof l === "string") l = l.split(/[,;\s]+/); l = (Array.isArray(l) ? l : []).map(function (s) { return String(s).trim(); }).filter(Boolean); l = l.filter(function (x, i) { return l.indexOf(x) === i; }); return l.length ? l : ["1", "2", "3", "5", "7"]; }
   function applyEq() { var l = eqList(); E.EQUIPES.length = 0; l.forEach(function (x) { E.EQUIPES.push(x); }); }
   /* glossaire : les lignes supprimées sont effacées pour de bon au bout de 30 jours */
@@ -3423,11 +3435,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* ---------- synchronisation ---------- */
   function conn() { return st.code ? S.parseCode(st.code) : null; }
   function scheduleSync() {
+    if (RO()) return;
     if (!conn()) { st.status = "local"; pill(); return; }
     st.status = "dirty"; pill(); clearTimeout(timer); timer = setTimeout(function () { doSync(); }, DEBOUNCE_MS);
   }
   function doSync() {
     var c = conn(); if (!c || syncing) return Promise.resolve();
+    if (c.ro) { /* lecture seule : on récupère la dernière version, on n'écrit jamais */
+      syncing = true; st.status = "sync"; pill(); var mySt0 = st;
+      return S.ghGet(c).then(function (r) {
+        if (mySt0 !== st) return;
+        if (r.doc) { st.doc = r.doc; st.base = S.flatten(r.doc); st.sha = r.sha; }
+        st.status = "ok"; st.last = new Date(); st.msg = ""; saveLocal(); recompute(); render();
+      }).catch(function (e) {
+        if (mySt0 !== st) return; st.status = navigator.onLine ? "err" : "offline"; st.msg = e && e.message ? e.message : String(e);
+      }).then(function () { syncing = false; pill(); });
+    }
     syncing = true; clearTimeout(timer); st.status = "sync"; pill();
     var snap = S.flatten(st.doc), mySt = st;
     return S.run(c, { doc: st.doc, base: st.base, sha: st.sha }).then(function (r) {
@@ -3448,6 +3471,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var p = $("#pill"); if (!p) return;
     var hh = st.last ? st.last.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
     var m = { local: ["Local — non synchronisé", ""], dirty: ["Modifications à envoyer…", "warn"], sync: ["Synchronisation…", "warn"], ok: ["Synchronisé " + hh, "ok"], err: ["Erreur de synchro", "err"], offline: ["Hors ligne", "warn"] }[st.status] || ["", ""];
+    if (RO()) { m = ["👁 Consultation — lecture seule" + (hh ? " · " + hh : ""), "ok"]; }
     p.className = "status-pill " + m[1]; p.innerHTML = '<span class="status-dot"></span>' + esc(m[0]); p.title = st.msg || "Ouvrir la synchronisation";
   }
 
@@ -3464,7 +3488,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") document.body.classList.remove("navopen"); });
     var tx0 = null; document.addEventListener("touchstart", function (e) { tx0 = e.touches[0].clientX; }, { passive: true });
     document.addEventListener("touchend", function (e) { if (tx0 !== null && document.body.classList.contains("navopen") && tx0 - e.changedTouches[0].clientX > 60) document.body.classList.remove("navopen"); tx0 = null; }, { passive: true });
-    $("#pill").onclick = function () { sm.open = true; renderSyncModal(); };
+    $("#pill").onclick = function () { if (RO()) { toast("Mode consultation : lecture seule."); doSync(); return; } sm.open = true; renderSyncModal(); };
     $("#bset").onclick = function () { openSettings("general"); };
   }
   function badgeFor(id) {
@@ -3526,6 +3550,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $("#main").innerHTML = ({ som: rSom, alr: rAlr, eff: rEff, fiche: rFiche, eq: rEq, mon: rMon, mon1: rMon, mon2: rMon, mon3: rMon, mon4: rMon, fi: rFi, suivi: rSuivi, imp: rImp, glo: rGlo, oper: rOper, dispo: rDispo, lnk: rLnk, doc: rDocs, eng: rEng }[tab] || rStage)(tab);
     document.querySelectorAll(".tw").forEach(function (el, i) { if (keep[i]) { el.scrollLeft = keep[i][0]; el.scrollTop = keep[i][1]; } });
     document.querySelectorAll("#main .etab").forEach(function (t) { if (!t.querySelector("td[data-l]")) t.classList.add("nocard"); }); /* tableaux sans étiquettes : pas de passage en cartes sur téléphone */
+    document.body.classList.toggle("ro", RO()); roLock($("#main"));
     window.scrollTo(0, y); fitTw(); chipCols(); pill(); focusRestore(fsv); $("#alw").innerHTML = alertsHdr();
     renderDrawer(keepDrawer);
     if (document.getElementById("impov")) refreshImp();
@@ -4298,7 +4323,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return;
     }
     var old = $(".db", root), sc = old ? old.scrollTop : 0, had = !!$(".drawer", root);
-    root.innerHTML = '<div class="scrim" data-act="closedrawer"></div><div class="drawer">' + drawerHtml(p) + "</div>";
+    root.innerHTML = '<div class="scrim" data-act="closedrawer"></div><div class="drawer">' + drawerHtml(p) + "</div>"; roLock(root);
     if (had) { var nd = $(".db", root); if (nd) nd.scrollTop = sc; $(".drawer", root).style.animation = "none"; }
   }
 
@@ -5431,6 +5456,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   var STABS = [["general", "📅 Général", "Année, quota, chef de centre, apparence"], ["cas", "🏛 Casernes", "Caserne, équipes, engins, profils"], ["regles", "📏 Règles d'éligibilité", "Durées par grade et stage"], ["fmpa", "🎯 Objectifs FMPA", "Heures par statut / type"], ["alr", "🔔 Alertes", "Choisir lesquelles s'affichent"], ["sync", "🔄 Synchronisation", "Partage PC et téléphone"], ["data", "💾 Sauvegarde", "Exporter / importer"], ["arch", "🗄 Archive", "Agents supprimés : restaurer"], ["admin", "🔒 Administration", "Code, zone de danger"]];
   function openSettings(t) {
+    if (RO()) { toast("Mode consultation : les paramètres ne sont pas accessibles.", true); return; }
     var go = function () { set.open = true; set.tab = t || "general"; set.msg = ""; renderSettings(); };
     var code = st.doc.adminCode;
     if (code) {
@@ -5497,7 +5523,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<div class="fld"><label class="small">Dépôt (propriétaire/nom)</label><br><input id="ghrepo" placeholder="pseudo/suivi-formations" style="width:100%;margin:3px 0 8px"><label class="small">Jeton</label><br><input id="ghtok" type="password" placeholder="github_pat_…" style="width:100%;margin:3px 0 8px"></div><button class="btn primary" data-act="create">Connecter</button></div>';
         if (set.msg) body += '<div class="bn err">' + esc(set.msg) + "</div>";
       }
-      body += "</div>" + '<div class="set-card"><h3>Liens de l\'application</h3><p class="d">Pour retrouver la version en ligne et remplacer le fichier <b>index.html</b> après une mise à jour.</p><div class="toolbar"><a class="btn" href="https://pigtoun.github.io/gestion-cs-web/" target="_blank" rel="noopener">Gestion CS (cette application) ↗</a><a class="btn" href="https://github.com/pigtoun/gestion-cs-web" target="_blank" rel="noopener">Dépôt GitHub ↗</a></div></div>';
+      body += "</div>" + '<div class="set-card"><h3>Liens de l\'application</h3><p class="d">Pour retrouver la version en ligne et remplacer le fichier <b>index.html</b> après une mise à jour.</p><div class="toolbar"><a class="btn" href="https://pigtoun.github.io/gestion-cs-web/" target="_blank" rel="noopener">Gestion CS (cette application) ↗</a><a class="btn" href="https://github.com/pigtoun/gestion-cs-web" target="_blank" rel="noopener">Dépôt GitHub ↗</a></div></div>' + roCard();
     } else if (set.tab === "fmpa") {
       var noObj = E.OBJ_ROWS.filter(function (n, ix) { var v = (R.doc.obj[n] || [])[6]; return F.objCount[ix] > 0 && (v === "" || v === undefined || v === null); });
       body = '<div class="set-card"><h3>Objectif annuel par statut / type</h3><table class="mini"><thead><tr><th>Statut / type</th>' +
@@ -5555,6 +5581,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       pubCheck.c = null; try { localStorage.setItem("cs_pub_at", new Date().toLocaleString("fr-FR")); } catch (e) { } toast("Logiciel publié : le téléphone aura la nouvelle version dans 1 à 2 minutes."); if (set.open) renderSettings();
     }).catch(function (e) { toast("Publication impossible : " + e.message, true); });
   }
+  /* lien de consultation : jeton GitHub en lecture seule (Contents : Read-only), jamais enregistré dans les données */
+  function roCard() {
+    var c = conn(); if (!c || c.ro) return "";
+    var h = '<div class="set-card"><h3>👁 Lien de consultation (lecture seule)</h3><p class="d">Pour les chefs d\'équipe et toute personne qui doit seulement <b>voir</b> le logiciel : elle ouvre le lien, voit tout, et ne peut rien modifier ni supprimer (pas de paramètres, pas d\'import).</p>' +
+      '<ol class="d" style="margin:0 0 10px 18px;padding:0"><li>Sur GitHub, crée un <b>deuxième jeton</b> : <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token ↗</a>, dépôt <b>' + esc(c.repo) + '</b> uniquement, droit <b>Contents : Read-only</b>.</li><li>Colle ce jeton ci-dessous, puis « Créer le lien ».</li><li>Envoie le lien obtenu. Pour retirer l\'accès à tout le monde : supprime ce jeton sur GitHub.</li></ol>' +
+      '<div class="toolbar"><input class="fi" id="rotok" type="password" autocomplete="off" placeholder="Jeton en lecture seule (github_pat_…)" style="flex:1;min-width:220px"><button class="btn primary" data-act="rolink">Créer le lien</button></div>';
+    if (set.rolink) h += '<div class="toolbar" style="margin-top:8px"><input class="fi" id="rolnk" readonly value="' + esc(set.rolink) + '" style="flex:1;min-width:220px"><button class="btn" data-act="rocopy">Copier</button></div><p class="d" style="margin-top:6px">⚠ Ce lien contient l\'accès en lecture à tes données de personnel : ne l\'envoie qu\'aux personnes concernées.</p>';
+    if (set.romsg) h += '<div class="bn err" style="margin-top:8px">' + esc(set.romsg) + "</div>";
+    return h + "</div>";
+  }
   function phoneLink() { var pu = (R.doc.cfg && R.doc.cfg.pageUrl) || ""; return pu && st.code ? pu.replace(/#.*$/, "") + "#code=" + encodeURIComponent(st.code) : ""; }
   function phoneQrHtml(link) {
     return '<div class="qrbox"><div class="qr">' + qrSvg(link) + '</div><div class="help"><b>Sur le téléphone</b><ol>' +
@@ -5602,11 +5638,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function connectWith(code, fromJoin) {
     var c = S.parseCode(code); if (!c) { set.msg = "Code invalide."; if (sm.open) toast("Code invalide.", true); else renderSettings(); return; }
     var go = function () {
-      st.code = code; if (!st.doc.people || !Object.keys(st.doc.people).length) { st.doc = {}; st.base = {}; st.sha = null; }
+      st.code = code; if (c.ro || !st.doc.people || !Object.keys(st.doc.people).length) { st.doc = {}; st.base = {}; st.sha = null; }
       set.msg = ""; sm.open = false; renderSyncModal(); saveLocal(); recompute(); render();
       doSync().then(function () { if (st.status === "err") toast("Connexion impossible : " + st.msg, true); else toast("Synchronisation connectée."); });
     };
-    if (fromJoin && st.doc && st.doc.people && Object.keys(st.doc.people).length)
+    if (c.ro && st.doc && st.doc.people && Object.keys(st.doc.people).length)
+      ask({ title: "Passer en consultation ?", msg: "Cet appareil contient déjà des données. Elles seront remplacées par une copie en lecture seule (rien ne sera envoyé sur GitHub).", ok: "Remplacer" }).then(function (v) { if (v) go(); });
+    else if (fromJoin && st.doc && st.doc.people && Object.keys(st.doc.people).length)
       ask({ title: "Données existantes", msg: "Ce PC contient déjà des données. Elles seront fusionnées avec celles du dépôt (vos modifications locales l'emportent en cas de conflit).", ok: "Fusionner" }).then(function (v) { if (v) go(); });
     else go();
   }
@@ -5812,6 +5850,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (t.dataset.tab === "imp") { tab = "suivi"; render(); openImpModal(); return; }
     if (t.dataset.tab) { if (t.dataset.fc) { view.fil = { statut: [], equipe: [], grade: [], alerte: t.dataset.fc === "contrat" ? ["echu", "fin6"] : [t.dataset.fc], qual: [] }; view.eff = ""; } view.sf = "all"; view.expMenu = false; if (view.sel) { view.sel = ""; renderDrawer(); } tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
     var a = t.dataset.act;
+    if (a && RO() && RO_BLOCK[a]) { toast("Mode consultation : lecture seule.", true); return; }
     if ((a === "delp" || a === "archdel" || a === "glodel") && !admPass) { /* suppressions : code administrateur demandé (s'il y en a un) */
       adminOk(a === "glodel" ? "supprimer une ligne du glossaire" : a === "archdel" ? "supprimer définitivement un agent" : "archiver un agent").then(function (ok) { if (ok) { admPass = true; try { t.click(); } finally { admPass = false; } } });
       return;
@@ -5917,6 +5956,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var repo = $("#ghrepo").value.trim(), tok = $("#ghtok").value.trim();
       if (!/^[\w.\-]+\/[\w.\-]+$/.test(repo) || !tok) { set.msg = "Renseignez le dépôt (pseudo/nom) et le jeton."; renderSettings(); return; }
       connectWith(S.makeCode({ token: tok, repo: repo, file: "formation.json" }), false);
+    } else if (a === "rolink") {
+      var c0 = conn(), tk = ($("#rotok") && $("#rotok").value || "").trim(); set.romsg = ""; set.rolink = "";
+      if (!c0 || !tk) { set.romsg = "Colle d'abord le jeton en lecture seule."; renderSettings(); return; }
+      if (tk === c0.token) { set.romsg = "C'est le jeton de cet appareil (écriture). Crée un deuxième jeton avec le droit « Contents : Read-only »."; renderSettings(); return; }
+      var cc = { token: tk, repo: c0.repo, file: c0.file, ro: true };
+      S.ghGet(cc).then(function (r) {
+        if (!r.doc) throw new Error("Aucune donnée trouvée avec ce jeton.");
+        var pu2 = ((R.doc.cfg && R.doc.cfg.pageUrl) || "https://pigtoun.github.io/gestion-cs-web/").replace(/#.*$/, "");
+        set.rolink = pu2 + "#code=" + encodeURIComponent(S.makeCode(cc)); set.romsg = ""; renderSettings();
+      }).catch(function (e) { set.romsg = "Ce jeton ne fonctionne pas : " + (e && e.message ? e.message : e); renderSettings(); });
+      return;
+    } else if (a === "rocopy") { var rl = $("#rolnk"); if (rl) { try { navigator.clipboard.writeText(rl.value); toast("Lien copié."); } catch (x) { rl.select(); toast("Sélectionné : copie-le avec Ctrl+C."); } }
     } else if (a === "genqr") { var pu0 = ($("#pageurl").value || "").trim(); if (!/^https:\/\/[^\s]+$/.test(pu0)) { toast("Colle l'adresse de la page (elle commence par https://).", true); return; } setPath(["cfg", "pageUrl"], pu0); touch(); renderSettings(); }
     else if (a === "pubpage") publishPage();
     else if (a === "rmqr") { setPath(["cfg", "pageUrl"], ""); touch(); renderSettings(); }
@@ -6364,7 +6415,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     setInterval(function () { if (conn() && !isDirty() && !document.hidden) doSync(); }, IDLE_MS);
     document.addEventListener("visibilitychange", function () { if (!document.hidden && conn()) doSync(); });
     window.addEventListener("online", function () { if (conn()) doSync(); });
-    window.addEventListener("beforeunload", function (e) { if (conn() && isDirty()) { e.preventDefault(); e.returnValue = ""; } });
+    window.addEventListener("beforeunload", function (e) { if (conn() && !RO() && isDirty()) { e.preventDefault(); e.returnValue = ""; } });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
