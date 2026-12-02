@@ -5752,8 +5752,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="qrbox"><div class="qr">' + qrSvg(base) + '</div><div class="lks">' +
         lrow(k + "pc", "💻", "Lien PC", base) + lrow(k + "ph", "📱", "Lien smartphone", base) +
         '<p class="small" style="margin:6px 0 0">📷 Le QR code ouvre ce même lien (appareil photo du téléphone). Il ne contient <b>aucun accès</b> : la personne entre ensuite le code ci-dessous.</p></div></div>' +
+        '<div class="toolbar" style="margin:10px 0 2px"><button class="btn primary" data-act="accpdf" data-k="' + k + '">⇩ Exporter le PDF d\'accès</button><span class="small">QR code + liens, avec ou sans le code (tu choisis à l\'export)</span></div>' +
         '<div class="codekey"><div class="ck-h">🔑 Code d\'accès ' + (k === "ro" ? "Lecteur" : "Utilisateur") + ' <span>à donner à part</span></div><textarea class="codebox" id="' + k + 'code" readonly>' + esc(code) + '</textarea>' +
-        '<div class="toolbar" style="margin-top:6px"><button class="btn primary" data-act="cpl" data-i="' + k + 'code">Copier le code</button><button class="btn" data-act="accpdf" data-k="' + k + '">⇩ Exporter en PDF (avec QR code)</button>' + (extra || "") + "</div>" +
+        '<div class="toolbar" style="margin-top:6px"><button class="btn primary" data-act="cpl" data-i="' + k + 'code">Copier le code</button>' + (extra || "") + "</div>" +
         '<p class="small" style="margin:8px 0 0"><b>Comment l\'utiliser :</b> ouvrir le lien (ou scanner le QR code) → toucher la pastille « Local — non synchronisé » en haut → coller le code → <b>Rejoindre</b>.</p></div></div>';
     };
     var h = card("user", "👤 Utilisateur", "peut tout modifier", "Pour les personnes qui tiennent le logiciel à jour. ⚠ Ce code donne un accès <b>complet (lecture et écriture)</b> : ne le donne qu'à elles.", st.code, "");
