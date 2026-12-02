@@ -1083,6 +1083,21 @@ body.ro .status-pill{cursor:default}
  .actions .btn[data-act=glorest]{flex:1 1 100%}
  .glo-r{gap:4px;padding:12px 14px}.glo-ar{display:none}.glo-r>*:last-child{justify-self:end}
 }
+@media(max-width:820px){
+ .lktree{grid-template-columns:1fr;gap:4px;margin:10px 0}
+ .lkbtns{grid-template-columns:1fr}.lkbtns .btn{min-height:44px;height:auto;padding:8px 12px}
+ .colmenu{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;min-width:0!important;max-height:72vh;grid-template-columns:1fr 1fr!important;gap:2px 12px!important;z-index:130;padding:12px 14px}
+ .colmenu label{white-space:normal;padding:9px 0;font-size:14.5px;min-height:40px}
+ .colmenu input[type=checkbox]{width:20px;height:20px;flex:0 0 auto}
+ .colmenu .colg{padding-top:10px}
+}
+
+.majc{margin:0 auto 14px;max-width:794px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:2px 14px 10px}
+.majc summary{cursor:pointer;font-weight:800;padding:12px 0;font-size:14.5px}.majc summary small{font-weight:400;color:var(--muted)}
+.majr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.majr .mt{display:flex;flex-direction:column;min-width:200px;flex:1}.majr .mt span{font-size:12.5px;color:#14705f}.majr.w .mt span{color:#a35a00;font-weight:700}
+.majr .ml{display:flex;gap:6px;flex-wrap:wrap}.majr .ml .btn{white-space:normal;height:auto;min-height:34px}
+@media(max-width:820px){.majr .ml{width:100%}.majr .ml .btn{flex:1 1 45%;min-height:42px}}
 </style>
 <script type="text/plain" id="pdfjs-lib">/**
  * @licstart The following is the entire license notice for the
@@ -1757,7 +1772,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var qn = parseHours(q); var qv = hoursValue(qn); if (qv < 0) qv = 0;
       return { raw: h, label: label, quotaTxt: q, quota: h === "" ? 0 : qv, head: h === "" ? "" : label + (q ? "\n(" + q + ")" : "") };
     });
-    out.mods = mods;
+    out.mods = mods; out.modTheme = modTheme;
     var objTot = isNum(Number(doc.cfg.fmpaObj)) && String(doc.cfg.fmpaObj) !== "" ? Math.max(0, Number(doc.cfg.fmpaObj)) : 0;
     out.objTot = objTot;
     // lignes de l'extrait (lignes 5 à 64 du classeur)
@@ -3364,7 +3379,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   };
   function icon(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (IC[k] || "") + "</svg>"; }
   var NAV = [
-    ["Pilotage", [["som", "Sommaire", "grid"], ["alr", "À traiter", "bell"], ["eff", "Effectifs", "users"], ["fiche", "Fiche agent", "user"], ["eq", "Équipes", "flag"]]],
+    ["Pilotage", [["som", "Tableau de bord", "grid"], ["alr", "À traiter", "bell"], ["eff", "Effectifs", "users"], ["fiche", "Fiche agent", "user"], ["eq", "Équipes", "flag"]]],
     ["Montée en grade", [["mon", "Toutes les montées", "up"], ["mon1", "→ Sapeur 1ère cl.", "up"], ["mon2", "→ Caporal", "up"], ["mon3", "→ Sergent", "up"], ["mon4", "→ Adjudant", "up"]]],
     ["Stages opérationnels", [["fi", "FI SPV", "cap"], ["ce", "Chef d'équipe", "star"], ["ca1e", "CA1E", "star"], ["cate", "CATE", "star"], ["fmpa", "FMPA CATE", "refresh"], ["cod", "COD VSAV", "truck"], ["pl", "Poids lourd", "truck"], ["cod1", "COD 1", "truck"]]],
     ["Formateurs", [["fora", "FORAPROX", "edit"], ["fin0", "FIN0", "edit"], ["moni", "Moniteur secourisme", "plus"]]],
@@ -3676,16 +3691,28 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return '<' + (o.tab || o.who ? "button" : "div") + ' class="ctile ' + cls + '"' + (o.tab ? ' data-tab="' + o.tab + '"' + (o.fc ? ' data-fc="' + o.fc + '"' : "") : "") + (o.who ? ' data-who="' + o.who + '"' : "") + '><div class="num">' + n + '</div><div style="flex:1;min-width:0"><div class="lab">' + esc(lab) + '</div><div class="pc">' +
       (o.text !== undefined ? esc(o.text) : (d === null ? "" : n + "/" + d + " (" + pct(n, d) + " %)")) + (o.extra ? " — " + esc(o.extra) : "") + "</div>" + (d ? '<div class="bar"><i style="width:' + Math.min(100, pct(n, d)) + '%"></i></div>' : "") + "</div></" + (o.tab || o.who ? "button" : "div") + ">";
   }
-  var WHOF = {};
+  var WHOF = {}, EXPW = null;
+  function whoList(k) {
+    var w = WHOF[k]; if (!w) return [];
+    var ls = w[2] ? w[2]() : R.people.filter(function (p) { return p.nom && w[1](p); });
+    return ls.filter(function (p) { return p && p.nom; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, "fr"); });
+  }
+  function whoBlock(k, cls, stat) {
+    var w = WHOF[k], ls = whoList(k);
+    return '<div class="' + cls + '"><div class="whoh"><b>' + esc(w[0]) + " · " + ls.length + "</b>" + (stat ? "" : (w[3] ? '<button class="btn sm" data-tab="' + w[3] + '">Ouvrir l\'onglet ›</button>' : "") + '<button class="btn sm ghost" data-who="' + k + '">✕ Fermer</button>') + '</div><div class="whol">' +
+      (ls.length ? ls.map(function (p) { return (stat || !p.id ? '<span class="whon">' : '<button class="whon" data-open="' + p.id + '">') + "<b>" + esc(E.GRADE_ABBR[p.grade] || "") + "</b><span>" + esc(p.nom) + "</span>" + (stat || !p.id ? "</span>" : "</button>"); }).join("") : '<span class="small">Personne.</span>') + "</div></div>";
+  }
   function line(tiles) {
+    if (EXPW) {
+      var ex = ""; Object.keys(WHOF).forEach(function (k) { if (EXPW.indexOf(k) >= 0 && tiles.some(function (t) { return t.indexOf('data-who="' + k + '"') >= 0; })) ex += whoBlock(k, "whop", true); });
+      return '<div class="cline">' + tiles.join("") + "</div>" + ex;
+    }
     var pn = "", ix = -1;
     Object.keys(WHOF).forEach(function (k) {
       if (view.who !== k) return;
       tiles.forEach(function (t, i) { if (t.indexOf('data-who="' + k + '"') >= 0) ix = i; });
       if (ix < 0) return;
-      var ls = R.people.filter(function (p) { return p.nom && WHOF[k][1](p); }).sort(function (a, b) { return a.nom.localeCompare(b.nom, "fr"); });
-      pn = '<div class="whop"><div class="whoh"><b>' + esc(WHOF[k][0]) + " · " + ls.length + '</b><button class="btn sm ghost" data-who="' + k + '">✕ Fermer</button></div><div class="whol">' +
-        (ls.length ? ls.map(function (p) { return '<button class="whon" data-open="' + p.id + '">' + "<b>" + esc(E.GRADE_ABBR[p.grade] || "") + "</b><span>" + esc(p.nom) + "</span></button>"; }).join("") : '<span class="small">Personne.</span>') + "</div></div>";
+      pn = whoBlock(k, "whop", false);
     });
     if (!pn) return '<div class="cline">' + tiles.join("") + "</div>";
     var h = tiles.map(function (t, i) { return i === ix ? t + pn.replace('class="whop"', 'class="whop wm"') : t; }).join("");
@@ -3700,7 +3727,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function rSom() {
     var S_ = R.stats, A = R.A, c = R.monteeCount, nt = c.red + c.yellow, q = R.quota;
     var el = function (k) { return R.stages[k].filter(function (r) { return r.statut === "Oui"; }).length; };
-    var elt = function (lab, k, tab) { return tile(lab, el(k), null, { tab: tab || k, text: "agent(s) éligible(s) en " + A }); };
+    var elt = function (lab, k, tab) { WHOF["st_" + k] = ["Éligibles — " + lab, null, function () { return R.stages[k].filter(function (r) { return r.statut === "Oui"; }).map(function (r) { return r.p; }); }, tab || k]; return tile(lab, el(k), null, { who: "st_" + k, text: "agent(s) éligible(s) en " + A }); };
     var tot = S_.total, lv = S_.laVerrie, ac = S_.actifs;
     var A_ = function (f) { return function (p) { return p.actif === "Oui" && f(p); }; }, INF = function (p) { return p.statut === "Infirmier(re) SAV" || p.statut === "Infirmier(re) Incendie"; };
     WHOF = {
@@ -3719,13 +3746,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       so: ["Sous-officiers", A_(function (p) { return /^(Sergent|Sergent-chef|Adjudant|Adjudant-chef)$/.test(p.grade); })],
       sav: ["SAV", function (p) { return p.statut === "SAV" || p.statut === "Infirmier(re) SAV"; }],
       fora: ["FORAPROX", A_(function (p) { return p.fora === "Oui"; })],
-      moni: ["Moniteurs de secourisme", A_(function (p) { return p.moni === "Oui"; })]
+      moni: ["Moniteurs de secourisme", A_(function (p) { return p.moni === "Oui"; })],
+      tot: ["Effectif total", function (p) { return true; }, null, "eff"],
+      mon: ["Montée en grade — situations à traiter", null, function () { return R.montee.filter(function (p) { return p.mL === "RED" || p.mL === "YELLOW"; }); }, "mon"],
+      sui: ["Suivi FMPA annuel — à suivre", null, function () { return F.items.filter(function (it) { return it.AA === 1 && it.rem > 0; }).map(function (it) { return it.P || { nom: it.U || "?", grade: "" }; }); }, "suivi"],
+      fisp: ["FI SPV — agents suivis", null, function () { return R.fi.map(function (r) { return r.p; }); }, "fi"]
     };
     var sousCls = q.ok ? (q.K2 > q.K3 ? "alert" : q.K2 === q.K3 ? "warn" : "") : "";
-    return head("Sommaire", "", "") +
-      '<h3 class="sec" style="margin-top:0">Tableau de bord</h3>' +
+    return head("Tableau de bord", "", "") +
+      '<h3 class="sec" style="margin-top:0">Le centre en chiffres</h3>' +
       secp("s1", "Effectif global", [
-        line([tile("Effectif total", tot, tot, { tab: "eff" }), tile("Effectif CS " + CN(), lv, tot, { who: "lv" }), tile("Double affectation", S_.double, tot, { who: "dbl" })]),
+        line([tile("Effectif total", tot, tot, { who: "tot" }), tile("Effectif CS " + CN(), lv, tot, { who: "lv" }), tile("Double affectation", S_.double, tot, { who: "dbl" })]),
         line([tile("Actifs", ac, lv, { who: "act" }), tile("Non actifs", S_.inactifs, lv, { who: "ina" })]),
         line([tile("Hommes", S_.hommes, ac, { who: "h", extra: S_.hommesInf ? "dont " + S_.hommesInf + " infirmier" + (S_.hommesInf > 1 ? "s" : "") : "" }), tile("Femmes", S_.femmes, ac, { who: "f", extra: S_.femmesInf ? "dont " + S_.femmesInf + " infirmière" + (S_.femmesInf > 1 ? "s" : "") : "" }), tile("Équipes", E.EQUIPES.length, null, { tab: "eq", text: "composition, chefs et adjoints" })])]) +
       secp("s2", "Formation initiale SPV", [line([tile("En cours de FI", S_.enFI, ac, { who: "fi" })])]) +
@@ -3738,8 +3769,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       hbars("Répartition opérationnelle", [["Équipier", S_.incendie], ["Chef d'équipe", S_.ce], ["CA1E", S_.ca1e], ["CATE", S_.cate], ["COD 1", S_.cod1]], ac, "var(--accent)") +
       hbars("Filières", [["Incendie", S_.incendie], ["SAV", S_.sav]], ac, "var(--blue)") + hbars("Sexe", [["Hommes", S_.hommes], ["Femmes", S_.femmes]], ac, "var(--indigo)") + "</div>" +
       '<h3 class="sec">Suivi des formations</h3>' +
-      secp("s5", "Suivi", [line([tile("Montée en grade", nt, null, { tab: "mon", cls: c.red ? "alert" : (nt ? "warn" : ""), text: "situation(s) à traiter (dont " + c.red + " en retard)" + (c.orange ? " · " + c.orange + " à surveiller (à venir, non compté)" : "") }), tile("Suivi FMPA annuel", F.nSuivreAll, null, { tab: "suivi", text: "à suivre" + (F.date ? " (extrait du " + F.date + ")" : "") })])]) +
-      secp("s2", "Stages opérationnels", [line([tile("FI SPV", R.fi.length, null, { tab: "fi", text: "agent(s) suivis" }), elt("Chef d'équipe", "ce"), elt("CA1E", "ca1e")]), line([elt("CATE", "cate"), elt("FMPA CATE", "fmpa")]), line([elt("COD VSAV", "cod"), elt("Poids lourd", "pl"), elt("COD 1", "cod1")])]) +
+      secp("s5", "Suivi", [line([tile("Montée en grade", nt, null, { who: "mon", cls: c.red ? "alert" : (nt ? "warn" : ""), text: "situation(s) à traiter (dont " + c.red + " en retard)" + (c.orange ? " · " + c.orange + " à surveiller (à venir, non compté)" : "") }), tile("Suivi FMPA annuel", F.nSuivreAll, null, { who: "sui", text: "à suivre" + (F.date ? " (extrait du " + F.date + ")" : "") })])]) +
+      secp("s2", "Stages opérationnels", [line([tile("FI SPV", R.fi.length, null, { who: "fisp", text: "agent(s) suivis" }), elt("Chef d'équipe", "ce"), elt("CA1E", "ca1e")]), line([elt("CATE", "cate"), elt("FMPA CATE", "fmpa")]), line([elt("COD VSAV", "cod"), elt("Poids lourd", "pl"), elt("COD 1", "cod1")])]) +
       secp("s3", "Stages non opérationnels (formateurs)", [line([elt("FORAPROX", "fora"), elt("FIN0", "fin0"), elt("Moniteur de secourisme", "moni")])]);
   }
   /* ---------- alertes (en-tête + Sommaire) ---------- */
@@ -4212,6 +4243,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function pageHtml(portrait) {
     var m = $("#main").cloneNode(true);
+    if (tab === "som" && EXPW) m.innerHTML = rSom();
     m.querySelectorAll("select").forEach(function (x) { var t = x.options[x.selectedIndex] ? x.options[x.selectedIndex].text : ""; var sp = document.createElement("span"); sp.textContent = t; x.replaceWith(sp); });
     m.querySelectorAll("textarea").forEach(function (x) { var d = document.createElement("div"); d.textContent = x.value; x.replaceWith(d); });
     m.querySelectorAll("input").forEach(function (x) { var sp = document.createElement("span"); sp.textContent = x.type === "date" ? fd(x.value) : x.value; x.replaceWith(sp); });
@@ -4268,7 +4300,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       obj(2, "<< /Type /Pages /Kids [" + P.map(function (_, i) { return (3 + 3 * i) + " 0 R"; }).join(" ") + "] /Count " + n + " >>");
       P.forEach(function (p, i) {
         var pg = 3 + 3 * i, ct = pg + 1, im = pg + 2, ih = p.h / (c.width / w) * sc, iw = w * sc;
-        obj(pg, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /XObject << /Im0 " + im + " 0 R >> >> /Contents " + ct + " 0 R >>");
+        var rk = c.width / w, an = (c.links || []).filter(function (L) { var y0 = L.y * rk; return y0 >= st[i] && y0 < st[i + 1]; }).map(function (L) { var x1 = M + L.x * sc, y1 = PH - M - ((L.y * rk - st[i]) / rk) * sc; return "<< /Type /Annot /Subtype /Link /Rect [" + x1.toFixed(2) + " " + (y1 - L.h * sc).toFixed(2) + " " + (x1 + L.w * sc).toFixed(2) + " " + y1.toFixed(2) + "] /Border [0 0 0] /A << /S /URI /URI (" + L.u.replace(/[^\x21-\x7e]/g, "").replace(/([\\()])/g, "\\$1") + ") >> >>"; }).join(" ");
+        obj(pg, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /XObject << /Im0 " + im + " 0 R >> >> /Contents " + ct + " 0 R" + (an ? " /Annots [" + an + "]" : "") + " >>");
         var cs = "q " + iw.toFixed(2) + " 0 0 " + ih.toFixed(2) + " " + M + " " + (PH - M - ih).toFixed(2) + " cm /Im0 Do Q"; obj(ct, "<< /Length " + cs.length + " >>\nstream\n" + cs + "\nendstream");
         off[im] = len; push(im + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + p.w + " /Height " + p.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + p.jpg.length + " >>\nstream\n"); push(p.jpg); push("\nendstream\nendobj\n");
       });
@@ -4284,8 +4317,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     L.forEach(function (l) { if (h[l[0]]) it.push([l[1], (h.d && h.d[l[0]]) || l[2], h[l[0]]]); });
     outMenu(title, it);
   }
+  var LASTW = [];
+  function pickLists(go) {
+    var ks = Object.keys(WHOF), ov = document.createElement("div"); ov.className = "modal-overlay"; ov.style.zIndex = 120; document.body.appendChild(ov);
+    ov.innerHTML = '<div class="modal" style="max-width:480px"><h2>Listes de noms à inclure</h2><p class="small" style="margin:0 0 8px">Coche les cases dont tu veux voir <b>les noms</b> sous le chiffre, dans le document. Les autres restent en simple chiffre.</p>' +
+      '<div class="toolbar" style="margin:0 0 6px"><button class="btn sm" data-p="all">Tout cocher</button><button class="btn sm" data-p="none">Tout décocher</button></div><div style="max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px">' +
+      ks.map(function (k) { return '<label style="display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer"><input type="checkbox" data-k="' + k + '"' + (LASTW.indexOf(k) >= 0 ? " checked" : "") + ' style="width:20px;height:20px"><span style="flex:1">' + esc(WHOF[k][0]) + "</span><b>" + whoList(k).length + "</b></label>"; }).join("") +
+      '</div><div class="row"><button class="btn" data-p="x">Annuler</button><button class="btn primary" data-p="go">Continuer</button></div></div>';
+    ov.addEventListener("click", function (e) {
+      var t = e.target.closest("[data-p]"); if (!t) { if (e.target === ov) ov.remove(); return; }
+      var cb = ov.querySelectorAll("input[data-k]");
+      if (t.dataset.p === "all" || t.dataset.p === "none") { cb.forEach(function (x) { x.checked = t.dataset.p === "all"; }); return; }
+      if (t.dataset.p === "x") { ov.remove(); return; }
+      LASTW = []; cb.forEach(function (x) { if (x.checked) LASTW.push(x.dataset.k); }); ov.remove();
+      setTimeout(function () { EXPW = LASTW.slice(); try { go(); } finally { EXPW = null; } }, 60);
+    });
+  }
   function pageMenu() {
     var T = pageTables().length > 0, por = isPortrait();
+    if (tab === "som") { exportMenu(TITLES[tab] || "Page", { pdf: function () { pickLists(function () { pagePdf(por); }); }, print: function () { pickLists(function () { printPage(por); }); }, d: { pdf: "Choisis les listes de noms à inclure", print: "Choisis les listes de noms à inclure" } }); return; }
     exportMenu(TITLES[tab] || "Page", { pdf: function () { pagePdf(por); }, xlsx: T ? pageXlsx : null, csv: T ? pageCsv : null, print: function () { printPage(por); } });
   }
   function effHtml(o, list) {
@@ -4384,7 +4434,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var PED_CSS = ".ped{width:794px;max-width:100%;background:#fff;color:#1c2b33;font:12.5px/1.35 'Segoe UI',Arial,sans-serif;padding:24px 28px;margin:0 auto;border:1px solid #d9e2e7;border-radius:10px;box-sizing:border-box}.ped *{box-sizing:border-box}.ped .ph{display:flex;align-items:center;gap:12px;border-bottom:3px solid #1F4E5F;padding-bottom:9px}.ped .ph img{height:42px}.ped .ph .t{flex:1;font:700 11px 'Segoe UI',Arial;letter-spacing:.12em;text-transform:uppercase;color:#6a7a84}.ped .ph small{font-weight:400;letter-spacing:0;text-transform:none;display:block;margin-top:2px}" +
     ".ped .id{display:flex;gap:16px;align-items:center;margin:14px 0 12px}.ped .av{width:68px;height:68px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font:700 24px Cambria,Georgia,serif;flex:none}.ped .id h2{margin:0;font:700 26px Cambria,Georgia,serif;color:#1F4E5F;line-height:1.1}.ped .id .sb{color:#5b6b75;margin-top:2px;font-size:13px}.ped .chs{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px}.ped .c{padding:2px 9px;border-radius:11px;background:#E4EEF2;color:#1F4E5F;font-weight:700;font-size:11.5px}.ped .c.g{background:#D7EFEA;color:#14705f}.ped .c.o{background:#FDE6BF;color:#8a5a00}.ped .c.r{background:#F8D3CF;color:#a32a20}.ped .c.s{color:#fff}" +
     ".ped .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.ped .bx{border:1px solid #dbe5ea;border-radius:8px;overflow:hidden}.ped .bx.w{grid-column:1/-1}.ped .bx h3{margin:0;background:#1F4E5F;color:#fff;font:700 10.5px 'Segoe UI',Arial;letter-spacing:.09em;text-transform:uppercase;padding:5px 10px}.ped dl{margin:0;padding:6px 10px;display:grid;grid-template-columns:112px 1fr;gap:2px 8px}.ped dt{color:#6a7a84}.ped dd{margin:0;font-weight:600;word-break:break-word}.ped .qg{display:flex;flex-direction:column;gap:4px;padding:8px 10px}.ped .qs{font:700 10px 'Segoe UI',Arial;letter-spacing:.08em;text-transform:uppercase;color:#6a7a84;margin-top:4px}.ped .q{padding:4px 9px;border-radius:6px;background:#eef2f4;color:#8a99a2;display:flex;justify-content:space-between;gap:6px}.ped .q.on{background:#D7EFEA;color:#14705f;font-weight:700}.ped .q.el{background:#FDE6BF;color:#8a5a00;font-weight:700}.ped .q.n1{background:#EFF3D6;color:#5e6a12;font-weight:700}.ped .ob{padding:7px 10px;min-height:34px;white-space:pre-wrap}.ped .fo{display:flex;justify-content:space-between;margin-top:10px;color:#8a99a2;font-size:10.5px}" +
-    ".ped.pg{height:1152px;display:flex;flex-direction:column;margin:0 auto 16px;position:relative}.ped.pg>.fo{margin-top:auto;padding-top:8px}.ped .vh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #1F4E5F;padding-bottom:7px;margin-bottom:10px}.ped .vh b{font:700 19px Cambria,Georgia,serif;color:#1F4E5F}.ped .vh span{color:#6a7a84;font-size:11px}" +
+    ".ped.pg{height:1152px;display:flex;flex-direction:column;margin:0 auto 16px;position:relative}.ped.pg>*{flex-shrink:0}.ped .fm td,.ped .fm th{text-align:center}.ped .fm td:first-child,.ped .fm th:first-child{text-align:left;white-space:nowrap}.ped .fm .rst{background:#FDE6BF;color:#8a5a00;font-weight:700}.ped .fm .ok{background:#D7EFEA;color:#14705f;font-weight:700}.ped .fm .avg td{color:#6a7a84;font-style:italic}@media(max-width:820px){.ped.pg{height:auto;min-height:1152px}.ped .cols{grid-template-columns:1fr}}.ped.pg>.fo{margin-top:auto;padding-top:8px}.ped .vh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #1F4E5F;padding-bottom:7px;margin-bottom:10px}.ped .vh b{font:700 19px Cambria,Georgia,serif;color:#1F4E5F}.ped .vh span{color:#6a7a84;font-size:11px}" +
     ".ped .cr{display:grid;grid-template-columns:150px 78px 1fr 110px;align-items:center;gap:8px;padding:3px 10px}.ped .cr .l{color:#6a7a84}.ped .cr .v{font-weight:700;text-align:right}.ped .cr .m{color:#6a7a84;font-size:11px}.ped .bb{display:flex;flex-direction:column;gap:2px}.ped .bb i{display:block;height:6px;border-radius:3px}.ped .bb i.a{background:#2A9D8F}.ped .bb i.m{background:#b8c4ca}.ped .crh{display:grid;grid-template-columns:150px 78px 1fr 110px;gap:8px;padding:4px 10px 0;color:#8a99a2;font:700 9.5px 'Segoe UI',Arial;letter-spacing:.07em;text-transform:uppercase}.ped .crh span:nth-child(2){text-align:right}" +
     ".ped .mo{display:flex;align-items:flex-end;gap:5px;height:84px;padding:6px 10px 0}.ped .mo div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:#5b6b75}.ped .mo i{display:block;width:100%;background:#2A9D8F;border-radius:3px 3px 0 0;min-height:2px}.ped .mo em{font-style:normal;color:#8a99a2;font-size:9.5px;margin-top:2px}" +
     ".ped table.pt{width:100%;border-collapse:collapse;font-size:11.5px}.ped table.pt th{background:#eef3f5;color:#6a7a84;font:700 9.5px 'Segoe UI',Arial;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;text-align:left}.ped table.pt td{padding:2px 8px;border-top:1px solid #edf1f3}.ped .obx{flex:1;margin-top:10px;border:1px solid #dbe5ea;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-height:150px}.ped .obx h3{margin:0;background:#1F4E5F;color:#fff;font:700 10.5px 'Segoe UI',Arial;letter-spacing:.09em;text-transform:uppercase;padding:5px 10px}.ped .obl{flex:1;padding:4px 10px;white-space:pre-wrap;line-height:26px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#dfe7eb 25px,#dfe7eb 26px)}.ped .nd{padding:8px 10px;color:#8a99a2}" +
@@ -4455,6 +4505,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     h += '<div class="cols" style="margin-top:10px">' + box("Sorties par mois", mo) + box("Par engin et fonction", eg) + "</div>";
     if (S.length) { var FN2 = { CA: "Chef d'agrès", COND: "Conducteur", EQU: "Équipier" }; h += box("Dernières sorties (" + Math.min(8, S.length) + " sur " + S.length + ")", '<table class="pt"><thead><tr><th>Date</th><th>Heure</th><th>Engin</th><th>Fonction</th><th>Durée</th></tr></thead><tbody>' + S.slice(0, 8).map(function (s) { return "<tr><td>" + esc(s.d) + "</td><td>" + esc(s.t) + "</td><td>" + esc(s.eng) + "</td><td>" + esc(FN2[s.fn] || s.fn) + "</td><td>" + esc(s.dur) + "</td></tr>"; }).join("") + "</tbody></table>", "w").replace('class="bx w"', 'class="bx" style="margin-top:10px"'); }
+    var fmx = (function () {
+      var it = F.items.filter(function (z) { return z.P && z.P.id === p.id; })[0];
+      if (!it || !F.mods || !F.modTheme) return box("Suivi FMPA " + (R.A || ""), nd("Pas de donnée FMPA pour cet agent : importer le suivi des FMPA (Import OXIO › Suivi des FMPA)."), "w").replace('class="bx w"', 'class="bx" style="margin-top:10px"');
+      var ids = []; F.mods.forEach(function (m, j) { if (m.label) ids.push(j); });
+      var done = function (z, j) { return Math.max(0, z.h[F.modTheme[j]] || 0); }, act = F.items.filter(function (z) { return z.AA === 1; });
+      var avg = function (fn) { return act.length ? act.reduce(function (a, z) { return a + fn(z); }, 0) / act.length : 0; };
+      var th = "<th></th>" + ids.map(function (j) { return "<th>" + esc(F.mods[j].label) + "</th>"; }).join("") + "<th>Total</th>";
+      var obj = "<td>Objectif</td>" + ids.map(function (j) { return "<td>" + f1(it.modObj[j]) + " h</td>"; }).join("") + "<td><b>" + f1(it.BP) + " h</b></td>";
+      var rea = "<td>Réalisé</td>" + ids.map(function (j) { return "<td>" + f1(done(it, j)) + " h</td>"; }).join("") + "<td><b>" + f1(it.sumPos) + " h</b></td>";
+      var res = "<td>Reste à faire</td>" + ids.map(function (j) { return '<td class="' + (it.modRem[j] > 0 ? "rst" : "ok") + '">' + (it.modRem[j] > 0 ? f1(it.modRem[j]) + " h" : "✓") + "</td>"; }).join("") + '<td class="' + (it.rem > 0 ? "rst" : "ok") + '">' + (it.rem > 0 ? f1(it.rem) + " h" : "✓ Atteint") + "</td>";
+      var mo = '<tr class="avg"><td>Moyenne centre (réalisé)</td>' + ids.map(function (j) { return "<td>" + f1(avg(function (z) { return done(z, j); })) + " h</td>"; }).join("") + "<td>" + f1(avg(function (z) { return z.sumPos; })) + " h</td></tr>";
+      return box("Suivi FMPA " + (R.A || "") + " — heures par module" + (F.date ? " · extrait du " + esc(F.date) : ""), '<div style="overflow-x:auto"><table class="pt fm"><thead><tr>' + th + "</tr></thead><tbody><tr>" + obj + "</tr><tr>" + rea + "</tr><tr>" + res + "</tr>" + mo + "</tbody></table></div>" + '<div class="nd" style="padding:3px 8px;font-size:10.5px">Avancement : <b>' + Math.round(it.avanc * 100) + " %</b> de l'objectif annuel.</div>", "w").replace('class="bx w"', 'class="bx" style="margin-top:10px"');
+    })();
+    h += fmx;
     h += '<div class="obx"><h3>Observations et objectif</h3><div class="obl">' + (p.obs ? esc(p.obs) : "") + "</div></div>";
     return '<div class="ped pg">' + h + '<div class="fo"><span>CS ' + esc(CN()) + ' · verso : activité et disponibilité</span><span>' + esc(p.nom) + " · page 2/2</span></div></div>";
   }
@@ -4464,8 +4528,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     fr.onload = function () {
       setTimeout(function () {
         var d = fr.contentDocument, h = Math.ceil(d.body.scrollHeight), xml = new XMLSerializer().serializeToString(d.documentElement);
-        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><foreignObject width="100%" height="100%">' + xml + "</foreignObject></svg>", img = new Image();
-        img.onload = function () { var c = document.createElement("canvas"); c.width = w * 2; c.height = h * 2; var cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height); cx.scale(2, 2); cx.drawImage(img, 0, 0); fr.remove(); cb(c, w, h); };
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><foreignObject width="100%" height="100%">' + xml + "</foreignObject></svg>", img = new Image(), lk = []; try { Array.prototype.forEach.call(d.querySelectorAll("a[href]"), function (a) { var u = a.getAttribute("href") || ""; if (!/^https?:/i.test(u)) return; var rr = a.getClientRects(), sy = (d.defaultView.pageYOffset || 0); Array.prototype.forEach.call(rr, function (r) { if (r.width > 2 && r.height > 2) lk.push({ x: r.left, y: r.top + sy, w: r.width, h: r.height, u: u }); }); }); } catch (e) { }
+        img.onload = function () { var c = document.createElement("canvas"); c.width = w * 2; c.height = h * 2; var cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height); cx.scale(2, 2); cx.drawImage(img, 0, 0); c.links = lk; fr.remove(); cb(c, w, h); };
         img.onerror = function () { fr.remove(); toast("Création du PDF impossible.", true); };
         img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
       }, 250);
@@ -4497,9 +4561,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var names = R.people.filter(function (p) { return p.nom; });
     var p = R.byId[view.fiche] || names[0];
     var h = head("Fiche agent", "", '<select id="fichesel" class="fi" style="width:240px;height:34px">' +
-      names.map(function (q) { return '<option value="' + q.id + '"' + (p && q.id === p.id ? " selected" : "") + ">" + esc(q.nom) + "</option>"; }).join("") + '</select>' + (p ? '<button class="btn" data-act="fedit" data-id="' + p.id + '">✎ Modifier</button><button class="btn primary" data-act="fout" data-id="' + p.id + '">⇧ Exporter / Imprimer</button>' : ""));
+      names.map(function (q) { return '<option value="' + q.id + '"' + (p && q.id === p.id ? " selected" : "") + ">" + esc(q.nom) + "</option>"; }).join("") + '</select>' + (p ? '<button class="btn" data-act="impm">⇩ Import OXIO</button><button class="btn" data-act="fedit" data-id="' + p.id + '">✎ Modifier</button><button class="btn primary" data-act="fout" data-id="' + p.id + '">⇧ Exporter / Imprimer</button>' : ""));
     if (!p) return h + "<p>Aucun agent.</p>";
-    return h + "<style>" + PED_CSS + "@media print{.ped{border:0;width:100%;padding:0}@page{size:A4 portrait;margin:10mm}}</style>" + pedBody(p);
+    return h + majCard(p) + "<style>" + PED_CSS + "@media print{.ped{border:0;width:100%;padding:0}@page{size:A4 portrait;margin:10mm}}</style>" + pedBody(p);
+  }
+  function majCard(p) {
+    var A = st.doc.act, D = st.doc.dispo, AG = st.doc.actAg, k = String(p.mat || "").replace(/\D/g, "").replace(/^0+/, ""), ag = AG && k ? AG[k] : null;
+    var fa = F.date ? "extrait du " + F.date + (F.age !== null && F.age >= 0 ? " (il y a " + F.age + " j)" : "") : "", fw = !F.date || (F.age !== null && F.age > 7);
+    var R_ = [
+      ["Effectifs et fiche de l'agent", "Qualifications, dates, contrat", "", false, ["eff", "fiche"], "impm", "Importer"],
+      ["Suivi des formations de l'agent", "Stages et compétences", "", false, ["suivi", "bilan"], "impm", "Importer"],
+      ["Suivi des FMPA", fa || "jamais importé", fa, fw, ["fmpa"], "oxio", "Importer"],
+      ["Activité du centre", A && (A.ed || A.per) ? (A.ed ? "éditée le " + fd(A.ed) : esc(A.per)) : "jamais importée", "", !A, ["act"], "oxact", "Importer"],
+      ["Fiche activité de " + p.nom, ag ? (ag.ed ? "éditée le " + fd(ag.ed) : "importée") : "non importée pour cet agent", "", !ag, ["fag"], "oxfag", "Importer"],
+      ["Disponibilités du centre", D && (D.ed || D.per) ? (D.ed ? "éditées le " + fd(D.ed) : esc(D.per)) : "jamais importées", "", !D, ["dispo"], "oxdispo", "Importer"]
+    ];
+    return '<details class="majc" open><summary>🔄 À mettre à jour avant d\'imprimer <small>(dans OXIO, puis importe ici)</small></summary>' + R_.map(function (r) {
+      return '<div class="majr' + (r[3] ? " w" : "") + '"><div class="mt"><b>' + esc(r[0]) + '</b><span>' + (r[3] ? "⚠ " : "✓ ") + r[1] + '</span></div><div class="ml">' + r[4].map(function (id) { return linkBtn(id, "", "btn sm"); }).join("") + '<button class="btn sm primary" data-act="' + r[5] + '">⇩ ' + r[6] + "</button></div></div>";
+    }).join("") + "</details>";
   }
 
   /* ---------- Équipes ---------- */
@@ -5636,7 +5715,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function pageBase() { return ((R.doc.cfg && R.doc.cfg.pageUrl) || "https://pigtoun.github.io/gestion-cs-web/").replace(/#.*$/, ""); }
   /* onglet « Accès et liens » : 2 catégories (utilisateur / lecteur) × 2 appareils (PC / smartphone) */
-  function accessPdf(k) {
+  function accessAsk(k) {
+    var ov = document.createElement("div"); ov.className = "modal-overlay"; ov.style.zIndex = 120; document.body.appendChild(ov);
+    ov.innerHTML = '<div class="modal" style="max-width:460px"><h2>Exporter en PDF — ' + (k === "ro" ? "Lecteur" : "Utilisateur") + '</h2><p class="small" style="margin:0 0 10px">Le code d\'accès doit-il figurer dans le PDF ?</p>' +
+      '<button class="btn primary" data-p="1" style="width:100%;height:auto;white-space:normal;text-align:left;padding:12px;margin-bottom:8px"><b>🔑 Avec le code</b><br><span style="font-weight:400">Le QR code contient le lien + le code : un scan et le téléphone se connecte tout seul. Le code est aussi écrit sur la page.</span></button>' +
+      '<button class="btn" data-p="0" style="width:100%;height:auto;white-space:normal;text-align:left;padding:12px;margin-bottom:8px"><b>🔗 Sans le code</b><br><span style="font-weight:400">Le QR code ouvre seulement la page, aucun code sur le PDF. Tu donnes le code à part.</span></button>' +
+      '<div class="row"><button class="btn" data-p="x">Annuler</button></div></div>';
+    ov.addEventListener("click", function (e) { var t = e.target.closest("[data-p]"); if (!t) { if (e.target === ov) ov.remove(); return; } ov.remove(); if (t.dataset.p !== "x") setTimeout(function () { accessPdf(k, t.dataset.p === "1"); }, 60); });
+  }
+  function accessPdf(k, wc) {
     var ro = k === "ro", cc = conn(); if (!cc) return;
     var link = pageBase();
     if (ro && !roCode()) { toast("Crée d'abord le code lecteur.", true); return; }
@@ -5647,11 +5734,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       '<div><div style="font-size:13px;color:#666">' + esc(CN()) + " · Suivi des formations</div><div style=\"font-size:26px;font-weight:700\">Accès au logiciel</div></div></div>" +
       '<div style="margin-top:22px;display:inline-block;background:' + col + ';color:#fff;font-weight:700;font-size:20px;padding:8px 18px;border-radius:8px">' + (ro ? "👁 LECTEUR — consultation seulement" : "👤 UTILISATEUR — modification") + "</div>" +
       '<p style="font-size:15px;line-height:1.5;margin:16px 0 0">' + (ro ? "Permet de <b>voir</b> les effectifs, les montées et le suivi. Aucune modification, aucun import, aucune suppression possible." : "Permet de <b>tout consulter et modifier</b>. Accès complet en lecture et écriture : à réserver aux personnes qui tiennent le logiciel à jour.") + "</p>" +
-      '<div style="display:flex;gap:32px;margin-top:22px;align-items:flex-start"><div style="width:300px;height:300px;flex:0 0 300px;border:1px solid #ccc;border-radius:10px;padding:8px;box-sizing:border-box"><div style="width:100%;height:100%">' + qrSvg(link).replace("<svg", '<svg style="width:100%;height:100%"') + "</div></div>" +
-      '<div style="flex:1;font-size:14px;line-height:1.55"><b>📱 Smartphone</b><ol style="margin:6px 0 14px 18px;padding:0"><li>Ouvrir l\'appareil photo et viser le QR code.</li><li>Toucher le lien qui s\'affiche.</li><li>Toucher la pastille « Local — non synchronisé » en haut, coller le <b>code d\'accès</b> (donné à part), puis « Rejoindre ».</li><li>Pour l\'avoir comme une appli : <b>iPhone</b> (Safari) → Partager → Sur l\'écran d\'accueil ; <b>Android</b> (Chrome) → menu ⋮ → Ajouter à l\'écran d\'accueil.</li></ol>' +
-      '<b>💻 PC</b><ol style="margin:6px 0 0 18px;padding:0"><li>Ouvrir le lien ci-dessous dans le navigateur (copier-coller).</li><li>Cliquer sur la pastille « Local — non synchronisé » en haut, coller le <b>code d\'accès</b> (donné à part), puis « Rejoindre ».</li></ol></div></div>' +
-      '<div style="margin-top:22px;font-size:12px;color:#555">Lien :</div><div style="font-family:monospace;font-size:10px;word-break:break-all;border:1px solid #ddd;background:#f6f6f6;padding:8px;border-radius:6px;line-height:1.35">' + esc(link) + "</div>" +
-      '<p style="margin-top:22px;font-size:12px;color:' + col + ';font-weight:700">⚠ Document confidentiel : ne pas diffuser en dehors du centre.</p><div style="font-size:11px;color:#888;margin-top:6px">Édité le ' + d + "</div></div>";
+      '<div style="display:flex;gap:32px;margin-top:22px;align-items:flex-start"><div style="width:300px;height:300px;flex:0 0 300px;border:1px solid #ccc;border-radius:10px;padding:8px;box-sizing:border-box"><div style="width:100%;height:100%">' + qrSvg(wc ? link + "#code=" + encodeURIComponent(ro ? roCode() : st.code) : link).replace("<svg", '<svg style="width:100%;height:100%"') + "</div></div>" +
+      '<div style="flex:1;font-size:14px;line-height:1.55"><b>📱 Smartphone</b><ol style="margin:6px 0 14px 18px;padding:0"><li>Ouvrir l\'appareil photo et viser le QR code.</li>' + (wc ? '<li>Toucher le lien qui s\'affiche : le logiciel s\'ouvre et se <b>connecte tout seul</b> (le QR code contient le code d\'accès).</li><li>Si la pastille en haut indique « Local — non synchronisé » : la toucher, coller le code en bas de cette page, puis « Rejoindre ».</li>' : '<li>Toucher le lien qui s\'affiche.</li><li>Toucher la pastille « Local — non synchronisé » en haut, coller le <b>code d\'accès</b> (donné à part), puis « Rejoindre ».</li>') + '<li>Pour l\'avoir comme une appli : <b>iPhone</b> (Safari) → Partager → Sur l\'écran d\'accueil ; <b>Android</b> (Chrome) → menu ⋮ → Ajouter à l\'écran d\'accueil.</li></ol>' +
+      '<b>💻 PC</b><ol style="margin:6px 0 0 18px;padding:0"><li>Cliquer sur le lien ci-dessous (ou le copier dans le navigateur).</li><li>Cliquer sur la pastille « Local — non synchronisé » en haut, coller le <b>code ' + (wc ? 'de synchronisation</b> (en bas de cette page)' : 'd\'accès</b> (donné à part)') + ', puis « Rejoindre ».</li></ol></div></div>' +
+      '<div style="margin-top:22px;font-size:12px;color:#555">Lien (cliquable) :</div><div style="font-size:15px;font-weight:700;border:1px solid #ddd;background:#f6f6f6;padding:10px;border-radius:6px;word-break:break-all"><a href="' + esc(link) + '" style="color:#0b57d0">' + esc(link) + "</a></div>" +
+      (wc ? '<div style="margin-top:16px;font-size:12px;color:#555">🔑 Code de synchronisation (' + (ro ? "Lecteur" : "Utilisateur") + ') — à coller après avoir cliqué sur « Rejoindre » :</div><div style="font-family:monospace;font-size:9.5px;word-break:break-all;border:2px solid ' + col + ';background:#fff;padding:8px;border-radius:6px;line-height:1.4">' + esc(ro ? roCode() : st.code) + "</div>" : "") +
+      '<p style="margin-top:22px;font-size:12px;color:' + col + ';font-weight:700">⚠ Document confidentiel : ' + (wc ? 'le QR code et le code ci-dessus donnent l\'accès ' + (ro ? 'en lecture' : 'complet (lecture et écriture)') + '. ' : '') + 'Ne pas diffuser en dehors du centre.</p><div style="font-size:11px;color:#888;margin-top:6px">Édité le ' + d + "</div></div>";
     htmlPdf(html, false, "acces_" + (ro ? "lecteur" : "utilisateur") + "_" + new Date().toISOString().slice(0, 10) + ".pdf");
   }
   function roCode() { var m = /#code=([^&]+)/.exec((R.doc.cfg && R.doc.cfg.roLink) || ""); try { return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; } }
@@ -6057,7 +6145,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     } else if (a === "rodel") {
       ask({ title: "Supprimer le lien de consultation ?", msg: "Le lien disparaît d'ici. Pour qu'il ne marche plus du tout, supprime aussi le jeton sur GitHub.", ok: "Supprimer", danger: true }).then(function (v) { if (v) { setPath(["cfg", "roLink"], ""); touch(); renderSettings(); } });
     } else if (a === "cpl") { var ci = $("#" + t.dataset.i); if (ci) { try { navigator.clipboard.writeText(ci.value); toast("Lien copié."); } catch (x) { ci.select(); toast("Sélectionné : copie-le avec Ctrl+C."); } }
-    } else if (a === "accpdf") { accessPdf(t.dataset.k);
+    } else if (a === "accpdf") { accessAsk(t.dataset.k);
     } else if (a === "rocopy") { var rl = $("#rolnk"); if (rl) { try { navigator.clipboard.writeText(rl.value); toast("Lien copié."); } catch (x) { rl.select(); toast("Sélectionné : copie-le avec Ctrl+C."); } }
     } else if (a === "genqr") { var pu0 = ($("#pageurl").value || "").trim(); if (!/^https:\/\/[^\s]+$/.test(pu0)) { toast("Colle l'adresse de la page (elle commence par https://).", true); return; } setPath(["cfg", "pageUrl"], pu0); touch(); renderSettings(); }
     else if (a === "pubpage") publishPage();
@@ -6512,7 +6600,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
 
-</script><button id="xg" type="button" aria-label="Fermer">✕</button><button id="xg" type="button" aria-label="Fermer">✕</button>
-
+</script><button id="xg" type="button" aria-label="Fermer">✕</button>
 
 </body></html>
