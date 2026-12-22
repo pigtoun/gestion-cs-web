@@ -691,14 +691,49 @@ main .week.wn .blk{padding-left:7px;padding-right:6px;border-left-width:4px}
 .dr .dn a{text-decoration:none}.dr .dn a:hover{text-decoration:underline}
 .dr .dn small{color:#6b7686;font-size:12.5px}
 .dr.off .dn span,.dr.off>.ic{color:#98a2b3}
+/* Contrôle du 22/12 : défauts d'affichage */
+a.btn{color:inherit}a.btn.pri{color:#fff}
+.legend .lgi{gap:.45em;margin-right:.6em}.legend .lgi>.b{width:22px;height:22px;font-size:12px}.legend .lgi>.lg{margin-right:0}
+.legend .lgn{flex:1 1 100%}
+.sp{display:none}
+.rep th,.rep td{padding-left:6px;padding-right:6px}.rep th{letter-spacing:0}
+@media (min-width:761px){.mtab{table-layout:fixed}.mtab th:first-child{width:5.6em}.mtab th:last-child{width:17em}}
+.mtab td.ma .btn,.mtab td.ma .x{vertical-align:middle}
+.exps{display:flex;gap:8px;flex-wrap:wrap}
+.binm{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:4px}
+.acts2{gap:6px}.acts2 .btn{padding-left:12px;padding-right:12px}
+.dr .dget{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--navy);text-align:left;cursor:pointer;overflow-wrap:anywhere}.dr .dget:hover{text-decoration:underline}
+@media (max-width:900px){.day{gap:6px}.blk.suite{margin-top:-6px}}
+@media (max-width:700px){
+  .btn{white-space:normal;max-width:100%}.lp{display:none}.sp{display:inline}
+  .exps{flex:1 1 100%;flex-direction:column}.exps .btn{width:100%;justify-content:center}.ch .seg{max-width:100%}.ch .seg button{padding-left:7px;padding-right:7px;font-size:13px}
+  .mtab td.ma{width:auto}.mtab td.ma .btn{min-height:40px;padding:8px 14px}
+  .toolbar .grow{display:none}.toolbar>.btn{flex:1 1 0;min-height:46px;font-size:14.5px;padding:8px 10px}.toolbar .days{flex:1 1 100%}
+  .rep td:first-child{padding-right:0}.need .dd{white-space:normal;flex-wrap:wrap}
+  .grps,.grps.g2,.grps.g3,.eqs.two,.gsel.two{grid-template-columns:minmax(0,1fr)}.grp select,.eqh .thsel{min-width:0;width:100%}.eqh .thsel{width:auto}
+  /* suivi : tout tient en largeur, le détail est dans la fiche (toucher le nom) */
+  .suivi .bar,.suivi th small,.suivi th:last-child,.suivi td.rem{display:none}
+  .suivi th,.suivi td{padding:9px 3px}.suivi th{font-size:11px;letter-spacing:0}.suivi td.num,.suivi th:first-child{width:22px}
+  .suivi td.nm{min-width:0}.suivi .cnt{min-width:0;gap:4px;flex-wrap:wrap}.suivi .cnt b{min-width:0}.suivi .b{width:24px;height:24px;font-size:12.5px}
+  .rep th{font-size:9.5px}.rep th,.rep td{padding-left:3px;padding-right:3px}.rep td .muted{margin-left:0}
+  /* saisie d'une manœuvre : un bloc par stagiaire, les cases côte à côte */
+  .dlg{padding:16px 14px}
+  .dlg.man .evt,.dlg.man .evt tbody{display:block}.dlg.man .evt thead{display:none}
+  .dlg.man .evt tr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .dlg.man .evt td{border:0;padding:0}.dlg.man .evt td.nm{flex:1 1 calc(100% - 96px);min-width:0}
+  .dlg.man .evt td.tv{order:1;flex:none}.dlg.man .evt td[data-l]{order:2;flex:1 1 0;min-width:44px}.dlg.man .evt td[colspan]{order:2;flex:1 1 100%;text-align:left}.dlg.man .evt td.rmk{order:3;flex:1 1 100%}
+  .dlg.man .evt td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:2px}
+  .dlg.man .ev{width:100%;height:42px}.dlg.man .evt input{width:100%;font-size:16px}
+}
+@media (max-width:360px){.jrow,.form{grid-template-columns:minmax(0,1fr)}.mlist{grid-template-columns:minmax(0,1fr)}}
 
 </style>
 </head>
 <body>
-<div id="app"><p style="padding:20px">Chargement… (si ce message reste affiché, active JavaScript)</p></div>
+<div id="app"><p style="padding:20px">Chargement… (si ce message reste affiché, activer JavaScript)</p></div>
 <div id="modal" class="hide"></div>
 <script id="appdata">
-const BUILD = "2026-12-20T13:34:37Z";   // version du logiciel (date de fabrication)
+const BUILD = "2026-12-22T10:27:30Z";   // version du logiciel (date de fabrication)
 /* Noms et contacts par défaut du DS : la page téléphone mise en ligne les remplace par PERSO_WEB (rien de personnel en ligne) */
 const PERSO_WEB = {orga: "", cate1: "1er CATE (nom à venir)", resto: {nom: "", mail: ""}, avecOrga: "", auOrga: "à l'organisateur", guyonP: "", guyonTel: ""};
 /*@PERSO*/const PERSO = PERSO_WEB;/*@FIN*/
@@ -866,7 +901,7 @@ const INC_LOGI = [
   ["FPT", "2", "J1 → J5", "1 FPT pour 6 stagiaires", "Organisateur", ""],
   ["Logisticiens conducteurs PL", "2", "J1 → J5", "Conduite, préparation des exercices", "Organisateur (noms proposés par le DS)", ""],
   ["ARI – dossards", "12", "J1 → J5", "Toutes les MSP se font capelé", "Organisateur", ""],
-  ["ARI – bouteilles", "24", "J1 → J5", "≈ 2 bouteilles par stagiaire", "Organisateur", "RIOFE : « 24 bouteilles / jours ». Tu comptes 24 pour la semaine : à faire préciser " + PERSO.auOrga],
+  ["ARI – bouteilles", "24", "J1 → J5", "≈ 2 bouteilles par stagiaire", "Organisateur", "RIOFE : « 24 bouteilles / jours ». 24 comptées pour la semaine : à faire préciser " + PERSO.auOrga],
   ["Bouteilles ARI réformées pour la formation (conseillé)", "à définir", "J4, J5", "Sauvetages de sauveteur", "Organisateur", "Recommandé ; le RIOFE impose au minimum un sol lisse"],
   ["Radios 400 MHz", "4 par engin = 8", "J1 → J5", "Communication binômes / CA", "Organisateur", "Batteries chargées chaque soir"],
   ["Mannequins de sauvetage", "2", "J1 → J5", "Obligatoires pour toute victime", "Organisateur", ""],
@@ -4302,10 +4337,27 @@ function normalize(o) {
   o.v = 2;
   return o;
 }
+/* Logiciel ouvert dans 2 fenêtres du même appareil : chaque enregistrement porte un numéro ; s'il n'est pas de cette fenêtre,
+   on reprend d'abord ce que l'autre a enregistré (fusion case par case) au lieu de l'écraser avec d'anciennes données */
+const REV_KEY = "ds-stages-rev", OWN = {rev: "", txt: ""};
+function pullOther() {
+  let r = "", t = ""; try { r = localStorage.getItem(REV_KEY) || ""; if (r === OWN.rev) return false; t = localStorage.getItem(KEY) || ""; } catch (e) { return false; }
+  let oth = null, was = null; try { oth = JSON.parse(t || "null"); was = JSON.parse(OWN.txt || "null"); } catch (e) { return false; }
+  OWN.rev = r; if (!oth || !Array.isArray(oth.stages) || !oth.stages.length) return false;
+  OWN.txt = t;
+  const F = o => { const x = Object.assign({}, o); delete x.ui; delete x.cur; return SyncF.flatten(x); }, mine = F(S), fin = SyncF.merge3(was ? F(was) : mine, mine, F(oth));
+  if (SyncF.eq(fin, mine)) return false;
+  const ui = S.ui, cu = S.cur, o = normalize(SyncF.unflatten(fin)); o.ui = ui; if (o.stages.some(x => x.id === cu)) o.cur = cu; S = o; return true;
+}
+function store() {
+  pullOther(); const t = JSON.stringify(S); if (t === OWN.txt) return true;
+  try { const r = uid(); localStorage.setItem(KEY, t); localStorage.setItem(REV_KEY, r); OWN.rev = r; OWN.txt = t; return true; } catch (e) { return false; }
+}
 function load() {
   let o = null;
   try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { o = null; }
   if (!o) { try { const v1 = JSON.parse(localStorage.getItem(KEY_V1) || "null"); if (v1 && v1.stages) o = v1; } catch (e) { /* rien */ } }
+  try { OWN.rev = localStorage.getItem(REV_KEY) || ""; OWN.txt = localStorage.getItem(KEY) || ""; } catch (e) { /* rien */ }
   S = normalize(o); keepWeb();
   if (S.ui) { UI.view = S.ui.view || UI.view; UI.day = S.ui.day || 1;  UI.planMode = S.ui.planMode || "semaine"; }
   const t = todayDay(cur()); if (t) UI.day = t;
@@ -4326,9 +4378,8 @@ function webFromPub(at) {   // « pseudo/depot/stages.html » → https://pseudo
 function save() {
   keepWeb();
   S.ui = {view: UI.view, day: UI.day, sort: UI.sort, planMode: UI.planMode};
-  let ok = true; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { ok = false; }
-  const el = $("saved");
-  if (el) el.textContent = ok ? "Enregistré sur ce PC · " + new Date().toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}) : "⚠ Enregistrement impossible : clique sur Sauvegarder";
+  const ok = store(), el = $("saved");
+  if (el) el.textContent = ok ? "Enregistré sur ce PC · " + new Date().toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}) : "⚠ Enregistrement impossible : cliquer sur Sauvegarder";
   if (SY.code) syncTouch();
 }
 function commit() { save(); render(); }
@@ -4454,7 +4505,7 @@ function slotsDef(st) {
        (lun : équipe 1 = CATE a + formateur a · mar : CATE b + formateur a · mer : CATE a + formateur b · jeu : CATE b + formateur b · ven : comme lundi) */
     rot: {CATE: [0, 1, 0, 1, 0], FOR: [0, 0, 1, 1, 0], PL: [0, 1, 1, 0, 0]}};
   const ps = st.type === "EQPS";
-  return {slots: [["FPS", 1, "formateur PS", "formateurs PS", "Formateur PS (en plus de toi)"], ["LSAV", 1, "logisticien", "logisticiens", ps ? "Logisticien (J3 à J5)" : "Logisticien (toute la semaine)"]],
+  return {slots: [["FPS", 1, "formateur PS", "formateurs PS", "Formateur PS (en plus du DS)"], ["LSAV", 1, "logisticien", "logisticiens", ps ? "Logisticien (J3 à J5)" : "Logisticien (toute la semaine)"]],
     elig: (t, k) => k === "FPS" ? t.q.includes("FPS") : true, days: k => ps && k === "LSAV" ? [3, 4, 5] : ALLD};
 }
 /* Répartition jour par jour : chacun reçoit au plus un poste (CATE d'abord, puis conducteur PL, puis autre formateur).
@@ -4823,7 +4874,7 @@ function cntTitle(r, c) { const k = r.cnt[c.id]; return c.id + " " + c.label + (
 /* ===================== Rendu général ===================== */
 const VIEWS = {};
 function render() {
-  closeExp();
+  closeExp(); pullOther(); SY.pend = false;
   const st = cur(); if (!JOURS(st).includes(UI.day)) UI.day = 1;
   const T = TYPES[st.type], B = besoins(st), miss = B.res.reduce((a, r) => a + Math.max(0, r.nb - r.min), 0);
   // [vue, icône, libellé, libellé court (téléphone), pastille]
@@ -4920,7 +4971,7 @@ addEventListener("resize", () => { clearTimeout(fitWeek.t); fitWeek.t = setTimeo
 function stagesForm(st) {
   const close = `<button class="btn sm" data-a="close">${ic("x")}</button>`, nj = t => TYPES[t].nj || 5;
   if (MODAL.neuf) return `<div class="dh2"><button class="btn sm" data-a="stages">${ic("arrow-left")}Mes stages</button><h2>Nouveau stage</h2><div class="grow"></div>${close}</div>
-    <p class="muted small">Choisis la formation : le planning du RIOFE est déjà rempli, il reste à mettre les dates, l'équipe et les stagiaires.</p>
+    <p class="muted small">Choisir la formation : le planning du RIOFE est déjà rempli, il reste à mettre les dates, l'équipe et les stagiaires.</p>
     ${CATS.map(([l, T]) => `<h3 class="scat">${l}</h3><div class="slist">${T.map(t => `<button class="sitem" data-a="stage-add" data-t="${t}"><span class="si">${ic(TYPES[t].icon)}</span>
       <span class="sx"><b>${esc(TYPES[t].titre)}</b><small>${nj(t)} jours</small></span><span class="sadd">${ic("plus")}Créer</span></button>`).join("")}</div>`).join("")}`;
   const item = x => `<button class="sitem ${x.id === st.id ? "on" : ""}" data-a="stage" data-id="${x.id}"><span class="si">${ic(TYPES[x.type].icon)}</span>
@@ -4972,19 +5023,19 @@ VIEWS.suivi = st => {
   }).join("");
   return `
   <div class="kpis">
-    <div class="kpi"><b>${n}</b><span>stagiaires</span></div>
-    <div class="kpi"><b>${tot}</b><span>manœuvres saisies</span></div>
-    <div class="kpi"><b>${avg.toLocaleString("fr-FR", {maximumFractionDigits: 1})}</b><span>${CH ? `MSP en ${CH} par stagiaire en moyenne` : "manœuvres par stagiaire en moyenne"}</span></div>
+    <div class="kpi"><b>${n}</b><span>stagiaire${n > 1 ? "s" : ""}</span></div>
+    <div class="kpi"><b>${tot}</b><span>${tot > 1 ? "manœuvres saisies" : "manœuvre saisie"}</span></div>
+    <div class="kpi"><b>${avg.toLocaleString("fr-FR", {maximumFractionDigits: 1})}</b><span>${CH ? `MSP en ${CH} par stagiaire en moyenne` : `manœuvre${avg >= 2 ? "s" : ""} par stagiaire en moyenne`}</span></div>
     <div class="kpi ${fini === n && n ? "ok" : ""}"><b>${fini} / ${n}</b><span>ont tout validé</span></div>
   </div>
   <section class="card">
     <div class="ch"><h2>Suivi pédagogique des stagiaires</h2>
       <div class="seg">${[["reste", "Le plus à valider"], ["moins", "Moins de manœuvres"], ["num", "N°"]].map(([k, l]) => `<button class="${UI.sort === k ? "on" : ""}" data-a="sort" data-k="${k}">${l}</button>`).join("")}</div>
-      <div class="grow"></div>${expBtn("print-suivi", "Exporter (1 page)")}</div>
+      <div class="grow"></div><div class="exps">${n ? expBtn("print-fiches", `Exporter les fiches (${plur(n, "page")})`) : ""}${expBtn("print-suivi", "Exporter le tableau (1 page)")}</div></div>
     <div class="tw"><table class="suivi">
-      <thead><tr><th>N°</th><th>Stagiaire</th><th>${CH ? "MSP en " + CH : "Manœuvres"}</th>${C.map(c => `<th class="c" title="${esc(c.label)}">${c.id}<small>${esc(c.short)}</small></th>`).join("")}${sav ? `<th class="c">RCP<small>au moins 1 MSP</small></th>` : ""}<th>Reste à valider</th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="9" class="empty">Ajoute tes stagiaires dans « Stagiaires & équipe ».</td></tr>`}</tbody></table></div>
-    <p class="legend"><span class="lgi"><span class="b A">✓</span> validé</span> <span class="lgi"><span class="b NA">✗</span> non validé</span> <span class="lgi"><span class="b">–</span> pas encore évalué</span><br>Un critère validé une fois reste validé${sav ? " · objectif RIOFE : au moins 5 MSP dont 1 sur RCP" : CH ? ` · seul le ${T.chefL.toLowerCase()} est évalué · ${esc(OBJ_TXT[st.type])}` : ""} · clique sur un stagiaire pour voir le détail.</p>
+      <thead><tr><th>N°</th><th>Stagiaire</th><th><span class="lp">${CH ? "MSP en " + CH : "Manœuvres"}</span><span class="sp">Nb</span></th>${C.map(c => `<th class="c" title="${esc(c.label)}">${c.id}<small>${esc(c.short)}</small></th>`).join("")}${sav ? `<th class="c">RCP<small>au moins 1 MSP</small></th>` : ""}<th>Reste à valider</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="9" class="empty">Aucun stagiaire : à ajouter dans « Stagiaires & équipe ».</td></tr>`}</tbody></table></div>
+    <p class="legend"><span class="lgi"><span class="b A">✓</span> validé</span> <span class="lgi"><span class="b NA">✗</span> non validé</span> <span class="lgi"><span class="b">–</span> pas encore évalué</span><span class="lgn">Un critère validé une fois reste validé${sav ? " · objectif RIOFE : au moins 5 MSP dont 1 sur RCP" : CH ? ` · seul le ${T.chefL.toLowerCase()} est évalué · ${esc(OBJ_TXT[st.type])}` : ""} · cliquer sur un stagiaire pour voir le détail.</span></p>
   </section>`;
 };
 
@@ -5007,7 +5058,7 @@ VIEWS.man = st => {
   </div>
   ${UI.tirOpen ? tirPanel(st) : ""}
   <h2 class="dayh">${esc(dayLong(st, day))} <span class="muted">· ${ms.length} manœuvre${ms.length > 1 ? "s" : ""}</span></h2>
-  <div class="mlist">${cards || `<div class="empty card">Aucune manœuvre saisie ce jour-là.<br>Clique sur <b>Saisir une manœuvre</b> : le thème, qui a manœuvré, validé ou non.</div>`}</div>`;
+  <div class="mlist">${cards || `<div class="empty card">Aucune manœuvre saisie ce jour-là.<br><b>Saisir une manœuvre</b> : le thème, qui a manœuvré, validé ou non.</div>`}</div>`;
 };
 function themeOptions(st, sel, first) {
   const TH = themes(st), T = TY(st), order = [first, ...JOURS(st).filter(d => d !== first)], sav = MODE(st) === "sav";
@@ -5046,7 +5097,7 @@ function tirIncHTML(st) {
       ${r > 1 && (L[0] || {g: {}}).g.h ? `<button class="btn sm" data-a="tir-redo" data-r="${r}" title="Nouveaux binômes et rôles pour ce créneau et la suite de la journée ; les créneaux d'avant ne bougent pas">${ic("dices")}Refaire à partir d'ici</button>` : ""}
       <button class="btn sm danger" data-a="tir-delr" data-r="${r}">Enlever ce créneau</button></div>
       ${[1, 2, 0].filter(e => L.some(x => x.g.eq === e)).map(e => {
-        const E = L.filter(x => x.g.eq === e), g0 = E[0].g, MM = st.tirM.filter(m => m.r === r && m.eq === e), libre = !g0.theme && g0.libreOn, warn = [];
+        const E = L.filter(x => x.g.eq === e), bk = r + "|" + e, g0 = E[0].g, MM = st.tirM.filter(m => m.r === r && m.eq === e), libre = !g0.theme && g0.libreOn, warn = [];
         const bins = E.map(({g, i}) => {
           const ids = g.ids.filter(Boolean), pcT = pairsOf(G, g);
           for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) { const k = pk(ids[a], ids[b]), m = pcM[k] || 0, t = pcT[k] || 0;
@@ -5054,19 +5105,20 @@ function tirIncHTML(st) {
           ids.forEach(id => { if (dup[id] > 1) warn.push(`${sname(st, id)} est dans 2 binômes sur ce créneau`); });
           const sels = g.ids.map((id, j) => `<select data-f="tir-m" data-i="${i}" data-j="${j}"><option value="">— personne —</option>${st.stag.map(x => `<option value="${x.id}" ${x.id === id ? "selected" : ""}>${esc(x.nom)} (${R[x.id].n})</option>`).join("")}</select>`).join("");
           return `<span class="bin">${sels}${g.ids.length < 3 ? `<button class="x" data-a="tir-addm" data-i="${i}" title="Ajouter un stagiaire (trinôme)">${ic("plus")}</button>` : ""}<button class="x" data-a="tir-del" data-i="${i}" title="Enlever ce binôme">${ic("x")}</button></span>`; }).join("");
+        const mod = !!(UI.binOpen || {})[bk] || !MM.length;   // menus des binômes : seulement pendant une modification
         const o0 = mspOff(st, r, e), rows = MM.map((m, k) => { const done = isSaisie(st, m), obs = E.filter(x => x.g.id !== m.b1 && x.g.id !== m.b2).map(x => names(x.g.id));
           return `<tr class="${m.off ? "off" : done ? "done" : ""}"><td class="mk">MSP ${o0 + k + 1}</td><td>${names(m.b1)}</td><td>${names(m.b2)}</td><td class="obs">${obs.join("<br>") || `<span class="muted">—</span>`}</td>
             <td class="ma">${m.off ? `<span class="tag wa">Pas faite</span><button class="btn sm" data-a="tir-off" data-id="${m.id}">Finalement faite</button>`
               : done ? `<button class="btn sm" data-a="tir-saisir" data-id="${m.id}" title="Voir ou modifier la saisie">${ic("check")}Saisie</button>`
-              : `<button class="btn sm pri" data-a="tir-saisir" data-id="${m.id}">${ic("plus")}Saisir</button><button class="btn sm" data-a="tir-off" data-id="${m.id}" title="Pas eu le temps (retard)">Pas faite</button>`}<button class="x" data-a="tir-mdel" data-id="${m.id}" title="Enlever cette manœuvre">${ic("x")}</button></td></tr>
+              : `<button class="btn sm pri" data-a="tir-saisir" data-id="${m.id}">${ic("plus")}Saisir</button><button class="btn sm" data-a="tir-off" data-id="${m.id}" title="Pas eu le temps (retard)">Pas faite</button>`}${mod ? `<button class="x" data-a="tir-mdel" data-id="${m.id}" title="Enlever cette manœuvre">${ic("x")}</button>` : ""}</td></tr>
             ${m.off ? `<tr class="offn"><td colspan="5">${esc([...plain(m.b1), ...plain(m.b2)].join(", ") || "Personne")} : pas manœuvré. ${later ? `<button class="btn sm" data-a="tir-redo" data-r="${r + 1}">${ic("dices")}Les rattraper sur la suite de la journée</button>` : "Ils passeront en priorité au prochain tirage."}</td></tr>` : ""}`; }).join("");
         return `<div class="eqb"><div class="eqh">${e ? `<b class="eqt e${e}">FPT ${e}</b>` : ""}
-            <select class="thsel" data-f="tir-the" data-r="${r}" data-e="${e}"><option value="">— thème à choisir —</option>${themeOptions(st, g0.theme, st.tirDay || UI.day)}<option value="__libre" ${libre ? "selected" : ""}>Autre thème (je l'écris)</option></select>
-            ${libre ? `<input type="text" value="${esc(g0.libre)}" data-f="tir-libe" data-r="${r}" data-e="${e}" placeholder="Écris le thème">` : ""}</div>
-          <div class="bins"><span class="lb">Binômes</span>${bins}<button class="lnk" data-a="tir-add" data-r="${r}" data-e="${e}">${ic("plus")}un binôme</button></div>
+            <select class="thsel" data-f="tir-the" data-r="${r}" data-e="${e}"><option value="">— thème à choisir —</option>${themeOptions(st, g0.theme, st.tirDay || UI.day)}<option value="__libre" ${libre ? "selected" : ""}>Autre thème (à écrire)</option></select>
+            ${libre ? `<input type="text" value="${esc(g0.libre)}" data-f="tir-libe" data-r="${r}" data-e="${e}" placeholder="Thème">` : ""}</div>
+          ${mod ? `<div class="bins"><span class="lb">Binômes</span>${bins}<button class="lnk" data-a="tir-add" data-r="${r}" data-e="${e}">${ic("plus")}un binôme</button></div>` : ""}
           ${warn.length ? `<div class="gw">${[...new Set(warn)].map(esc).join("<br>")}</div>` : ""}
           <table class="mtab"><thead><tr><th></th><th>Binôme 1</th><th>Binôme 2</th><th>Observe</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="5" class="muted">Aucune manœuvre.</td></tr>`}</tbody></table>
-          <button class="lnk" data-a="tir-madd" data-r="${r}" data-e="${e}">${ic("plus")}une manœuvre</button></div>`; }).join("")}</div>`;
+          <div class="binm">${MM.length ? `<button class="lnk" data-a="tir-bins" data-k="${bk}">${ic(mod ? "check" : "pencil")}${mod ? "Terminé" : "Modifier les binômes"}</button>` : ""}${mod ? `<button class="lnk" data-a="tir-madd" data-r="${r}" data-e="${e}">${ic("plus")}une manœuvre</button>` : ""}</div></div>`; }).join("")}</div>`;
   }).join("");
 }
 function tirPanel(st) {
@@ -5087,9 +5139,9 @@ function tirPanel(st) {
     return `<div class="grp">
       <div class="gh"><span>${cap(unit)} ${num}</span><button class="x" data-a="tir-del" data-i="${i}" title="Enlever ce ${unit}">${ic("x")}</button></div>
       <div class="gsel${T0.ng ? " two" : ""}">${sels}${g.ids.length < 4 ? `<button class="lnk" data-a="tir-addm" data-i="${i}">${ic("plus")}un stagiaire</button>` : ""}</div>
-      ${ids.length < 2 ? `<div class="gw">Choisis au moins 2 stagiaires.</div>` : rep.length ? `<div class="gw">${rep.map(esc).join("<br>")}</div>` : T0.ng || T0.cap ? "" : `<div class="gok">jamais ensemble</div>`}
-      <label class="gth">Thème de la manœuvre<select data-f="tir-th" data-i="${i}" title="${esc(tirTheme(st, g) || "")}"><option value="">— à choisir —</option>${themeOptions(st, g.theme, UI.day)}<option value="__libre" ${libre ? "selected" : ""}>Autre thème (je l'écris)</option></select></label>
-      ${libre ? `<input type="text" value="${esc(g.libre)}" data-f="tir-lib" data-i="${i}" placeholder="Écris le thème">` : ""}
+      ${ids.length < 2 ? `<div class="gw">Il faut au moins 2 stagiaires.</div>` : rep.length ? `<div class="gw">${rep.map(esc).join("<br>")}</div>` : T0.ng || T0.cap ? "" : `<div class="gok">jamais ensemble</div>`}
+      <label class="gth">Thème de la manœuvre<select data-f="tir-th" data-i="${i}" title="${esc(tirTheme(st, g) || "")}"><option value="">— à choisir —</option>${themeOptions(st, g.theme, UI.day)}<option value="__libre" ${libre ? "selected" : ""}>Autre thème (à écrire)</option></select></label>
+      ${libre ? `<input type="text" value="${esc(g.libre)}" data-f="tir-lib" data-i="${i}" placeholder="Thème">` : ""}
       <button class="btn sm" data-a="tir-use" data-i="${i}" ${ids.length ? "" : "disabled"}>${ic("plus")}Saisir leur manœuvre</button></div>`;
   };
   const toursHTML = inc ? tirIncHTML(st) : T.map(r => { const L = G.map((g, i) => ({g, i})).filter(x => x.g.r === r);
@@ -5102,9 +5154,9 @@ function tirPanel(st) {
         : `<div class="grps${T0.ng ? " g2" : ""}" style="--c:${Math.ceil(L.length / Math.ceil(L.length / 5)) || 1}">${L.map((x, k) => card(x.g, x.i, k + 1)).join("")}</div>`}</div>`; }).join("");
   return `<section class="card tir">
     <div class="ch"><h2>${ic("dices")}Tirage au sort des ${unit}s</h2><button class="btn sm" data-a="tir-toggle">Fermer</button></div>
-    <p class="muted">${inc ? `Choisis le jour, puis tire la journée : thèmes du RIOFE et rôles prêts. Clique sur un nom pour le retirer (absent) ; le chiffre = ses manœuvres.`
-      : CH ? `Choisis le jour, puis tire la journée : ${T0.ng ? `${T0.ng} ${unit}s (un par engin pompe), ` : "thèmes du RIOFE prêts, "}chacun passe ${CH} à son tour. Clique sur un nom pour le retirer (absent) ; le chiffre = ses passages en ${CH}.`
-      : `Choisis le jour, puis tire la journée : thèmes du RIOFE prêts. Clique sur un nom pour le retirer (absent) ; le chiffre = ses manœuvres.`}</p>
+    <p class="muted">${inc ? `Choisir le jour, puis tirer la journée : thèmes du RIOFE et rôles prêts. Cliquer sur un nom pour le retirer (absent) ; le chiffre = ses manœuvres.`
+      : CH ? `Choisir le jour, puis tirer la journée : ${T0.ng ? `${T0.ng} ${unit}s (un par engin pompe), ` : "thèmes du RIOFE prêts, "}chacun passe ${CH} à son tour. Cliquer sur un nom pour le retirer (absent) ; le chiffre = ses passages en ${CH}.`
+      : `Choisir le jour, puis tirer la journée : thèmes du RIOFE prêts. Cliquer sur un nom pour le retirer (absent) ; le chiffre = ses manœuvres.`}</p>
     <div class="chips">${chips}</div>
     <div class="row">${S.length ? `<button class="btn pri" data-a="tir-run">${ic("dices")}Tirer la journée : ${esc(dayLong(st, UI.day))} (${nb} stagiaires)</button>
       <span class="muted small">${S.length} créneau${S.length > 1 ? "x" : ""} de MSP : ${[...new Set(S.map(s => s.half.toLowerCase()))].join(" et ")}</span>`
@@ -5195,7 +5247,7 @@ function profsSav(st) {
 }
 const profOf = (st, b) => coursSav(st, b) ? profsSav(st).get(b.id) || "" : "";
 const nomF2 = (st, d) => (matchDay(st, d).byCode.F2 || {}).nom || "";
-const profNom = (st, d, p) => p === "both" ? "Les deux" : p === "DS" ? "Toi" : p === "F2" ? nomF2(st, d) || "Formateur PS" : "";
+const profNom = (st, d, p) => p === "both" ? "Les deux" : p === "DS" ? "DS" : p === "F2" ? nomF2(st, d) || "Formateur PS" : "";
 function tache(st, b, code, jour) {
   const r = b.roles || {};
   if (jour && b.type === "msp" && I2(st)) { const t = mspFPT(b, code); if (t !== undefined) return t; }
@@ -5215,7 +5267,7 @@ function tache(st, b, code, jour) {
 }
 function persoList(st) {
   const B = besoins(st), P = postes(st);
-  const L = [{key: "DS", nom: st.ds || "Directeur de stage (toi)", cb: Object.fromEntries(JOURS(st).map(d => [d, "DS"]))}];
+  const L = [{key: "DS", nom: st.ds || "Directeur de stage", cb: Object.fromEntries(JOURS(st).map(d => [d, "DS"]))}];
   st.team.forEach(t => { if (Object.keys(B.codes[t.id]).length) L.push({key: t.id, nom: t.nom || "?", cb: B.codes[t.id], t}); });
   L.forEach(x => { const r = roleTxt(st, x.cb, 1); x.label = r.txt; x.av = r.av;
     if (x.t && MODE(st) === "inc") x.label = B.role[x.t.id]; });
@@ -5266,7 +5318,7 @@ function ateliersOf(st, x) {
 }
 function prepBox(st, x) {
   const L = ateliersOf(st, x); if (!L.length) return "";
-  return `<div class="aprep"><h3>À préparer : ${L.length > 1 ? `tes ${L.length} ateliers` : "ton atelier"}</h3>${L.map(o => `<div class="ap"><div class="aph"><b>${esc(o.ti)}</b><span>${esc(o.quand.map(q => q.txt).join(" · "))}${o.seul ? "" : " · avec les autres formateurs"}</span></div>
+  return `<div class="aprep"><h3>À préparer : ${L.length > 1 ? `${L.length} ateliers` : "1 atelier"}</h3>${L.map(o => `<div class="ap"><div class="aph"><b>${esc(o.ti)}</b><span>${esc(o.quand.map(q => q.txt).join(" · "))}${o.seul ? "" : " · avec les autres formateurs"}</span></div>
     <ul>${o.txt.map(s => `<li>${esc(s)}</li>`).join("")}</ul>${o.a.res ? `<p class="apr">Ressources : ${esc(o.a.res)}</p>` : ""}</div>`).join("")}<p class="apsrc">Contenu du guide d'animation (RIOFE).</p></div>`;
 }
 function jourResume(items, c, lg) {
@@ -5288,10 +5340,10 @@ function persoText(st, key) {
       for (const {d, L: I} of D) { L.push(`• ${dayLong(st, d)}`);
         for (const o of I) { L.push(`   ${hh(o.b.deb)} – ${hh(o.b.fin)} : ${o.ti}${o.extra ? " (" + o.extra + ")" : ""}`); if (o.sm) L.push(`      ${o.sm}`); if (o.th.length) L.push(`      Thèmes : ${o.th.join(" ; ")}`); } }
       L.push(""); }
-    if (x.key !== "DS") L.push(`Directeur de stage : ${st.ds || "[ton nom]"}`);
+    if (x.key !== "DS") L.push(`Directeur de stage : ${st.ds || "[nom du DS]"}`);
     return L.join("\n").replace(/\n+$/, ""); }
   if (AT.length) {
-    L.push(AT.length > 1 ? `À PRÉPARER – tes ${AT.length} ateliers :` : "À PRÉPARER – ton atelier :");
+    L.push(AT.length > 1 ? `À PRÉPARER – ${AT.length} ateliers :` : "À PRÉPARER – 1 atelier :");
     for (const o of AT) { L.push(`► ${o.ti} (${o.quand.map(q => q.txt).join(" ; ")}${o.seul ? "" : ", avec les autres formateurs"})`);
       o.txt.forEach(s => L.push(`   - ${s}`)); if (o.a.res) L.push(`   Ressources : ${o.a.res}`); }
     L.push("");
@@ -5305,7 +5357,7 @@ function persoText(st, key) {
     if (r.am.length) L.push(`   Après-midi : ${r.am.map(it).join(" ; ")}`);
   }
   if (L[L.length - 1] !== "") L.push("");
-  L.push(`Directeur de stage : ${st.ds || "[ton nom]"}`);
+  L.push(`Directeur de stage : ${st.ds || "[nom du DS]"}`);
   return L.join("\n");
 }
 const itHTML = y => y.k === "at" ? `<span class="it at">◆ ${esc(y.v)}</span>` : y.k === "msp" ? `<span class="it msp">${esc(y.v)}</span>` : `<span class="it">${esc(y.v)}</span>`;
@@ -5403,7 +5455,7 @@ function presenceTable(st) {
       const miss = need - perDay[di].length, k = lines.filter((x, j) => j < i && !x[d]).length;   // les premières cases vides du jour = à trouver
       return miss > k ? `<td class="ko">à trouver</td>` : `<td class="off"></td>`; }).join("")}</tr>`).join("");
   };
-  const rows = [`<tr class="g1"><th>${esc(P.DS[0])}</th>${JJ.map(() => `<td class="on">${esc(st.ds || "(ton nom)")}</td>`).join("")}</tr>`];
+  const rows = [`<tr class="g1"><th>${esc(P.DS[0])}</th>${JJ.map(() => `<td class="on">${esc(st.ds || "(nom du DS)")}</td>`).join("")}</tr>`];
   if (B.inc) { const DR = JJ.map(d => driversOf(st, B.D[d - 1], d)), at = (d, C) => C.map(c => B.D[d - 1].byCode[c]).filter(Boolean), drv = (i, t) => DR[i][1] === t || DR[i][2] === t;
     rows.push(group("CATE · chef d'agrès", JJ.map(d => at(d, ["F1", "F2"])), 2, () => true, ""));
     // conducteurs : une ligne par personne toute la semaine, l'engin du jour en petit ; case rouge si un engin n'a pas de conducteur
@@ -5619,7 +5671,7 @@ function daySheet(st, d, fs, screen) {
   const lab = (c, t) => inc ? incLab(c, t, DRd) : c === "DS" ? "Directeur de stage · formateur" : P[c][0];
   const n1 = C.grp ? C.filter(c => C.grp[c] === 1).length : 0, n2 = C.grp ? C.filter(c => C.grp[c] === 2).length : 0, n0 = C.grp && !C.grp.DS && C[0] === "DS" ? 1 : 0, sep = inc ? 3 : n1 && n2 ? n0 + n1 : -1;
   const E = C.grp ? C.grp.eng : "FPT";
-  const head = C.map((c, i) => { const t = c === "DS" ? {nom: st.ds || "(ton nom)"} : M.byCode[c];
+  const head = C.map((c, i) => { const t = c === "DS" ? {nom: st.ds || "(nom du DS)"} : M.byCode[c];
     const nb = `<b class="${t ? "" : need(c) ? "ko" : "mut"}">${t ? esc(t.nom || "?") : need(c) ? "à trouver" : "—"}</b>`;
     return `<th${i === sep ? ` class="sep"` : ""}>${nb}<small>${esc(lab(c, t))}</small></th>`; }).join("");
   const thead = inc ? `<tr class="gr"><th rowspan="2">Horaires</th><th rowspan="2">Créneau</th><th colspan="3">FPT 1</th><th colspan="3" class="sep">FPT 2</th></tr><tr>${head}</tr>`
@@ -5636,7 +5688,7 @@ function daySheet(st, d, fs, screen) {
 }
 /* Contacts de l'encadrement (DS + équipe) */
 function contacts(st) {
-  const L = [{nom: st.ds || "(ton nom)", tel: st.dstel, r: "Directeur de stage"}, ...st.team.filter(t => (t.nom || "").trim()).map(t => ({nom: t.nom, tel: t.tel}))];
+  const L = [{nom: st.ds || "(nom du DS)", tel: st.dstel, r: "Directeur de stage"}, ...st.team.filter(t => (t.nom || "").trim()).map(t => ({nom: t.nom, tel: t.tel}))];
   if (!L.some(x => x.tel)) return "";
   return `<div class="ctc"><h3>Contacts</h3><div class="cgrid">${L.map(x => `<div><b>${esc(x.nom)}</b>${x.tel ? telLink(x.tel) : `<i>pas de numéro</i>`}</div>`).join("")}</div></div>`;
 }
@@ -5647,7 +5699,7 @@ function stagSheet(st, fs) {
 }
 /* Liste de l'encadrement avec postes et téléphones (A4 portrait) */
 function teamListSheet(st, fs) {
-  const B = besoins(st), L = [{nom: st.ds || "(ton nom)", r: "Directeur de stage", tel: st.dstel}, ...st.team.map(t => ({nom: t.nom || "?", r: B.role[t.id], tel: t.tel}))];
+  const B = besoins(st), L = [{nom: st.ds || "(nom du DS)", r: "Directeur de stage", tel: st.dstel}, ...st.team.map(t => ({nom: t.nom || "?", r: B.role[t.id], tel: t.tel}))];
   return `<div class="wsheet ss"${fs ? ` style="font-size:${fs}px"` : ""}>${sheetTop(st, "Encadrement")}
     <table class="sst stl"><thead><tr><th>Nom</th><th>Poste</th><th>Téléphone</th></tr></thead><tbody>${L.map(x => `<tr><td class="nm">${esc(x.nom)}</td><td>${esc(x.r)}</td><td>${esc(x.tel) || `<span class="mut">—</span>`}</td></tr>`).join("")}</tbody></table></div>`;
 }
@@ -5679,7 +5731,7 @@ VIEWS.plan = st => {
     <div class="ch"><h2>Planning des formateurs</h2>${seg}<div class="grow"></div>${expBtn("print-team", "Exporter (1 page)", "", "pri")}</div>
     <p class="muted">Qui vient quel jour, à quel poste. Les jours et les qualifications se règlent dans « Stagiaires & équipe ».</p>
     <div class="tw">${presenceTable(st)}</div>
-    ${contacts(st) || `<p class="muted small">Ajoute les téléphones dans « Stagiaires & équipe » : ils s'afficheront ici, sous le tableau.</p>`}
+    ${contacts(st) || `<p class="muted small">Les téléphones saisis dans « Stagiaires & équipe » s'affichent ici, sous le tableau.</p>`}
   </section>`;
   if (mode === "jour") {
     const day = JOURS(st).includes(UI.day) ? UI.day : 1;
@@ -5689,7 +5741,7 @@ VIEWS.plan = st => {
     <div class="days dpick">${days}</div>
     <h3 class="dtit">${esc(dayLong(st, day))}</h3>
     ${daySheet(st, day, 0, true)}
-    <p class="muted small">Pour changer un horaire ou ce que fait un poste, clique le créneau dans la vue Semaine.</p>
+    <p class="muted small">Pour changer un horaire ou ce que fait un poste : cliquer sur le créneau dans la vue Semaine.</p>
   </section>`;
   }
   const G = weekGrid(st), gx = m => G.T.indexOf(m) + 2, PM = MODE(st) === "sav" ? profsSav(st) : null;
@@ -5701,7 +5753,7 @@ VIEWS.plan = st => {
       <button class="add noprint" data-a="bloc-new" data-j="${d}"${G ? ` style="${cv}"` : ""}>${ic("plus")}Ajouter</button></div>`;
   }).join("");
   return `<section class="card">
-    <div class="ch"><h2>${esc(PLW(st))}</h2>${seg}<span class="muted">Clique sur un créneau pour le modifier.</span><div class="grow"></div>${expBtn("print-week", NJ(st) === 5 ? "Exporter la semaine seule (1 page)" : `Exporter les ${NJ(st)} jours seuls (1 page)`)}${expBtn("print-weekdays", NJ(st) === 5 ? "Exporter semaine + jour par jour (6 pages)" : `Exporter les ${NJ(st)} jours + jour par jour (${NJ(st) + 1} pages)`, "", "pri")}</div>
+    <div class="ch"><h2>${esc(PLW(st))}</h2>${seg}<span class="muted">Cliquer sur un créneau pour le modifier.</span><div class="grow"></div>${expBtn("print-week", NJ(st) === 5 ? "Exporter la semaine seule (1 page)" : `Exporter les ${NJ(st)} jours seuls (1 page)`)}${expBtn("print-weekdays", NJ(st) === 5 ? "Exporter semaine + jour par jour (6 pages)" : `Exporter les ${NJ(st)} jours + jour par jour (${NJ(st) + 1} pages)`, "", "pri")}</div>
     ${G ? `<div class="week tg${NJ(st) > 5 ? " wn" : ""}" data-full="1" style="--nd:${NJ(st)};--rows:auto ${G.T.slice(1).map(() => "auto").join(" ")} auto" data-w="${weekWeights(G).join(",")}">` : `<div class="week" style="--nd:${NJ(st)}">`}${cols}</div>
     <p class="legend"><b>Couleurs :</b> ${legendHTML(st)}</p>
   </section>`;
@@ -5734,7 +5786,7 @@ VIEWS.equipe = st => {
       <label>Lieu<input type="text" value="${esc(st.lieu)}" data-f="st" data-k="lieu" data-rr="1"></label>
       <label>Organisateur<input type="text" value="${esc(st.orga)}" data-f="st" data-k="orga" data-rr="1"></label>
       <div class="wide"><div class="jrow">${JOURS(st).slice(1).map(d => `<label>J${d}${dDate(st, d) ? " · " + esc(dayName(st, d)) : ""}<input type="date" value="${esc(st.dates[d - 1])}" data-f="jd" data-d="${d}"></label>`).join("")}</div>
-        <p class="muted small">Les dates suivent le J1 (week-ends si le J1 tombe un samedi ou un dimanche). Tu peux les corriger.</p></div>
+        <p class="muted small">Les dates suivent le J1 (week-ends si le J1 tombe un samedi ou un dimanche). Elles restent modifiables.</p></div>
     </div>
     ${S.stages.length > 1 ? `<div class="row"><button class="btn danger" data-a="stage-del">Supprimer ce stage</button></div>` : ""}
   </section>
@@ -5742,7 +5794,7 @@ VIEWS.equipe = st => {
     <section class="card">
       <div class="ch"><h2>Stagiaires <span class="count">${st.stag.length}</span></h2><div class="grow"></div><div class="acts2">
         ${expBtn("print-stag", "Exporter la liste + téléphones")}<button class="btn" data-a="bulk" data-who="stag">${ic("clipboard-paste")}Coller une liste</button><button class="btn pri" data-a="stag-add">${ic("plus")}Ajouter</button></div></div>
-      <p class="muted">Un nom dans la liste = un stagiaire du stage. S'il part, retire-le avec ✕.</p>
+      <p class="muted">Un nom dans la liste = un stagiaire du stage. En cas de départ : ✕.</p>
       <div class="shd"><span>N°</span><span>Nom</span><span>Téléphone</span><span></span></div><div class="slist">${srows}</div>
     </section>
     <section class="card">
@@ -5750,12 +5802,12 @@ VIEWS.equipe = st => {
         ${expBtn("print-tlist", "Exporter la liste + téléphones")}<button class="btn" data-a="bulk" data-who="team">${ic("clipboard-paste")}Coller une liste</button><button class="btn pri" data-a="team-add">${ic("plus")}Ajouter</button></div></div>
       <p class="muted">Chaque jour, d'après le RIOFE${MODE(st) === "sav" ? " (le DS compte comme formateur PS)" : ", sans compter le DS"} :${(st.type === "CA1E" && st.stag.length <= 9 ? " (de 6 à 9 stagiaires, 2 formateurs et 2 logisticiens suffisent)" : st.type === "CEINC" && st.stag.length <= 7 ? " (de 6 à 7 stagiaires, 2 formateurs et 1 logisticien suffisent)" : "")}</p>
       <div class="needs">${need}</div>
-      <div class="verdict ${B.manque.length ? "ko" : "ok"}">${B.manque.length ? "Il te manque : " + B.manque.map(esc).join(", ") : "Équipe complète ✓"}</div>
+      <div class="verdict ${B.manque.length ? "ko" : "ok"}">${B.manque.length ? "Il manque : " + B.manque.map(esc).join(", ") : "Équipe complète ✓"}</div>
       <div class="thd"><span>Nom</span><span>Téléphone</span><span>Poste attribué</span><span></span></div>
-      <div class="trow ds"><input type="text" value="${esc(st.ds)}" data-f="st" data-k="ds" placeholder="Toi : grade, nom (DS)"><input type="tel" class="tel" inputmode="tel" value="${esc(st.dstel)}" data-f="dstel" placeholder="Téléphone"><span class="role ds">Directeur de stage${gen ? ENC_DS[st.type] : inc ? " (hors effectif)" : " (compte comme formateur PS)"}</span><span></span></div>
+      <div class="trow ds"><input type="text" value="${esc(st.ds)}" data-f="st" data-k="ds" placeholder="Grade, nom du DS"><input type="tel" class="tel" inputmode="tel" value="${esc(st.dstel)}" data-f="dstel" placeholder="Téléphone"><span class="role ds">Directeur de stage${gen ? ENC_DS[st.type] : inc ? " (hors effectif)" : " (compte comme formateur PS)"}</span><span></span></div>
       ${trows}
-      <p class="muted small">Coche ce que chacun sait faire et ses jours : l'appli attribue les postes. Sans coche : logisticien. En pointillé : ne vient pas ce jour-là.</p>
-      <p class="moyens"><b>Moyens :</b> ${B.moyens.map(esc).join(" · ")} · <b>Repas</b> (stagiaires + encadrants présents + toi) : ${rp}</p>
+      <p class="muted small">Cocher ce que chacun sait faire et ses jours : l'appli attribue les postes. Sans coche : logisticien. En pointillé : ne vient pas ce jour-là.</p>
+      <p class="moyens"><b>Moyens :</b> ${B.moyens.map(esc).join(" · ")} · <b>Repas</b> (stagiaires + encadrants présents + DS) : ${rp}</p>
     </section>
   </div>`;
 };
@@ -5782,7 +5834,7 @@ const matObs = st => matTodo(st).filter(m => m.obs.trim());
 const matHint = st => { const T = matTodo(st), n = matObs(st).length, v = prepMats(st).length - T.length;
   if (!T.length) return "Tout est validé ✓ : plus rien à demander.";
   return (n ? `Le mail reprend seulement ${n > 1 ? `les ${n} lignes qui ont` : "la ligne qui a"} une observation.` : `Aucune observation : le mail reprend ${v ? "tout ce qui n'est pas validé" : "toute la liste"}.`)
-    + (v ? ` ${v} ligne${v > 1 ? "s validées, retirées" : " validée, retirée"} du mail (en bas).` : " Coche une ligne quand elle est validée : elle sort de la liste et du mail."); };
+    + (v ? ` ${v} ligne${v > 1 ? "s validées, retirées" : " validée, retirée"} du mail (en bas).` : " Cocher une ligne validée : elle sort de la liste et du mail."); };
 /* Repas du midi, comptés tout seuls : stagiaires, formateurs (DS compris), logisticiens ; l'heure vient du planning */
 function repasJours(st) {
   const B = besoins(st), n = st.stag.length;
@@ -5793,7 +5845,7 @@ function repasJours(st) {
     return {d, stag: n, form, logi, tot: n + form + logi, h: b ? hh(b.deb) : ""};
   });
 }
-const signe = st => `\n\nCordialement,\n\n${st.ds || "[ton grade et ton nom]"}\nCentre d'incendie et de secours de La Verrie${st.dstel ? "\nTél : " + st.dstel : ""}`;
+const signe = st => `\n\nCordialement,\n\n${st.ds || "[grade et nom]"}\nCentre d'incendie et de secours de La Verrie${st.dstel ? "\nTél : " + st.dstel : ""}`;
 const stageTxt = st => `${st.titre}${st.lieu ? " à " + st.lieu : ""}${st.dates[0] ? ", " + period(st) : ""}`;
 /* Réservation du restaurant : le mail habituel du DS, avec le nombre de couverts compté tout seul */
 function restoMail(st) {
@@ -5801,7 +5853,7 @@ function restoMail(st) {
   const per = st.dates.every(Boolean) ? period(st) : "du [premier jour] au [dernier jour]";
   const quand = same ? `une table de ${n} personnes pour le midi, ${per} ?` : `une table pour le midi, ${per} :\n` + R.map(x => `- ${dayLong(st, x.d)} : ${x.tot} personnes`).join("\n");
   return {to: r.mail, subject: "Réservation restaurant",
-    body: `Bonjour,\n\nJe suis ${st.ds || "[ton grade et ton nom]"} des Sapeurs-pompiers de La Verrie.\n\nSerait-il possible de réserver ${quand}\n\nComme d'habitude :\n`
+    body: `Bonjour,\n\nJe suis ${st.ds || "[grade et nom]"} des Sapeurs-pompiers de La Verrie.\n\nSerait-il possible de réserver ${quand}\n\nComme d'habitude :\n`
       + (p ? `- Le repas doit être de ${p} euros maximum.\n` : "")
       + `- Bien évidemment, pour des soucis de logistique, ce sera un repas unique pour tout le monde (sauf contraintes alimentaires qui vous seront communiquées en amont).`
       + (r.note.trim() ? `\n\n${r.note.trim()}` : "") + `\n\nEn attente de votre réponse.` + signe(st)};
@@ -5829,9 +5881,9 @@ VIEWS.prep = st => {
     <td>${m.ok ? esc(m.obs) : `<input type="text" value="${esc(m.obs)}" data-f="mobs" data-k="${esc(m.k)}" placeholder="Observation…" aria-label="Observation : ${esc(m.n)}">`}</td>
     <td>${m.custom ? `<button class="x" data-a="prep-mdel" data-id="${m.k}" title="Retirer">${ic("x")}</button>` : ""}</td></tr>`;
   const mats = MATG.map(([g, t]) => { const G = MM.filter(m => m.g === g && !m.ok), all = MM.some(m => m.g === g); return `<h3 class="mgh">${t} <span class="count">${G.length}</span></h3>
-    ${G.length ? `<div class="tw"><table class="evt ptab matt"><thead><tr><th class="mk" title="Coche quand c'est validé">Validé</th><th>Matériel</th><th>Nombre</th><th>Observation</th><th></th></tr></thead><tbody>${G.map(mrow).join("")}</tbody></table></div>`
+    ${G.length ? `<div class="tw"><table class="evt ptab matt"><thead><tr><th class="mk" title="Cocher quand c'est validé">Validé</th><th>Matériel</th><th>Nombre</th><th>Observation</th><th></th></tr></thead><tbody>${G.map(mrow).join("")}</tbody></table></div>`
       : `<p class="muted small">${all ? "Tout est validé ✓" : "Rien pour l'instant."}</p>`}`; }).join("")
-    + (OK.length ? `<details class="matok"${UI.matok ? " open" : ""}><summary>${ic("check")}Déjà validé <span class="count">${OK.length}</span><small class="muted">retiré du mail · décoche pour le remettre dans la demande</small></summary>
+    + (OK.length ? `<details class="matok"${UI.matok ? " open" : ""}><summary>${ic("check")}Déjà validé <span class="count">${OK.length}</span><small class="muted">retiré du mail · décocher pour le remettre dans la demande</small></summary>
     <div class="tw"><table class="evt ptab matt"><colgroup><col style="width:64px"><col style="width:42%"><col style="width:17%"><col><col style="width:40px"></colgroup><tbody>${OK.map(mrow).join("")}</tbody></table></div></details>` : "");
   return `
   <section class="card">
@@ -5853,14 +5905,14 @@ VIEWS.prep = st => {
       <div class="form1">${(() => { const c = commune(st.lieu).toLowerCase(), sv = restoSaved(st), R = S.restos.slice().sort((a, b) => (b.lieu.toLowerCase() === c) - (a.lieu.toLowerCase() === c) || a.nom.localeCompare(b.nom));
           const op = x => `<option value="${x.id}"${sv && sv.id === x.id ? " selected" : ""}>${esc(x.nom)}${x.lieu ? " – " + esc(x.lieu) : ""}${x.prix ? " · " + esc(x.prix) + " €" : ""}</option>`;
           const near = R.filter(x => c && x.lieu.toLowerCase() === c), far = R.filter(x => !near.includes(x));
-          return `<label>Mes restaurants <small class="muted">(choisis : tout se remplit)</small><select data-f="resto-pick"><option value="">${sv ? "— autre restaurant —" : "— choisir dans ma liste —"}</option>${near.length && far.length ? `<optgroup label="À ${esc(commune(st.lieu))}">${near.map(op).join("")}</optgroup><optgroup label="Ailleurs">${far.map(op).join("")}</optgroup>` : R.map(op).join("")}</select></label>`; })()}
+          return `<label>Liste des restaurants <small class="muted">(remplit tout)</small><select data-f="resto-pick"><option value="">${sv ? "— autre restaurant —" : "— choisir dans la liste —"}</option>${near.length && far.length ? `<optgroup label="À ${esc(commune(st.lieu))}">${near.map(op).join("")}</optgroup><optgroup label="Ailleurs">${far.map(op).join("")}</optgroup>` : R.map(op).join("")}</select></label>`; })()}
         <label>Restaurant<input type="text" value="${esc(r.nom)}" data-f="resto" data-k="nom" placeholder="Nom du restaurant"></label>
         <label>Mail<input type="email" value="${esc(r.mail)}" data-f="resto" data-k="mail" placeholder="adresse@exemple.fr"></label>
         <label>Téléphone<input type="tel" class="tel" inputmode="tel" value="${esc(r.tel)}" data-f="resto" data-k="tel" placeholder="Téléphone"></label>
         <label>Prix maximum par repas (€)<input type="text" inputmode="decimal" value="${esc(r.prix)}" data-f="resto" data-k="prix" placeholder="14"></label>
         <label>À ajouter au mail (allergies, horaires…)<input type="text" value="${esc(r.note)}" data-f="resto" data-k="note"></label>
-        <div class="row rsave">${(sv => `<button class="btn sm" data-a="resto-save"${r.nom.trim() ? "" : " disabled"}>${ic("save")}${sv ? "Mettre à jour dans mes restaurants" : "Enregistrer dans mes restaurants"}</button>${sv ? `<button class="btn sm" data-a="resto-del">${ic("x")}Retirer de ma liste</button>` : ""}`)(restoSaved(st))}
-          <span class="muted small">${S.restos.length} restaurant${S.restos.length > 1 ? "s" : ""} dans ta liste (commune à tous les stages)</span></div></div>
+        <div class="row rsave">${(sv => `<button class="btn sm" data-a="resto-save"${r.nom.trim() ? "" : " disabled"}>${ic("save")}${sv ? "Mettre à jour dans la liste" : "Enregistrer dans la liste"}</button>${sv ? `<button class="btn sm" data-a="resto-del">${ic("x")}Retirer de la liste</button>` : ""}`)(restoSaved(st))}
+          <span class="muted small">${S.restos.length} restaurant${S.restos.length > 1 ? "s" : ""} dans la liste (commune à tous les stages)</span></div></div>
     </div>
     <pre class="mailp" id="restoPrev">${esc(mailTxt(rm))}</pre>
   </section>
@@ -5886,8 +5938,11 @@ function prepSheet(st) {
 }
 
 /* ===================== Fenêtres ===================== */
-function openModal(m) { MODAL = m; renderModal(); }
-function closeModal() { MODAL = null; renderModal(); }
+const modalVal = M => JSON.stringify(M.kind === "man" ? M.m : M.kind === "bloc" ? M.b : M.kind === "bulk" ? M.txt || "" : "");
+function openModal(m) { m.was = modalVal(m); MODAL = m; renderModal(); }
+function closeModal() {   // clic à côté, Échap, ✕ ou Annuler : une saisie commencée ne part pas sans demander
+  if (MODAL && MODAL.was != null && modalVal(MODAL) !== MODAL.was && !confirm("Fermer sans enregistrer ? Ce qui vient d'être saisi sera perdu.")) return;
+  MODAL = null; renderModal(); }
 function renderModal() {
   const box = $("modal");
   if (!MODAL) { box.className = "hide"; box.innerHTML = ""; document.body.classList.remove("noscroll"); return; }
@@ -5902,28 +5957,30 @@ function manForm(st) {
   const sel = new Set(m.parts.map(p => p.sid));
   const chips = st.stag.map(s => `<button class="chip ${sel.has(s.id) ? "on" : ""}" data-a="mp" data-id="${s.id}">${sel.has(s.id) ? "✓ " : ""}${esc(s.nom)} <small>${R[s.id].n}</small></button>`).join("");
   const rows = m.parts.map((p, i) => `<tr><td class="nm">${CH ? `<button class="chip chf ${p.ch ? "on" : ""}" data-a="m-ch" data-i="${i}" title="${esc(T.chefL)} de cette manœuvre">${CH}</button> ` : ""}${esc(sname(st, p.sid))}${p.b ? ` <small class="muted">binôme ${p.b}</small>` : ""}</td>
-      ${CH && !p.ch ? `<td class="c muted small" colspan="${C.length}">équipier · pas évalué</td>` : C.map(c => `<td class="c"><button class="ev ${p.c[c.id] || ""}" data-a="ev" data-i="${i}" data-c="${c.id}" title="${esc(c.label)}">${p.c[c.id] === "A" ? "✓" : p.c[c.id] === "NA" ? "✗" : "–"}</button></td>`).join("")}
-      <td><input type="text" value="${esc(p.rem)}" data-f="rem" data-i="${i}" placeholder="Remarque (facultatif)"></td>
-      <td class="c">${CH && !p.ch ? "" : `<button class="btn sm" data-a="ev-all" data-i="${i}" title="Tout valider pour ce stagiaire">Tout ✓</button>`}</td></tr>`).join("");
+      ${CH && !p.ch ? `<td class="c muted small" colspan="${C.length}">équipier · pas évalué</td>` : C.map(c => `<td class="c" data-l="${c.id}"><button class="ev ${p.c[c.id] || ""}" data-a="ev" data-i="${i}" data-c="${c.id}" title="${esc(c.label)}">${p.c[c.id] === "A" ? "✓" : p.c[c.id] === "NA" ? "✗" : "–"}</button></td>`).join("")}
+      <td class="rmk"><input type="text" value="${esc(p.rem)}" data-f="rem" data-i="${i}" placeholder="Remarque (facultatif)"></td>
+      <td class="c tv">${CH && !p.ch ? "" : `<button class="btn sm" data-a="ev-all" data-i="${i}" title="Tout valider pour ce stagiaire">Tout ✓</button>`}</td></tr>`).join("");
   return `<div class="dh2"><h2>${MODAL.isNew ? "Nouvelle manœuvre" : "Modifier la manœuvre"}</h2><button class="btn sm" data-a="close">${ic("x")}</button></div>
   <div class="mform">
     <div class="fl"><span class="lb">Jour</span><div class="seg">${JOURS(st).map(d => `<button class="${m.jour === d ? "on" : ""}" data-a="m-day" data-d="${d}">${esc(dayShort(st, d))}</button>`).join("")}</div></div>
     <div class="fl"><span class="lb">Heure <small>(facultatif)</small></span><input type="time" value="${esc(m.heure)}" data-f="m" data-k="heure"></div>
     <div class="fl wide"><span class="lb">Thème</span>
-      <select data-f="m-theme"><option value="">— Choisis le thème —</option>${opts}<option value="__libre" ${libre ? "selected" : ""}>Autre thème (je l'écris)</option></select>
-      ${libre ? `<input type="text" value="${esc(m.libre)}" data-f="m" data-k="libre" placeholder="Écris le thème" style="margin-top:6px">` : ""}</div>
+      <select data-f="m-theme"><option value="">— Choisir le thème —</option>${opts}<option value="__libre" ${libre ? "selected" : ""}>Autre thème (à écrire)</option></select>
+      ${libre ? `<input type="text" value="${esc(m.libre)}" data-f="m" data-k="libre" placeholder="Thème" style="margin-top:6px">` : ""}</div>
     ${CH || inc ? "" : `<div class="fl"><span class="lb">RCP</span><button class="chip ${m.rcp ? "on red" : ""}" data-a="m-rcp">${m.rcp ? "✓ " : ""}MSP sur RCP</button></div>`}
   </div>
-  <h3>Qui a manœuvré ? <small class="muted">clique sur les noms · le chiffre = ${CH ? `passages en ${CH} déjà faits · le 1er choisi est ${CH}` : "manœuvres déjà faites"}</small></h3>
+  <h3>Qui a manœuvré ? <small class="muted">cliquer sur les noms · le chiffre = ${CH ? `passages en ${CH} déjà faits · le 1er choisi est ${CH}` : "manœuvres déjà faites"}</small></h3>
   <div class="chips">${chips}</div>
-  ${m.parts.length ? `<h3>Validé ? <small class="muted">${CH ? `seul le ${T.chefL.toLowerCase()} est évalué · bouton « ${CH} » pour changer · ` : ""}clique une case : – → ✓ validé → ✗ non validé</small>${CH ? "" : `<button class="btn sm" data-a="ev-everyone" style="margin-left:auto">Tout le monde ✓</button>`}</h3>
-  ${CH && !m.parts.some(p => p.ch) ? `<div class="gw">Clique sur « ${CH} » devant le nom du ${T.chefL.toLowerCase()}.</div>` : ""}
+  ${m.parts.length ? `<h3>Validé ? <small class="muted">${CH ? `seul le ${T.chefL.toLowerCase()} est évalué · bouton « ${CH} » pour changer · ` : ""}cliquer sur une case : – → ✓ validé → ✗ non validé</small>${CH ? "" : `<button class="btn sm" data-a="ev-everyone" style="margin-left:auto">Tout le monde ✓</button>`}</h3>
+  ${CH && !m.parts.some(p => p.ch) ? `<div class="gw">Cliquer sur « ${CH} » devant le nom du ${T.chefL.toLowerCase()}.</div>` : ""}
   <div class="tw"><table class="evt"><thead><tr><th>Stagiaire</th>${C.map(c => `<th class="c" title="${esc(c.label)}">${c.id}<small>${esc(c.short)}</small></th>`).join("")}<th>Remarque</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}
   <div class="df">${MODAL.isNew ? "" : `<button class="btn danger" data-a="man-del">Supprimer</button>`}<div class="grow"></div>
     <button class="btn" data-a="close">Annuler</button><button class="btn pri big" data-a="man-save">Enregistrer</button></div>`;
 }
-function ficheView(st) {
-  const s = st.stag.find(x => x.id === MODAL.id); if (!s) return "";
+/* Fiche de suivi imprimée : 1 page A4 portrait par stagiaire (réduite si besoin, voir fitOnePage) */
+const ficheSheet = (st, id) => `<div class="psheet pp fst">${`<div class="phead">${logoL()}<div class="wt"><p class="psub">${esc(st.titre)} · ${esc(period(st))}${st.lieu ? " · " + esc(st.lieu) : ""}</p></div>${logoR(st)}</div>`}${ficheView(st, id)}</div>`;
+function ficheView(st, id = MODAL.id) {
+  const s = st.stag.find(x => x.id === id); if (!s) return "";
   const R = stats(st)[s.id], C = comps(st), sav = MODE(st) === "sav", T = TY(st), CH = T.chef;
   const rows = R.list.map(({m, p}) => `<tr><td>${esc(dayShort(st, m.jour))}${m.heure ? " " + esc(hh(m.heure)) : ""}</td><td>${CH ? `<span class="tag">${p.ch ? CH : "équipier"}</span>` : ""}${esc(themeLbl(st, m))}${m.rcp && !CH ? ` <span class="tag red">RCP</span>` : ""}</td>
     ${C.map(c => `<td class="c">${badge(p.c[c.id])}</td>`).join("")}<td>${esc(p.rem)}</td><td class="noprint"><button class="btn sm" data-a="man-edit" data-id="${m.id}">${ic("pencil")}</button></td></tr>`).join("");
@@ -5947,17 +6004,17 @@ function blocForm(st) {
     <label class="wide">Groupes / précisions<textarea rows="2" data-f="b" data-k="det">${esc(b.det)}</textarea></label>
   </div>
   ${b.type === "repas" ? `<p class="muted">Repas : pour tout le monde, rien d'autre à cette heure-là.</p>` : `<h3>Qui fait quoi <small class="muted">(repris dans le planning de chacun)</small></h3>
-  <div class="qfq">${qfqFields(st, b)}</div><p class="muted small" id="qfqNote">${esc(MODAL.qnote || "Choisis dans la liste. Formateur : si l'atelier est déjà pris, vous échangez. Logisticien : « Prépare : … », l'atelier reste à celui qui l'anime.")}</p>`}
+  <div class="qfq">${qfqFields(st, b)}</div><p class="muted small" id="qfqNote">${esc(MODAL.qnote || "Formateur : un atelier déjà pris est échangé. Logisticien : « Prépare : … », l'atelier reste à celui qui l'anime.")}</p>`}
   <div class="df">${MODAL.isNew ? "" : `<button class="btn danger" data-a="bloc-del">Supprimer</button>`}<div class="grow"></div><button class="btn" data-a="close">Annuler</button><button class="btn pri big" data-a="bloc-save">Enregistrer</button></div>`;
 }
 /* EQ PS / EQ VSAV : qui fait le cours (toi, le formateur PS ou les deux) ; « Automatique » = un cours sur deux, en repartant du dernier choix */
 function profField(st, b) {
   if (!coursSav(st, b)) return "";
   const a = profsSav({...st, plan: st.plan.filter(x => x.id !== b.id).concat({...b, prof: ""})}).get(b.id) || "", f = nomF2(st, +b.j) || "le formateur PS";
-  const ap = a ? profNom(st, +b.j, a).replace(/^Toi$/, "toi").replace(/^Les deux$/, "les deux") : "selon « Qui fait quoi »";
+  const ap = a ? profNom(st, +b.j, a).replace(/^DS$/, "le DS").replace(/^Les deux$/, "les deux") : "selon « Qui fait quoi »";
   const op = (v, l) => `<option value="${v}"${(b.prof || "") === v ? " selected" : ""}>${esc(l)}</option>`;
-  return `<label class="wide">Cours fait par<select data-f="bprof">${op("", `Automatique, un cours sur deux (ici : ${ap})`)}${op("DS", "Toi" + (st.ds ? " – " + st.ds : ""))}${op("F2", f)}${op("both", "Les deux")}</select>
-    <small class="muted">Les cours suivants alternent à partir de ton choix.</small></label>`;
+  return `<label class="wide">Cours fait par<select data-f="bprof">${op("", `Automatique, un cours sur deux (ici : ${ap})`)}${op("DS", "DS" + (st.ds ? " – " + st.ds : ""))}${op("F2", f)}${op("both", "Les deux")}</select>
+    <small class="muted">Les cours suivants alternent à partir de ce choix.</small></label>`;
 }
 /* Qui fait quoi : une liste par poste (ce créneau d'abord, puis les autres tâches du même type), « Autre… » pour écrire */
 function qfqChoices(st, b) {
@@ -5977,20 +6034,40 @@ function qfqFields(st, b) {
       : msp ? ["MSP"] : here;
     if (msp && logiMSP(cur, mateOf(r, c))) cur = "MSP";
     if (cur && !H.includes(cur) && !O.includes(cur)) H.unshift(cur);
-    const fld = free[c] ? `<input type="text" value="${esc(cur)}" data-f="br" data-k="${c}" placeholder="Écris la tâche">`
+    const fld = free[c] ? `<input type="text" value="${esc(cur)}" data-f="br" data-k="${c}" placeholder="Tâche">`
       : `<select data-f="br" data-k="${c}"><option value="">${coursSav(st, b) && (c === "DS" || c === "F2") ? "— (selon « Cours fait par »)" : coursSav(st, b) && c === "L1" ? "— (" + lc(LOGI_AT) + ")" : "—"}</option>${H.length ? `<optgroup label="${prep ? "Préparer un atelier de ce créneau" : "Dans ce créneau"}">${H.map(v => op(v, cur)).join("")}</optgroup>` : ""}${O.length ? `<optgroup label="Autres tâches du stage">${O.map(v => op(v, cur)).join("")}</optgroup>` : ""}<option value="__autre">✎ Autre… (écrire)</option></select>`;
-    return `<label><span><b>${esc(lab)}</b> · ${esc(c === "DS" ? (st.ds || "toi") : t ? t.nom : "personne ce jour")}</span>${fld}</label>`; }).join("");
+    return `<label><span><b>${esc(lab)}</b> · ${esc(c === "DS" ? (st.ds || "DS") : t ? t.nom : "personne ce jour")}</span>${fld}</label>`; }).join("");
 }
 function bulkForm(st) {
   const tm = MODAL.who === "team", L = tm ? st.team : st.stag;
   return `<div class="dh2"><h2>Coller la liste ${tm ? "de l'encadrement" : "des stagiaires"}</h2><button class="btn sm" data-a="close">${ic("x")}</button></div>
-  <p class="muted">${tm ? "Une personne par ligne, sans toi (copiée depuis un mail ou un tableau), avec son téléphone sur la même ligne si tu l'as : il est repéré tout seul. Ceux qui sont déjà dans la liste gardent leurs cases cochées (CATE, Formateur, Permis PL, jours) ; pour les nouveaux, coche ensuite ce qu'ils savent faire."
-    : "Un stagiaire par ligne (copié depuis un mail ou un tableau), avec son téléphone sur la même ligne si tu l'as : il est repéré tout seul. L'ordre remplace les noms actuels dans l'ordre : les manœuvres déjà saisies restent attachées à la ligne."}</p>
-  <textarea id="bulkTxt" rows="14" style="width:100%">${esc(L.map(s => s.nom + (s.tel ? "   " + s.tel : "")).join("\n"))}</textarea>
+  <p class="muted">${tm ? "Une personne par ligne, sans le DS, avec son téléphone s'il y est. Chacun garde ses cases cochées ; cocher ensuite celles des nouveaux."
+    : "Un stagiaire par ligne, avec son téléphone s'il y est. Chacun garde ses manœuvres, même si l'ordre change."}</p>
+  <textarea id="bulkTxt" rows="14" style="width:100%">${esc(MODAL.txt != null ? MODAL.txt : L.map(s => s.nom + (s.tel ? "   " + s.tel : "")).join("\n"))}</textarea>
   <div class="df"><div class="grow"></div><button class="btn" data-a="close">Annuler</button><button class="btn pri big" data-a="bulk-save">Valider</button></div>`;
 }
 
 /* ===================== Actions ===================== */
+/* Liste collée : même personne si mêmes mots (sans grade, accents ni ordre), ou une lettre de différence, ou un prénom ajouté ;
+   les lignes « Stagiaire 1 », « Stagiaire 2 »… prennent les noms restants, d'abord à la même place */
+const GRADES = new Set("sap sp stag stagiaire cpl cch sgt sch adj adc maj lt ltn lte cne cdt col mr mme mle 1cl 2cl jsp".split(" "));
+const motsNom = v => String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(w => w.length > 1 && !GRADES.has(w)).sort();
+const sansNom = v => /^\s*(stagiaire\s*\d*)?\s*$/i.test(v || "");
+function unEcart(a, b) {   // au plus une lettre ajoutée, retirée ou changée
+  if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + (a.length >= b.length ? 1 : 0)) === b.slice(i + (b.length >= a.length ? 1 : 0));
+}
+function matchNoms(old, noms) {
+  const K = old.map(s => sansNom(s.nom) ? null : motsNom(s.nom)), N = noms.map(motsNom), out = noms.map(() => null), used = new Set();
+  const pass = f => N.forEach((n, i) => { if (out[i] || !n.length) return; const L = old.filter((s, j) => !used.has(s) && K[j] && K[j].length && f(n, K[j])); if (L.length === 1 && N.filter((m, x) => !out[x] && m.length && f(m, K[old.indexOf(L[0])])).length === 1) { out[i] = L[0]; used.add(L[0]); } });   // un seul rapprochement possible, sinon on n'invente rien
+  const eg = (a, b) => a.join(" ") === b.join(" ");
+  N.forEach((n, i) => { const j = old.findIndex((s, j) => !used.has(s) && K[j] && (n.length || K[j].length ? eg(n, K[j]) : s.nom === noms[i])); if (j >= 0) { out[i] = old[j]; used.add(old[j]); } });
+  pass((a, b) => a.join("").length > 5 && unEcart(a.join(" "), b.join(" ")));
+  pass((a, b) => { const [p, g] = a.length < b.length ? [a, b] : [b, a]; return p.length < g.length && p.every(w => g.includes(w)); });
+  noms.forEach((v, i) => { if (!out[i] && old[i] && !K[i] && !used.has(old[i])) { out[i] = old[i]; used.add(old[i]); } });
+  noms.forEach((v, i) => { if (out[i]) return; const j = old.findIndex((s, j) => !K[j] && !used.has(s)); if (j >= 0) { out[i] = old[j]; used.add(old[j]); } });
+  return out;
+}
 const newMan = (st, sids) => ({id: uid(), jour: UI.day, heure: "", theme: "", libre: "", libreOn: false, rcp: false, parts: (sids || []).map(sid => ({sid, c: {}, rem: ""}))});
 function removeStag(st, id) { st.stag = st.stag.filter(s => s.id !== id); st.tir.forEach(g => { g.ids = g.ids.filter(x => x !== id); }); st.man.forEach(m => { m.parts = m.parts.filter(p => p.sid !== id); }); st.man = st.man.filter(m => m.parts.length); }
 const A = {
@@ -6000,7 +6077,8 @@ const A = {
   sort: el => { UI.sort = el.dataset.k; commit(); },
   day: el => { UI.day = +el.dataset.d; commit(); },
   print: () => window.print(),
-  "print-fiche": () => { const st = cur(); printHTML(`<div class="psheet"><div class="phead">${logoL()}<div class="wt"><p class="psub">${esc(st.titre)} · ${esc(period(st))}${st.lieu ? " · " + esc(st.lieu) : ""}</p></div>${logoR(st)}</div>${ficheView(st)}</div>`, "Fiche " + ((document.querySelector(".dh2 h2") || {}).textContent || "stagiaire")); },
+  "print-fiche": () => { const st = cur(), x = st.stag.find(y => y.id === MODAL.id); if (x) printHTML(ficheSheet(st, x.id), "Fiche " + x.nom); },
+  "print-fiches": () => { const st = cur(); if (st.stag.length) printHTML(st.stag.map(x => ficheSheet(st, x.id)).join(""), "Fiches des stagiaires"); },
   pmode: el => { UI.planMode = el.dataset.k; commit(); },
   pday: el => { UI.planMode = "jour"; UI.day = +el.dataset.d; commit(); },
   "p-open": el => { const k = el.dataset.key; UI.openP = UI.openP === k ? null : k; render(); },
@@ -6017,8 +6095,8 @@ const A = {
   "resto-save": () => { const st = cur(), r = st.prep.resto, nom = r.nom.trim(); if (!nom) return;
     const x = restoSaved(st), v = {nom, mail: r.mail.trim(), tel: r.tel.trim(), prix: String(r.prix || "").trim()};
     if (x) Object.assign(x, v, {lieu: x.lieu || commune(st.lieu)}); else S.restos.push({id: uid(), ...v, lieu: commune(st.lieu)});
-    commit(); toast(x ? `« ${nom} » mis à jour dans tes restaurants ✓` : `« ${nom} » ajouté à tes restaurants ✓`); },
-  "resto-del": () => { const st = cur(), x = restoSaved(st); if (!x || !confirm(`Retirer « ${x.nom} » de ta liste de restaurants ?\nLe stage garde ce qui est rempli.`)) return;
+    commit(); toast(x ? `« ${nom} » mis à jour dans la liste ✓` : `« ${nom} » ajouté à la liste ✓`); },
+  "resto-del": () => { const st = cur(), x = restoSaved(st); if (!x || !confirm(`Retirer « ${x.nom} » de la liste de restaurants ?\nLe stage garde ce qui est rempli.`)) return;
     S.restos = S.restos.filter(y => y !== x); commit(); },
   "mat-ok": el => { const P = cur().prep, k = el.dataset.k, on = !P.ok[k]; if (on) P.ok[k] = true; else delete P.ok[k]; commit();
     toast(on ? "Validé ✓ : la ligne passe en bas et sort du mail" : "Remis dans la demande"); },
@@ -6048,19 +6126,21 @@ const A = {
   "ev-all": el => { const p = MODAL.m.parts[+el.dataset.i]; comps(cur()).forEach(c => { p.c[c.id] = "A"; }); renderModal(); },
   "ev-everyone": () => { const ch = !!CHEF(cur()); MODAL.m.parts.forEach(p => { if (!ch || p.ch) comps(cur()).forEach(c => { p.c[c.id] = "A"; }); }); renderModal(); },
   "man-save": () => { const st = cur(), m = MODAL.m;
-    if (!m.theme && !String(m.libre || "").trim()) return alert("Choisis le thème de la manœuvre.");
-    if (!m.parts.length) return alert("Clique sur le nom des stagiaires qui ont manœuvré.");
-    if (CHEF(st) && !m.parts.some(p => p.ch)) return alert(`Indique qui était ${TY(st).chefL.toLowerCase()} : bouton « ${CHEF(st)} » devant son nom.`);
+    if (!m.theme && !String(m.libre || "").trim()) return alert("Il manque le thème de la manœuvre.");
+    if (!m.parts.length) return alert("Il manque les stagiaires qui ont manœuvré : cliquer sur leurs noms.");
+    if (CHEF(st) && !m.parts.some(p => p.ch)) return alert(`Il manque le ${TY(st).chefL.toLowerCase()} : bouton « ${CHEF(st)} » devant son nom.`);
     const x = {id: m.id, jour: m.jour, heure: m.heure || "", theme: m.theme, libre: m.theme ? "" : m.libre.trim(), rcp: !!m.rcp, parts: m.parts};
     if (m.tk) x.tk = m.tk;
     const i = st.man.findIndex(y => y.id === x.id); if (i >= 0) st.man[i] = x; else st.man.push(x);
     UI.day = x.jour; if (UI.view !== "suivi") UI.view = "man"; MODAL = null; commit(); },
   "man-del": () => { const st = cur(); if (!confirm("Supprimer cette manœuvre ?")) return; st.man = st.man.filter(x => x.id !== MODAL.m.id); MODAL = null; commit(); },
   /* tirage */
+  "tir-bins": el => { const k = el.dataset.k, o = UI.binOpen = UI.binOpen || {}; if (o[k]) delete o[k]; else o[k] = true; render(); },
   "tir-toggle": () => { UI.tirOpen = !UI.tirOpen; render(); },
   "tir-sel": el => { const o = UI.tirSel.out, id = el.dataset.id; UI.tirSel.out = o.includes(id) ? o.filter(x => x !== id) : o.concat(id); render(); },
   "tir-run": () => { const st = cur(), ids = st.stag.map(s => s.id).filter(id => !UI.tirSel.out.includes(id));
     if (st.tir.length && !confirm(`Refaire le tirage ? Les ${unitOf(st)}s et thèmes actuels seront remplacés.`)) return;
+    for (const k in UI.binOpen || {}) delete UI.binOpen[k];
     if (I2(st)) tirInc(st, UI.day, ids); else { st.tir = tirDaySav(st, UI.day, ids); st.tirM = []; st.tirDay = UI.day; }
     commit(); },
   "tir-round": () => { const st = cur(), ids = st.stag.map(s => s.id).filter(id => !UI.tirSel.out.includes(id)), r = Math.max(0, ...st.tir.map(g => g.r)) + 1;
@@ -6125,9 +6205,12 @@ const A = {
       if (gone.length && !confirm(`${gone.length > 1 ? "Ces personnes ne sont pas dans la liste et seront retirées" : "Cette personne n'est pas dans la liste et sera retirée"} : ${gone.map(t => t.nom).join(", ")}. Continuer ?`)) return;
       st.team = next; MODAL = null; commit(); return;
     }
-    const gone = st.stag.slice(L.length), k = gone.filter(s => st.man.some(m => m.parts.some(p => p.sid === s.id))).length;
-    if (gone.length && !confirm(`${gone.length} stagiaire(s) en trop seront retirés${k ? " (avec leurs manœuvres)" : ""}. Continuer ?`)) return;
-    gone.forEach(s => removeStag(st, s.id)); L.map(splitTel).forEach(({nom, tel}, i) => { if (st.stag[i]) Object.assign(st.stag[i], {nom, tel}); else st.stag.push({id: uid(), nom, tel}); }); MODAL = null; commit(); },
+    // stagiaires : chacun est retrouvé par son nom, ses manœuvres le suivent quel que soit l'ordre collé
+    const V = L.map(splitTel), who = matchNoms(st.stag, V.map(v => v.nom)), used = new Set(who.filter(Boolean)), gone = st.stag.filter(s => !used.has(s));
+    const nb = s => st.man.filter(m => m.parts.some(p => p.sid === s.id)).length, G = gone.filter(s => !sansNom(s.nom) || nb(s));
+    if (G.length && !confirm(`${G.length > 1 ? "Ces stagiaires ne sont pas dans la liste et seront retirés" : "Ce stagiaire n'est pas dans la liste et sera retiré"} : ${G.map(s => s.nom + (nb(s) ? ` (${plur(nb(s), "manœuvre")})` : "")).join(", ")}. Continuer ?`)) return;
+    const next = V.map(({nom, tel}, i) => who[i] ? Object.assign(who[i], {nom, tel: tel || who[i].tel}) : {id: uid(), nom, tel});
+    gone.forEach(s => removeStag(st, s.id)); st.stag = next; MODAL = null; commit(); },
   "team-add": () => { const st = cur(); st.team.push({id: uid(), nom: "", tel: "", q: [], jours: JOURS(st)}); commit(); const L = document.querySelectorAll('input[data-f="team"]'); if (L.length) L[L.length - 1].focus(); },
   "team-del": el => { const st = cur(), t = st.team.find(x => x.id === el.dataset.id); if (confirm(`Retirer ${t.nom || "cette personne"} de l'équipe ?`)) { st.team = st.team.filter(x => x !== t); commit(); } },
   tj: el => { const t = cur().team.find(x => x.id === el.dataset.id), d = +el.dataset.d, J = joursOf(t); t.jours = J.includes(d) ? J.filter(x => x !== d) : J.concat(d).sort(); commit(); },
@@ -6153,7 +6236,7 @@ const A = {
    - au-delà de 1 Mo, GitHub ne met pas le contenu dans sa réponse JSON : le fichier est alors relu en brut (sinon il paraîtrait vide et la fusion effacerait tout) ;
    - fichier en ligne absent ou vide : on le recrée à partir de ce PC, sans rien effacer ici ; fichier d'un autre logiciel : on n'écrit rien. */
 const SYNC_KEY = "ds-stages-sync", SYNC_FILE = "stages_ds.json", SYNC_APP = "Gestion_stages_DS";
-const SY = {code: "", base: null, sha: null, status: "local", msg: "", last: null, busy: false, again: false, timer: null, pend: false};
+const SY = {code: "", txt: "", base: null, sha: null, status: "local", msg: "", last: null, busy: false, again: false, timer: null, pend: false};
 const b64enc = s => { const b = new TextEncoder().encode(s); let x = ""; for (let i = 0; i < b.length; i += 0x8000) x += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(x); };
 const b64dec = s => { const x = atob(String(s).replace(/\s+/g, "")), b = new Uint8Array(x.length); for (let i = 0; i < x.length; i++) b[i] = x.charCodeAt(i); return new TextDecoder().decode(b); };
 const b64u = s => b64enc(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -6190,8 +6273,9 @@ const SyncF = (() => {
       o[last] = clone(v); }
     const fix = o => { if (!isObj(o)) return o; const K = Object.keys(o);
       if (K.some(k => k === "#o" || k[0] === "@")) { const seen = new Set(), arr = [];
-        (Array.isArray(o["#o"]) ? o["#o"] : []).forEach(id => { const k = "@" + ek(id); if (o[k] !== undefined && !seen.has(k)) { seen.add(k); arr.push(fix(o[k])); } });
-        K.forEach(k => { if (k[0] === "@" && !seen.has(k)) arr.push(fix(o[k])); });
+        const add = k => { const x = fix(o[k]); seen.add(k); if (isObj(x) && (x.id !== undefined || x.sid !== undefined)) arr.push(x); };   // reste d'un élément supprimé ailleurs (plus d'identifiant) : il reste supprimé
+        (Array.isArray(o["#o"]) ? o["#o"] : []).forEach(id => { const k = "@" + ek(id); if (o[k] !== undefined && !seen.has(k)) add(k); });
+        K.forEach(k => { if (k[0] === "@" && !seen.has(k)) add(k); });
         return arr; }
       const r = {}; K.forEach(k => { r[dk(k)] = fix(o[k]); }); return r; };
     return fix(root);
@@ -6214,7 +6298,7 @@ const GH = {
   async get(c) {
     const r = await fetch(GH.url(c) + "?t=" + Date.now(), {headers: GH.hdr(c), cache: "no-store"});
     if (r.status === 404) return {sha: null, doc: null};
-    if (r.status === 401 || r.status === 403) throw GH.err("auth", "Accès refusé : vérifie le jeton (droit « Contents : Read and write » sur ce dépôt) et sa date d'expiration.");
+    if (r.status === 401 || r.status === 403) throw GH.err("auth", "Accès refusé : vérifier le jeton (droit « Contents : Read and write » sur ce dépôt) et sa date d'expiration.");
     if (!r.ok) throw GH.err("http", "GitHub a répondu " + r.status + ".");
     const j = await r.json(); if (!j || Array.isArray(j) || j.type !== "file") throw GH.err("json", "« " + SYNC_FILE + " » n'est pas un fichier dans ce dépôt.");
     let txt = "";
@@ -6237,35 +6321,44 @@ const GH = {
     const j = await r.json(); return j && j.content ? j.content.sha : null;
   }
 };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+/* 2 envois en même temps dans le même dépôt (données + PDF) : GitHub en refuse un (409), on le renvoie */
+async function retry409(f) { for (let n = 1; ; n++) { const r = await f(); if (r.status !== 409 || n > 5) return r; await wait(500 * n); } }
 const isOurs = d => !!d && typeof d === "object" && !Array.isArray(d) && Array.isArray(d.stages) && (!d.app || d.app === SYNC_APP);
 const notOurs = () => GH.err("foreign", "Le fichier « " + SYNC_FILE + " » de ce dépôt ne vient pas de ce logiciel : rien n'a été envoyé.");
 /* ce qui est synchronisé : tout sauf l'affichage de ce PC (onglet, jour, tri) */
 const syncDoc = () => { const o = Object.assign({}, S); delete o.ui; delete o.cur; o.app = SYNC_APP; return o; };   // l'affichage (vue, stage ouvert) reste propre à chaque appareil
 const syncFlat = () => SyncF.flatten(syncDoc());
 const syncDirty = () => !!conn() && !SyncF.eq(syncFlat(), SY.base || {});
-function syncLoad() { try { const o = JSON.parse(localStorage.getItem(SYNC_KEY) || "null"); if (o && o.code) { SY.code = o.code; SY.base = o.base || null; SY.sha = o.sha || null; } } catch (e) { /* rien */ } }
-function syncSave() { try { if (SY.code) localStorage.setItem(SYNC_KEY, JSON.stringify({code: SY.code, base: SY.base, sha: SY.sha})); else localStorage.removeItem(SYNC_KEY); } catch (e) { /* rien */ } }
+function syncLoad() { try { const t = localStorage.getItem(SYNC_KEY) || "", o = JSON.parse(t || "null"); SY.txt = t; if (o && o.code) { SY.code = o.code; SY.base = o.base || null; SY.sha = o.sha || null; } } catch (e) { /* rien */ } }
+function syncSave() { try { if (SY.code) { const t = JSON.stringify({code: SY.code, base: SY.base, sha: SY.sha}); localStorage.setItem(SYNC_KEY, t); SY.txt = t; } else { localStorage.removeItem(SYNC_KEY); SY.txt = ""; } } catch (e) { /* rien */ } }
+function syncReload() {   // une autre fenêtre a synchronisé (ou arrêté) : on repart de son point de comparaison
+  let t = ""; try { t = localStorage.getItem(SYNC_KEY) || ""; } catch (e) { return; }
+  if (t === SY.txt) return; if (!t) { SY.txt = ""; SY.code = ""; SY.base = null; SY.sha = null; clearTimeout(SY.timer); } else syncLoad();
+}
 /* données reçues : elles remplacent celles de ce PC (l'affichage de ce PC est gardé) */
 function applyDoc(doc) {
-  const ui = S.ui, cu = S.cur, o = normalize(clone(doc)); delete o.app; o.ui = ui; if (o.stages.some(x => x.id === cu)) o.cur = cu; S = o; keepWeb();
-  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* rien */ }
+  const ui = S.ui, cu = S.cur, o = normalize(clone(doc)); delete o.app; o.ui = ui; if (o.stages.some(x => x.id === cu)) o.cur = cu; S = o; keepWeb(); store(); redraw();
+}
+function redraw() {
   const a = document.activeElement;   // on ne redessine pas sous les doigts : la page est mise à jour en quittant le champ
-  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "file") { if (!SY.pend) { SY.pend = true; a.addEventListener("blur", () => setTimeout(() => { SY.pend = false; render(); }, 150), {once: true}); } }
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "file") { if (!SY.pend) { SY.pend = true; a.addEventListener("blur", () => setTimeout(() => { if (SY.pend) { SY.pend = false; redraw(); } }, 350), {once: true}); } }   // passé dans une autre case : on attend encore
   else render();
 }
 function syncTouch() { if (!conn()) return; clearTimeout(SY.timer); SY.timer = setTimeout(() => { if (syncDirty()) { SY.status = "dirty"; updatePill(); doSync(); } }, 2500); }
 async function doSync() {
-  const c = conn(); if (!c) return;
   if (SY.busy) { SY.again = true; return; }
+  if (pullOther()) redraw(); syncReload();
+  const c = conn(); if (!c) return;
   SY.busy = true; SY.again = false; clearTimeout(SY.timer); SY.status = "sync"; updatePill();
   try {
     const snap = syncFlat(); let res = null, tries = 0;
     while (!res) {
       const rem = await GH.get(c); if (rem.doc && !isOurs(rem.doc)) throw notOurs();
-      const rf = rem.doc ? SyncF.flatten(rem.doc) : null, merged = rf ? SyncF.merge3(SY.base || {}, snap, rf) : snap;
+      const rf = rem.doc ? SyncF.flatten(rem.doc) : null, merged = rf ? SyncF.flatten(SyncF.unflatten(SyncF.merge3(SY.base || {}, snap, rf))) : snap;
       const doc = SyncF.unflatten(merged); if (!isOurs(doc) || !doc.stages.length) throw GH.err("check", "Fusion impossible : rien n'a été modifié.");
       if (rf && SyncF.eq(merged, rf)) { res = {merged, sha: rem.sha}; break; }
-      try { res = {merged, sha: await GH.put(c, doc, rem.sha)}; } catch (e) { if (e.code === "conflict" && ++tries < 4) continue; throw e; }
+      try { res = {merged, sha: await GH.put(c, doc, rem.sha)}; } catch (e) { if (e.code === "conflict" && ++tries < 5) { await wait(300 * tries); continue; } throw e; }
     }
     // pendant l'échange, on a pu continuer à saisir : ces dernières modifications sont gardées
     const now = syncFlat(), fin = SyncF.merge3(snap, now, res.merged);
@@ -6283,11 +6376,11 @@ async function doSync() {
 
 /* --- affichage --- */
 const SYL = {local: ["Synchro", "off"], ok: ["Synchronisé", "ok"], dirty: ["À envoyer", "wa"], sync: ["Synchronisation…", "wa"], err: ["Erreur de synchro", "ko"], offline: ["Hors ligne", "wa"]};
-const bkBtns = () => `<button class="btn" data-a="export" title="Télécharge un fichier .json avec toutes tes données">${ic("save")}<span>Sauvegarder</span></button>
-        <button class="btn" data-a="import" title="Recharge un fichier .json">${ic("folder-open")}<span>Charger</span></button>`;
+const bkBtns = () => `<button class="btn" data-a="export" title="Télécharger un fichier .json avec toutes les données">${ic("save")}<span>Sauvegarder</span></button>
+        <button class="btn" data-a="import" title="Recharger un fichier .json">${ic("folder-open")}<span>Charger</span></button>`;
 function syncPill() {
   const s = conn() ? SY.status : "local", L = SYL[s] || SYL.local, hm = d => d.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
-  const txt = s === "ok" && SY.last ? L[0] + " " + hm(SY.last) : L[0], tip = SY.msg || (s === "local" ? "Synchroniser tes données entre tes PC" : "Synchronisation entre tes PC");
+  const txt = s === "ok" && SY.last ? L[0] + " " + hm(SY.last) : L[0], tip = SY.msg || (s === "local" ? "Synchroniser les données entre les appareils" : "Synchronisation entre les appareils");
   return `<button id="syncp" class="btn syncp ${L[1]}" data-a="sync-open" title="${esc(tip)}">${ic(s === "local" ? "cloud-off" : "cloud")}<span>${esc(txt)}</span></button>`;
 }
 function updatePill() { const el = $("syncp"); if (el) el.outerHTML = syncPill(); const sv = $("saved"); if (sv) sv.hidden = !!conn(); }
@@ -6298,19 +6391,19 @@ function pubLine() {
 }
 function syncForm() {
   const M = MODAL, c = conn(), close = `<button class="btn sm" data-a="close">${ic("x")}</button>`;
-  const head = `<div class="dh2"><h2>Synchronisation entre tes appareils</h2><div class="grow"></div>${close}</div>`;
+  const head = `<div class="dh2"><h2>Synchronisation entre les appareils</h2><div class="grow"></div>${close}</div>`;
   const msg = M.msg ? `<p class="symsg ${M.err ? "ko" : "ok"}">${esc(M.msg)}</p>` : "";
   if (c) { const s = SY.status, L = SYL[s] || SYL.ok, hm = SY.last ? " à " + SY.last.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}) : "";
     return head + `<p class="sybn ${L[1]}">${esc(s === "ok" ? "Synchronisé" + hm : s === "err" || s === "offline" ? SY.msg || L[0] : L[0])}</p>
       <p class="small">Dépôt <b>${esc(c.repo)}</b> · fichier <b>${SYNC_FILE}</b></p>
       <div class="row"><button class="btn pri" data-a="sync-now"${SY.busy ? " disabled" : ""}>${ic("refresh-cw")}Synchroniser maintenant</button>
       <button class="btn" data-a="sync-copy">${ic("copy")}Copier le code pour un autre PC</button><button class="btn danger" data-a="sync-off">Arrêter sur cet appareil</button></div>
-      <p class="muted small">Le code contient ton jeton : ne l'envoie pas par SMS ni par mail.</p>
+      <p class="muted small">Le code contient le jeton : ne pas l'envoyer par SMS ni par mail.</p>
       <h3 class="scat">Téléphone</h3>
       <div class="row syin"><input id="syWeb" placeholder="Adresse de la page en ligne : https://…/stages.html" autocomplete="off" value="${esc(M.web != null ? M.web : webDef())}">
       <button class="btn" data-a="sync-qr">${ic(M.qr ? "x" : "qr-code")}${M.qr ? "Masquer le QR code" : "Afficher le QR code"}</button></div>
       ${pubLine()}
-      ${M.qr ? `<div class="syqrw">${qrSvg(M.qr)}</div><p class="muted small">À scanner avec l'appareil photo du téléphone ; il contient ton jeton.</p>` : ""}
+      ${M.qr ? `<div class="syqrw">${qrSvg(M.qr)}</div><p class="muted small">À scanner avec l'appareil photo du téléphone ; il contient le jeton.</p>` : ""}
       <h3 class="scat">Copie de secours</h3>
       <div class="row sybk">${bkBtns()}</div>
       <p class="muted small">Fichier .json gardé sur cet appareil, pour revenir en arrière après une erreur.</p>` + msg; }
@@ -6360,7 +6453,7 @@ async function syncConnect(code) {
     const rf = SyncF.flatten(rem.doc);
     if (!SyncF.eq(rf, loc)) { try { localStorage.setItem("ds-stages-avant-synchro", JSON.stringify({le: new Date().toISOString(), S})); } catch (e) { /* place insuffisante : tant pis pour la copie */ } applyDoc(rem.doc); }
     M.busy = false; M.msg = "Synchronisation activée : données en ligne récupérées."; setConn(code, rf, rem.sha); return;
-  } catch (e) { M.msg = (e && e.name === "TypeError") ? "GitHub injoignable : vérifie la connexion." : (e && e.message) || String(e); M.err = true; }
+  } catch (e) { M.msg = (e && e.name === "TypeError") ? "GitHub injoignable : vérifier la connexion." : (e && e.message) || String(e); M.err = true; }
   M.busy = false; renderModal();
 }
 Object.assign(A, {
@@ -6369,19 +6462,19 @@ Object.assign(A, {
   "sync-create": () => { const r0 = (($("syRepo") || {}).value || "").trim(), t = (($("syTok") || {}).value || "").trim();
     const r = r0.replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/i, "").replace(/\/+$/, "");
     MODAL.repo = r0; MODAL.tok = t;
-    if (!REPO_RE.test(r) || !t) { MODAL.msg = "Indique le dépôt (pseudo/nom) et le jeton."; MODAL.err = true; return renderModal(); }
+    if (!REPO_RE.test(r) || !t) { MODAL.msg = "Il manque le dépôt (pseudo/nom) ou le jeton."; MODAL.err = true; return renderModal(); }
     syncConnect(makeCode({token: t, repo: r})); },
   "sync-now": () => { MODAL.msg = ""; doSync(); },
   "sync-qr": () => { const M = MODAL, c = conn(); if (!c) return;
     if (M.qr) { M.qr = ""; return renderModal(); }
     const v = ($("syWeb") || {}).value || "", u = webOf(v); M.web = v;
-    if (!u) { M.msg = "Indique l'adresse de la page en ligne (https://…)."; M.err = true; return renderModal(); }
+    if (!u) { M.msg = "Il manque l'adresse de la page en ligne (https://…)."; M.err = true; return renderModal(); }
     M.msg = ""; M.err = false; M.web = u;
     if (S.webUrl !== u) { S.webUrl = u; save(); pubCheck(true); }
     M.qr = u + "#code=" + makeCode(c); renderModal(); },
   "sync-copy": () => { const c = conn(); if (!c) return; const code = makeCode(c);
-    const ok = () => { MODAL.msg = "Code copié : colle-le dans « Synchro » sur l'autre PC."; MODAL.err = false; renderModal(); };
-    try { navigator.clipboard.writeText(code).then(ok, () => { prompt("Copie ce code (Ctrl+C) :", code); }); } catch (e) { prompt("Copie ce code (Ctrl+C) :", code); } },
+    const ok = () => { MODAL.msg = "Code copié : à coller dans « Synchro » sur l'autre PC."; MODAL.err = false; renderModal(); };
+    try { navigator.clipboard.writeText(code).then(ok, () => { prompt("Code à copier (Ctrl+C) :", code); }); } catch (e) { prompt("Code à copier (Ctrl+C) :", code); } },
   "sync-off": () => { if (!confirm("Arrêter la synchronisation sur cet appareil ? Les données y restent.")) return;
     clearTimeout(SY.timer); SY.code = ""; SY.base = null; SY.sha = null; SY.status = "local"; SY.msg = ""; syncSave(); MODAL = null; render(); }
 });
@@ -6396,7 +6489,7 @@ function webHtml() {
   const g = id => { const e = document.getElementById(id); return e ? e.textContent : null; }, css = g("appcss"), data = g("appdata"), app = g("appcode");
   if (css == null || data == null || app == null || !PERSO_RE.test(data)) return "";
   const d2 = data.replace(PERSO_RE, () => "/*@PERSO*/const PERSO = PERSO_WEB;/*@FIN*/");
-  return `<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n${WEB_HEAD}<title>Gestion de stage – DS SDIS 85</title>\n<style id="appcss">${css}</style>\n</head>\n<body>\n<div id="app"><p style="padding:20px">Chargement… (si ce message reste affiché, active JavaScript)</p></div>\n<div id="modal" class="hide"></div>\n<script id="appdata">${d2}<\/script>\n<script id="appcode">${app}<\/script>\n</body>\n</html>\n`;
+  return `<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n${WEB_HEAD}<title>Gestion de stage – DS SDIS 85</title>\n<style id="appcss">${css}</style>\n</head>\n<body>\n<div id="app"><p style="padding:20px">Chargement… (si ce message reste affiché, activer JavaScript)</p></div>\n<div id="modal" class="hide"></div>\n<script id="appdata">${d2}<\/script>\n<script id="appcode">${app}<\/script>\n</body>\n</html>\n`;
 }
 function pubTarget(u) {   // https://pseudo.github.io/depot/stages.html → dépôt pseudo/depot, fichier stages.html
   const m = /^https:\/\/([a-z0-9-]+)\.github\.io\/([^?#]*)/i.exec(String(u || "")); if (!m) return null;
@@ -6434,8 +6527,8 @@ async function pubCheck(force) {
   if (!canPub() || PUB.busy || (!force && Date.now() - PUB.t < 30000)) return;
   const c = conn(), T = pubTarget(S.webUrl), P = S.webPub || {}; PUB.t = Date.now();
   if (!T) { PUB.st = "ko"; PUB.msg = "Pour la mettre à jour d'ici, l'adresse de la page doit être du type https://pseudo.github.io/depot/stages.html."; return pubShow(); }
-  if (P.build && P.build > BUILD) { PUB.st = "old"; PUB.msg = "La page téléphone a une version plus récente que ce PC : ouvre ici le dernier fichier du logiciel."; return pubShow(); }
-  const html = webHtml(); if (!html) { PUB.st = "ko"; PUB.msg = "Impossible de relire le logiciel : recharge la page."; return pubShow(); }
+  if (P.build && P.build > BUILD) { PUB.st = "old"; PUB.msg = "La page téléphone a une version plus récente que ce PC : ouvrir ici le dernier fichier du logiciel."; return pubShow(); }
+  const html = webHtml(); if (!html) { PUB.st = "ko"; PUB.msg = "Impossible de relire le logiciel : recharger la page."; return pubShow(); }
   const at = T.repo + "/" + T.path; PUB.busy = true;
   try {
     const rem = await ghStat(c, T.repo, T.path), mine = rem && P.at === at && P.sha === rem.sha;
@@ -6443,7 +6536,7 @@ async function pubCheck(force) {
     else {
       if (rem && !mine) {   // un fichier est déjà là : on ne remplace que la page de ce logiciel (jamais celle du CS)
         const txt = await ghRaw(c, T.repo, T.path);
-        if (!txt.includes('SYNC_APP = "' + SYNC_APP + '"')) throw GH.err("foreign", "« " + T.path + " » est une autre page de ce dépôt : choisis une autre adresse (…/stages.html).");
+        if (!txt.includes('SYNC_APP = "' + SYNC_APP + '"')) throw GH.err("foreign", "« " + T.path + " » est une autre page de ce dépôt : choisir une autre adresse (…/stages.html).");
       }
       PUB.st = "busy"; pubShow();
       const sha = await ghPutText(c, T.repo, T.path, html, rem && rem.sha);
@@ -6451,7 +6544,7 @@ async function pubCheck(force) {
     }
   } catch (e) {
     PUB.st = "ko";
-    PUB.msg = e && e.code === "auth" ? "Le jeton n'a pas accès au dépôt « " + T.repo + " » : sur GitHub, ajoute ce dépôt au jeton (droit « Contents : Read and write »)."
+    PUB.msg = e && e.code === "auth" ? "Le jeton n'a pas accès au dépôt « " + T.repo + " » : sur GitHub, ajouter ce dépôt au jeton (droit « Contents : Read and write »)."
       : e && e.name === "TypeError" ? "GitHub injoignable : la page téléphone sera mise à jour plus tard." : (e && e.message) || String(e);
   }
   PUB.busy = false; pubShow();
@@ -6465,7 +6558,7 @@ Object.assign(A, {
     UPD.busy = true; UPD.msg = ""; render(); save(); if (conn() && syncDirty()) await doSync();
     let on = "";   // version vraiment en ligne : GitHub met 1 à 2 min à publier la page déposée par le PC
     try { const r = await fetch(base + "?t=" + Date.now(), {cache: "no-store"}); if (r.ok) { const m = /const BUILD = "([^"]+)"/.exec(await r.text()); on = m ? m[1] : ""; } } catch (e) { /* pas de réponse : on recharge quand même */ }
-    if (on && want && on < want) { UPD.busy = false; UPD.msg = "Mise en ligne en cours : réessaie dans 2 min."; return render(); }
+    if (on && want && on < want) { UPD.busy = false; UPD.msg = "Mise en ligne en cours : réessayer dans 2 min."; return render(); }
     location.replace(base + "?v=" + encodeURIComponent((on || want) + "-" + Date.now()));   // adresse toujours nouvelle : jamais l'ancienne page gardée en mémoire
   }
 });
@@ -6518,7 +6611,7 @@ const docPath = h => DOC_DIR + "/" + h + ".pdf";
 async function docList(c) {   // PDF déjà en ligne : empreinte → sha du fichier
   const r = await fetch(ghU(c.repo, DOC_DIR) + "?t=" + Date.now(), {headers: GH.hdr(c), cache: "no-store"});
   if (r.status === 404) return {};
-  if (r.status === 401 || r.status === 403) throw GH.err("auth", "Accès refusé : vérifie le jeton (droit « Contents : Read and write » sur ce dépôt).");
+  if (r.status === 401 || r.status === 403) throw GH.err("auth", "Accès refusé : vérifier le jeton (droit « Contents : Read and write » sur ce dépôt).");
   if (!r.ok) throw GH.err("http", "GitHub a répondu " + r.status + ".");
   const j = await r.json(), o = {};
   if (Array.isArray(j)) for (const x of j) { const m = x && x.type === "file" && /^([0-9a-z]+)\.pdf$/.exec(x.name); if (m) o[m[1]] = x.sha; }
@@ -6526,7 +6619,8 @@ async function docList(c) {   // PDF déjà en ligne : empreinte → sha du fich
 }
 async function docUp(c, h, nom) {
   const blob = await docTx("readonly", s => s.get(h)); if (!blob) return false;
-  const r = await fetch(ghU(c.repo, docPath(h)), {method: "PUT", headers: Object.assign({"Content-Type": "application/json"}, GH.hdr(c)), body: JSON.stringify({message: "Document " + nom, content: await blobB64(blob)})});
+  const body = JSON.stringify({message: "Document " + nom, content: await blobB64(blob)});
+  const r = await retry409(() => fetch(ghU(c.repo, docPath(h)), {method: "PUT", headers: Object.assign({"Content-Type": "application/json"}, GH.hdr(c)), body}));
   if (r.status === 422) return true;   // déjà en ligne : même empreinte, même fichier
   if (r.status === 401 || r.status === 403 || r.status === 404) throw GH.err("auth", "Envoi refusé : le jeton doit avoir le droit « Contents : Read and write » sur ce dépôt.");
   if (r.status === 413) throw GH.err("big", "« " + nom + " » est trop lourd pour GitHub.");
@@ -6538,18 +6632,18 @@ async function docDown(c, h) {
   if (r.status === 404) return false;
   if (!r.ok) throw GH.err(r.status === 401 || r.status === 403 ? "auth" : "http", "GitHub a répondu " + r.status + ".");
   const buf = await r.arrayBuffer();
-  if (/^[0-9a-f]{40}$/.test(h) && await docHash(buf) !== h) throw GH.err("hash", "Un document reçu est incomplet : réessaie.");
+  if (/^[0-9a-f]{40}$/.test(h) && await docHash(buf) !== h) throw GH.err("hash", "Un document reçu est incomplet : réessayer.");
   await docTx("readwrite", s => s.put(new Blob([buf], {type: "application/pdf"}), h)); return true;
 }
 async function docDel(c, h, sha, nom) {
-  await fetch(ghU(c.repo, docPath(h)), {method: "DELETE", headers: Object.assign({"Content-Type": "application/json"}, GH.hdr(c)), body: JSON.stringify({message: "Document retiré : " + nom, sha})});
+  await retry409(() => fetch(ghU(c.repo, docPath(h)), {method: "DELETE", headers: Object.assign({"Content-Type": "application/json"}, GH.hdr(c)), body: JSON.stringify({message: "Document retiré : " + nom, sha})}));
 }
-const docErr = e => e && e.name === "TypeError" ? "GitHub injoignable : réessaie plus tard." : (e && e.message) || String(e);
+const docErr = e => e && e.name === "TypeError" ? "GitHub injoignable : réessayer plus tard." : (e && e.message) || String(e);
 const docMsg = (m, err) => { DOCL.msg = m; DOCL.err = !!err; if (UI.view === "docs") render(); };
 const plur = (n, s) => n + " " + s + (n > 1 ? "s" : "");
 async function docsAdd(files) {
   const st = cur(), list = files.filter(f => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
-  if (!list.length) return docMsg("Choisis un fichier PDF.", true);
+  if (!list.length) return docMsg("Ce n'est pas un fichier PDF.", true);
   if (DOCL.busy) return; DOCL.busy = true; docMsg("Ajout…");
   const added = [], dup = [], other = new Set(); let err = "";
   for (const f of list) {
@@ -6597,8 +6691,8 @@ VIEWS.docs = st => {
   if (!DOCL.ready && !DOCL.loading) docsLoad();
   const L = S.docs.filter(d => d.type === st.type).sort((a, b) => a.nom.localeCompare(b.nom, "fr")), c = conn();
   const mo = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(n / 1024)) + " ko";
-  const row = d => { const u = DOCL.url[d.h], st2 = !DOCL.ready || u ? "" : c ? " · à télécharger : « Mettre à jour »" : " · pas sur cet appareil";
-    return `<li class="dr${u || !DOCL.ready ? "" : " off"}">${ic("file-text")}<div class="dn">${u ? `<a href="${u}" target="_blank" rel="noopener">${esc(d.nom)}</a>` : `<span>${esc(d.nom)}</span>`}<small>${mo(d.taille)}${st2}</small></div>
+  const row = d => { const u = DOCL.url[d.h], st2 = !DOCL.ready || u ? "" : c ? " · cliquer pour le télécharger" : " · pas sur cet appareil : activer la synchro";
+    return `<li class="dr${u || !DOCL.ready ? "" : " off"}">${ic("file-text")}<div class="dn">${u ? `<a href="${u}" target="_blank" rel="noopener">${esc(d.nom)}</a>` : c && DOCL.ready ? `<button class="dget" data-a="doc-get" data-id="${d.id}"${DOCL.busy ? " disabled" : ""}>${esc(d.nom)}</button>` : `<span>${esc(d.nom)}</span>`}<small>${mo(d.taille)}${st2}</small></div>
       <button class="x" data-a="doc-del" data-id="${d.id}" title="Retirer ce document">${ic("x")}</button></li>`; };
   return `<section class="card">
     <div class="ch"><h2>${ic("file-text")}Documents <span class="count">${L.length}</span></h2><div class="grow"></div>
@@ -6611,6 +6705,12 @@ VIEWS.docs = st => {
 Object.assign(A, {
   "doc-add": () => { const f = $("docFile"); if (f) f.click(); },
   "doc-maj": () => docsMaj(),
+  "doc-get": async el => {   // un seul document : téléchargé sur cet appareil au clic
+    const d = S.docs.find(x => x.id === el.dataset.id), c = conn(); if (!d || !c || DOCL.busy) return;
+    DOCL.busy = true; docMsg("Téléchargement : " + d.nom + "…"); let ok = false, err = "";
+    try { ok = await docDown(c, d.h); } catch (e) { err = docErr(e); }
+    DOCL.busy = false; await docsLoad();
+    docMsg(err ? "Téléchargement impossible : " + err : ok ? "« " + d.nom + " » reçu : cliquer dessus pour l'ouvrir." : "« " + d.nom + " » n'est pas encore en ligne : « Mettre à jour » sur l'appareil qui l'a ajouté.", !ok); },
   "doc-del": async el => {
     const d = S.docs.find(x => x.id === el.dataset.id); if (!d || !confirm(`Retirer « ${d.nom} » de ce stage ?`)) return;
     S.docs = S.docs.filter(x => x !== d); DOCL.msg = ""; commit();
@@ -6764,7 +6864,7 @@ async function printHTML(html, name) {
   html = fitOnePage(html); html = fitWords(html);
   if (mode === "pdf") {
     try { await pdfExport(html, name); return; }
-    catch (e) { console.warn("PDF direct impossible", e); toast("Ici, le PDF passe par la fenêtre d'impression : choisis « Enregistrer au format PDF »."); await new Promise(r => setTimeout(r, 1200)); }
+    catch (e) { console.warn("PDF direct impossible", e); toast("Ici, le PDF passe par la fenêtre d'impression : choisir « Enregistrer au format PDF »."); await new Promise(r => setTimeout(r, 1200)); }
   }
   let z = $("printzone"); if (!z) { z = document.createElement("div"); z.id = "printzone"; document.body.appendChild(z); }
   z.innerHTML = html; setPage(isPortrait(html)); document.body.classList.add("print-zone"); window.print();
@@ -6775,7 +6875,7 @@ function toast(t) { let el = $("toast"); if (!el) { el = document.createElement(
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); }
   catch (e) { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
-  toast("Copié ✓ Colle-le dans ton mail ou ton SMS");
+  toast("Copié ✓ À coller dans un mail ou un SMS");
 }
 
 /* ===================== Évènements ===================== */
@@ -6805,14 +6905,14 @@ function onField(el, final) {
     case "resto": { st.prep.resto[k] = k === "tel" && final ? fmtTel(v) : v; if (final && k === "tel") el.value = st.prep.resto.tel;
       const m = restoMail(st), pv = $("restoPrev"), go = $("restoGo"); if (pv) pv.textContent = mailTxt(m); if (go) go.href = mailHref(m);
       if (k === "nom") { const sv = restoSaved(st), b = document.querySelector('[data-a="resto-save"]'), x = document.querySelector('[data-a="resto-del"]');   // bouton à jour pendant la frappe
-        if (b) { b.disabled = !v.trim(); b.innerHTML = ic("save") + (sv ? "Mettre à jour dans mes restaurants" : "Enregistrer dans mes restaurants"); } if (x) x.hidden = !sv; }
+        if (b) { b.disabled = !v.trim(); b.innerHTML = ic("save") + (sv ? "Mettre à jour dans la liste" : "Enregistrer dans la liste"); } if (x) x.hidden = !sv; }
       break; }
     case "team": { const t = st.team.find(x => x.id === el.dataset.id); if (t) t.nom = v; if (final) { save(); render(); return; } break; }
     case "st": st[k] = v; if (k === "comp") st.titre = stTitre(st); if (final && k === "lieu") autoResto(st); if (final && el.dataset.rr) { save(); render(); return; } break;
     case "resto-pick": { if (!final) return; const x = S.restos.find(y => y.id === v);
       if (!x) { if (v) return; Object.assign(st.prep.resto, {nom: "", mail: "", tel: ""}); save(); render();
         const n = document.querySelector('[data-f="resto"][data-k="nom"]'); if (n) n.focus();
-        toast("Saisis le nouveau restaurant, puis « Enregistrer dans mes restaurants »"); return; }
+        toast("Saisir le nouveau restaurant, puis « Enregistrer dans la liste »"); return; }
       Object.assign(st.prep.resto, {nom: x.nom, mail: x.mail, tel: x.tel, prix: x.prix}); save(); render(); return; }
     case "m": MODAL.m[k] = v; return;
     case "j1": if (!final) return; st.dates = autoDates(v, NJ(st)); st.j1 = st.dates[0]; sortStages(S); save(); render(); return;
@@ -6833,7 +6933,7 @@ function onField(el, final) {
       if (!final) return;
       if (v === "__autre") { MODAL.free = {...(MODAL.free || {}), [k]: true}; renderModal(); const i = document.querySelector(`#modal [data-f="br"][data-k="${k}"]`); if (i) i.focus(); return; }
       const prev = r[k] || "", other = Object.keys(r).filter(c => c !== k && r[c] === v), P = postes(st), M = matchDay(st, +MODAL.b.j);
-      const who = c => c === "DS" ? "toi" : M.byCode[c] ? M.byCode[c].nom || "?" : P[c][0];
+      const who = c => c === "DS" ? "Le DS" : M.byCode[c] ? M.byCode[c].nom || "?" : P[c][0];
       if (v) r[k] = v; else delete r[k];
       MODAL.qnote = "";
       if (/^Prépare/i.test(v)) { const a = sansPrep(v), an = Object.keys(r).find(c => c !== k && r[c] === a);
@@ -6852,6 +6952,7 @@ function onField(el, final) {
 }
 document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("matok")) UI.matok = e.target.open; }, true);
 document.addEventListener("input", e => { if (e.target.dataset && e.target.dataset.f) onField(e.target, false);
+  else if (MODAL && e.target.id === "bulkTxt") MODAL.txt = e.target.value;
   else if (MODAL && MODAL.kind === "sync" && ["syWeb", "syCode", "syRepo", "syTok"].includes(e.target.id)) MODAL[{syWeb: "web", syCode: "code", syRepo: "repo", syTok: "tok"}[e.target.id]] = e.target.value; });
 document.addEventListener("change", e => {
   const el = e.target;
@@ -6871,7 +6972,10 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && MODAL) closeModal();
   if (e.key === "Enter" && e.target && (e.target.id === "matN" || e.target.id === "matQ")) { e.preventDefault(); A["prep-madd"](); }
 });
-window.addEventListener("beforeunload", e => { save(); if (conn() && syncDirty()) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("storage", e => {   // l'autre fenêtre a enregistré : celle-ci suit
+  if (e.key === REV_KEY && pullOther()) redraw();
+  if (e.key === SYNC_KEY && !SY.busy) { const k = SY.code; syncReload(); if (SY.code !== k) { SY.status = conn() ? (syncDirty() ? "dirty" : "ok") : "local"; redraw(); } } });
+window.addEventListener("beforeunload", e => { if (conn() && syncDirty()) { e.preventDefault(); e.returnValue = ""; } });
 
 syncLoad();
 load();
