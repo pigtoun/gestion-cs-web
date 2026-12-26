@@ -736,7 +736,7 @@ a.btn{color:inherit}a.btn.pri{color:#fff}
 <div id="app"><p style="padding:20px">Chargement… (si ce message reste affiché, activer JavaScript)</p></div>
 <div id="modal" class="hide"></div>
 <script id="appdata">
-const BUILD = "2026-12-26T15:18:18Z";   // version du logiciel (date de fabrication)
+const BUILD = "2026-12-26T15:38:04Z";   // version du logiciel (date de fabrication)
 /* Noms et contacts par défaut du DS : la page téléphone mise en ligne les remplace par PERSO_WEB (rien de personnel en ligne) */
 const PERSO_WEB = {orga: "", cate1: "1er CATE (nom à venir)", resto: {nom: "", mail: ""}, avecOrga: "", auOrga: "à l'organisateur", guyonP: "", guyonTel: ""};
 /*@PERSO*/const PERSO = PERSO_WEB;/*@FIN*/
@@ -4526,22 +4526,24 @@ const fonction = t => t && estForm(t) ? "Formateur" : "Logisticien";
 // poste encore vide : le nom du poste (formateur, logisticien PL), pas une fonction devinée
 const incLab = (c, t, dr) => c === "F1" || c === "F2" ? "CATE · chef d'agrès" : !c ? "Conducteur PL" : !t ? ({F3: "Formateur", F4: "Formateur", L1: "Logisticien", L2: "Logisticien"}[c] || "") : (c[0] === "L" ? "Logisticien" : fonction(t)) + (dr && (dr[1] === t || dr[2] === t) ? " · conducteur PL" : "");
 const EQC = {1: ["L1", "F3"], 2: ["L2", "F4"]};
-const drvOK = B => [1, 2].every(e => EQC[e].some(c => hasPL(B[c])));
-function splitDrivers(B, codeOf, lastC) {
-  if (drvOK(B)) return;
-  for (const sw of [[["F3", "F4"]], [["L1", "L2"]], [["F3", "F4"], ["L1", "L2"]]]) {
-    const T = {...B}; for (const [a, b] of sw) { const x = T[a]; T[a] = T[b]; T[b] = x; }
-    if (!drvOK(T)) continue;
-    for (const c of ["F3", "F4", "L1", "L2"]) { if (T[c]) { B[c] = T[c]; codeOf[T[c].id] = c; lastC[T[c].id] = c; } else delete B[c]; }
-    return;
-  }
-}
-/* Seul le conducteur garde son FPT toute la semaine : si la rotation des formateurs ou des logisticiens l'a fait changer d'engin, on rééchange sa paire (F3 / F4 ou L1 / L2) */
-function keepDrivers(B, codeOf, lastC, seen) {
-  const dr = e => EQC[e].map(c => B[c]).find(hasPL), T = {...B}; let mv = false;
-  for (const P of [["F3", "F4"], ["L1", "L2"]]) if ([1, 2].some(e => { const t = dr(e); return t && seen[t.id] && seen[t.id] !== e && P.includes(codeOf[t.id]); })) { T[P[0]] = B[P[1]]; T[P[1]] = B[P[0]]; mv = true; }
-  if (mv && (drvOK(T) || !drvOK(B))) for (const c of ["F3", "F4", "L1", "L2"]) { if (T[c]) { B[c] = T[c]; codeOf[T[c].id] = c; lastC[T[c].id] = c; } else delete B[c]; }
-  [1, 2].forEach(e => { const t = dr(e); if (t && !seen[t.id]) seen[t.id] = e; });
+/* Conducteurs : un par FPT, les mêmes d'un jour à l'autre, et chacun garde son FPT toute la semaine (choisi sur la semaine entière).
+   Chaque jour on peut échanger les formateurs (F3 / F4) et / ou les logisticiens (L1 / L2) ; à égalité, on garde la rotation du jour. */
+function placeDrivers(st, W) {
+  const P = st.team.filter(hasPL), sw = (T, a, b) => ({...T, [a]: T[b], [b]: T[a]}); if (!P.length || P.length > 10) return;
+  const J = W.map((M, i) => { const f = sw(M.byCode, "F3", "F4");
+    return [M.byCode, f, sw(M.byCode, "L1", "L2"), sw(f, "L1", "L2")].map((T, k) => { const X = driversOf(st, {byCode: T, codeOf: M.codeOf}, i + 1); return {T, dr: [1, 2].map(e => X[e] ? X[e].id : ""), c: [0, 1, 1, 2][k]}; }); });
+  let best = null;
+  for (let m = 0; m < 1 << P.length; m++) { const fpt = {}; P.forEach((t, i) => { fpt[t.id] = (m >> i) & 1 ? 2 : 1; });
+    // chemin le moins coûteux sur la semaine : FPT sans conducteur, conducteur sur l'autre FPT, conducteur remplacé d'un jour à l'autre, rotation du jour changée
+    let W4 = null;
+    for (const L of J) W4 = L.map(x => { const v = x.c + x.dr.reduce((a, id, i) => a + (!id ? 1e4 : fpt[id] === i + 1 ? 0 : 200), 0);
+      if (!W4) return {n: v, ch: [x]};
+      let b = null; for (const y of W4) { const z = y.ch[y.ch.length - 1], n = y.n + v + (z.dr[0] === x.dr[0] ? 0 : 20) + (z.dr[1] === x.dr[1] ? 0 : 20); if (!b || n < b.n) b = {n, y}; }
+      return {n: b.n, ch: [...b.y.ch, x]}; });
+    const {n, ch} = W4.reduce((a, b) => b.n < a.n ? b : a);
+    if (!best || n < best.n) best = {n, ch}; }
+  best.ch.forEach((x, i) => { const M = W[i]; if (x.T === M.byCode) return;
+    for (const c of ["F3", "F4", "L1", "L2"]) { const t = x.T[c]; if (t) { M.byCode[c] = t; M.codeOf[t.id] = c; } else delete M.byCode[c]; } });
 }
 /* Qui conduit l'engin de chaque équipe ce jour-là (null = personne avec le permis PL) ; quelqu'un sans poste qui a le permis peut dépanner (il vient alors pour conduire) */
 function driversOf(st, M, d) {
@@ -4567,7 +4569,7 @@ function matchWeek(st) {
   const out = matchWeek0(st); MWC = {team: st.team, key, out}; return out;
 }
 function matchWeek0(st) {
-  const {slots: S0, prio, elig, strict, rank, days, rot} = slotsDef(st), idx = {}, lastK = {}, lastC = {}, out = [], seenDrv = {}, duty = {};
+  const {slots: S0, prio, elig, strict, rank, days, rot} = slotsDef(st), idx = {}, lastK = {}, lastC = {}, out = [], duty = {};
   // Jamais plus de monde que de postes : s'il y a plus de monde, les postes tournent dans la semaine, chacun dans sa fonction,
   // et celui qui n'est pas de poste ne vient pas ce jour-là. Celui qui ne peut venir que moins de 3 jours n'est pas prioritaire.
   const nj = NJ(st), part = t => joursOf(t).filter(x => x <= nj).length < Math.min(3, nj);
@@ -4617,10 +4619,10 @@ function matchWeek0(st) {
       got.forEach(t => { if (free.has(lastC[t.id])) put(t, lastC[t.id]); else rest.push(t); });
       rest.forEach(t => put(t, codes.find(c => free.has(c))));
     }
-    if (rot) { splitDrivers(byCode, codeOf, lastC); keepDrivers(byCode, codeOf, lastC, seenDrv); }
     for (const t of people) if (codeOf[t.id]) duty[t.id] = (duty[t.id] || 0) + 1;
     out.push({byCode, codeOf, filled});
   }
+  if (rot) placeDrivers(st, out);
   return out;
 }
 const matchDay = (st, d) => matchWeek(st)[d - 1] || {byCode: {}, codeOf: {}, filled: {}};
