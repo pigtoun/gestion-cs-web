@@ -700,6 +700,9 @@ a.btn{color:inherit}a.btn.pri{color:#fff}
 @media (min-width:761px){.mtab{table-layout:fixed}.mtab th:first-child{width:5.6em}.mtab th:last-child{width:17em}}
 .mtab td.ma .btn,.mtab td.ma .x{vertical-align:middle}
 .exps{display:flex;gap:8px;flex-wrap:wrap}
+.need em{font-style:normal;font-weight:600;font-size:12.5px;color:var(--mut);white-space:nowrap}
+.need.plw{flex-direction:row;align-items:center;gap:6px 14px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px}.need.plw>div{flex:1 1 220px;display:flex;flex-direction:column}.need.plw em{white-space:normal}.need.plw .dd{margin:0}
+.qvq.pres tbody th small{display:block;margin:0;font-size:.78em;white-space:normal;width:0;min-width:100%}
 .binm{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:4px}
 .acts2{gap:6px}.acts2 .btn{padding-left:12px;padding-right:12px}
 .dr .dget{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--navy);text-align:left;cursor:pointer;overflow-wrap:anywhere}.dr .dget:hover{text-decoration:underline}
@@ -733,7 +736,7 @@ a.btn{color:inherit}a.btn.pri{color:#fff}
 <div id="app"><p style="padding:20px">Chargement… (si ce message reste affiché, activer JavaScript)</p></div>
 <div id="modal" class="hide"></div>
 <script id="appdata">
-const BUILD = "2026-12-22T10:27:30Z";   // version du logiciel (date de fabrication)
+const BUILD = "2026-12-26T15:18:18Z";   // version du logiciel (date de fabrication)
 /* Noms et contacts par défaut du DS : la page téléphone mise en ligne les remplace par PERSO_WEB (rien de personnel en ligne) */
 const PERSO_WEB = {orga: "", cate1: "1er CATE (nom à venir)", resto: {nom: "", mail: ""}, avecOrga: "", auOrga: "à l'organisateur", guyonP: "", guyonTel: ""};
 /*@PERSO*/const PERSO = PERSO_WEB;/*@FIN*/
@@ -4454,15 +4457,17 @@ function daysTxt(L, st) {
     out.push(j - i >= 2 ? `${dayAbbr(st, s[i])}–${dayAbbr(st, s[j])}` : s.slice(i, j + 1).map(d => dayAbbr(st, d)).join(", ")); i = j + 1; }
   return out.join(", ");
 }
+/* Poste de logisticien : un logisticien d'abord (avec le permis PL si possible), sinon un CATE ou un formateur en trop */
+const rankLogi = t => { const pl = t.q.includes("PL"); return !estForm(t) ? (pl ? 0 : 1) : pl ? (t.q.includes("CATE") ? 2 : 3) : 4; };
 const estForm = t => ["CATE", "FOR", "FPS", "CSF", "N3", "N12", "CA1E"].some(q => t.q.includes(q));
 function slotsDef(st) {
   /* RIOFE étape 1, 8 à 12 stagiaires : J1, 2 formateurs CSF + le DS ; J2 et J3, 4 formateurs dont le DS (2 par engin dont 1 CATE) + 2 logisticiens conducteurs PL */
   if (st.type === "INC1") return {
     slots: [["CSF", 2, "formateur CSF", "formateurs CSF", "Formateurs CSF"], ["CATE1", 1, "formateur CATE", "formateurs CATE", "Formateur CATE (chef d'agrès du 2e FPT)"],
-      ["FOR1", 2, "formateur", "formateurs", "Autres formateurs"], ["PL1", 2, "logisticien conducteur PL", "logisticiens conducteurs PL", "Logisticiens conducteurs PL"]],
-    prio: ["CSF", "CATE1", "PL1", "FOR1"],
-    elig: (t, k) => k === "CSF" ? t.q.includes("CSF") : k === "CATE1" ? t.q.includes("CATE") : k === "FOR1" ? t.q.includes("FOR") || t.q.includes("CATE") : k === "PL1" ? t.q.includes("PL") : false,
-    rank: (t, k) => k === "PL1" ? (estForm(t) ? 1 : 0) : k === "FOR1" ? (t.q.includes("CATE") ? 1 : 0) : 0,
+      ["FOR1", 2, "formateur", "formateurs", "Autres formateurs"], ["PL1", 2, "logisticien", "logisticiens", "Logisticiens"]],
+    prio: ["CSF", "CATE1", "FOR1", "PL1"], strict: (t, k) => k !== "PL1" || !estForm(t),
+    elig: (t, k) => k === "CSF" ? t.q.includes("CSF") : k === "CATE1" ? t.q.includes("CATE") : k === "FOR1" ? t.q.includes("FOR") || t.q.includes("CATE") : k === "PL1" ? !estForm(t) || ["FOR", "CATE", "PL"].some(q => t.q.includes(q)) : false,
+    rank: (t, k) => k === "PL1" ? rankLogi(t) : k === "FOR1" ? (t.q.includes("CATE") ? 1 : 0) : 0,
     days: k => k === "CSF" ? [1] : [2, 3]};
   /* RIOFE étape 3 : 5 formateurs dont le DS (4 moniteurs incendie N3, dont le DS, et 1 moniteur N1 ou N2) + 1 logisticien */
   if (st.type === "INC3") return {
@@ -4481,10 +4486,10 @@ function slotsDef(st) {
   /* RIOFE chef d'équipe, 8 à 12 stagiaires : 5 dont le DS (2 chefs d'agrès tout engin + 2 formateurs) + 2 logisticiens permis PL */
   if (st.type === "CEINC") return {
     slots: [["CAT2", 2, "chef d'agrès tout engin", "chefs d'agrès tout engin", "Chefs d'agrès tout engin (CATE)"], ["FOR2", 2, "formateur", "formateurs", "Formateurs"],
-      ["PL2", 2, "logisticien permis PL", "logisticiens permis PL", "Logisticiens permis PL"]],
-    prio: ["CAT2", "PL2", "FOR2"],
-    elig: (t, k) => k === "CAT2" ? t.q.includes("CATE") : k === "FOR2" ? t.q.includes("FOR") || t.q.includes("CATE") : k === "PL2" ? t.q.includes("PL") : false,
-    rank: (t, k) => k === "PL2" ? (estForm(t) ? 1 : 0) : k === "FOR2" ? (t.q.includes("CATE") ? 1 : 0) : 0, days: () => ALLD};
+      ["PL2", 2, "logisticien", "logisticiens", "Logisticiens"]],
+    prio: ["CAT2", "FOR2", "PL2"], strict: (t, k) => k !== "PL2" || !estForm(t),
+    elig: (t, k) => k === "CAT2" ? t.q.includes("CATE") : k === "FOR2" ? t.q.includes("FOR") || t.q.includes("CATE") : k === "PL2",
+    rank: (t, k) => k === "PL2" ? rankLogi(t) : k === "FOR2" ? (t.q.includes("CATE") ? 1 : 0) : 0, days: () => ALLD};
   /* RIOFE CATE module incendie, 8 à 12 stagiaires : 4 formateurs CATE APPROX à minima + le DS, 4 logisticiens (de préférence CA1E, chef d'équipe et COD1) */
   if (st.type === "CATEINC") return {
     slots: [["CATF", 4, "formateur CATE", "formateurs CATE", "Formateurs CATE accompagnateurs de proximité"], ["LOGT", 4, "logisticien", "logisticiens", "Logisticiens"]],
@@ -4493,13 +4498,14 @@ function slotsDef(st) {
     rank: (t, k) => k === "LOGT" ? (estForm(t) ? 1 : 0) : 0, days: () => JOURS(st)};
   if (I2(st)) return {
     /* RIOFE étape 2, 8 à 12 stagiaires : 4 formateurs (2 par engin dont 1 CATE) + 2 logisticiens conducteurs PL, hors DS */
-    slots: [["CATE", 2, "formateur CATE", "formateurs CATE", "Formateurs CATE (chefs d'agrès)"], ["FOR", 2, "autre formateur", "autres formateurs", "Autres formateurs"],
-      ["PL", 2, "logisticien conducteur PL", "logisticiens conducteurs PL", "Logisticiens conducteurs PL"]],
-    prio: ["CATE", "PL", "FOR"],
-    /* sans CATE ni Formateur coché = logisticien ; un CATE en trop peut être formateur, ou conducteur s'il a le permis PL.
-       Les postes F3 / F4 sont ouverts à tous (le DS compte 2 logisticiens « formateur, permis PL ou rien ») : un formateur d'abord, sinon n'importe qui */
-    elig: (t, k) => k === "CATE" ? t.q.includes("CATE") : k === "PL" ? t.q.includes("PL") || !estForm(t) : true,
-    rank: (t, k) => k === "CATE" ? (t.q.includes("PL") ? 1 : 0) : k === "PL" ? (!estForm(t) ? (t.q.includes("PL") ? 0 : 1) : t.q.includes("CATE") ? 2 : 3) : k === "FOR" ? (!estForm(t) ? 3 : t.q.includes("CATE") ? 1 : 0) : 0, days: () => ALLD,
+    slots: [["CATE", 2, "formateur CATE", "formateurs CATE", "Formateurs CATE (chefs d'agrès)"], ["FOR", 2, "formateur", "formateurs", "Formateurs"],
+      ["PL", 2, "logisticien", "logisticiens", "Logisticiens"]],
+    prio: ["CATE", "FOR", "PL"],
+    /* sans CATE ni Formateur coché = logisticien. Celui qui est en trop dépanne : un CATE comme formateur, un formateur comme logisticien.
+       Un logisticien en trop vient tant qu'il manque un formateur (il reste compté logisticien) */
+    strict: (t, k) => k === "FOR" ? estForm(t) : k === "PL" ? !estForm(t) : true,
+    elig: (t, k) => k === "CATE" ? t.q.includes("CATE") : true,
+    rank: (t, k) => k === "CATE" ? (t.q.includes("PL") ? 1 : 0) : k === "PL" ? rankLogi(t) : k === "FOR" ? (!estForm(t) ? 3 : t.q.includes("CATE") ? 1 : 0) : 0, days: () => ALLD,
     /* Équipes mélangées chaque jour : seul le conducteur PL garde son engin, les CATE, les formateurs et les logisticiens changent d'équipe pour que tout le monde travaille avec tout le monde
        (logisticiens : mar. et mer. échangés)
        (lun : équipe 1 = CATE a + formateur a · mar : CATE b + formateur a · mer : CATE a + formateur b · jeu : CATE b + formateur b · ven : comme lundi) */
@@ -4508,18 +4514,17 @@ function slotsDef(st) {
   return {slots: [["FPS", 1, "formateur PS", "formateurs PS", "Formateur PS (en plus du DS)"], ["LSAV", 1, "logisticien", "logisticiens", ps ? "Logisticien (J3 à J5)" : "Logisticien (toute la semaine)"]],
     elig: (t, k) => k === "FPS" ? t.q.includes("FPS") : true, days: k => ps && k === "LSAV" ? [3, 4, 5] : ALLD};
 }
-/* Répartition jour par jour : chacun reçoit au plus un poste (CATE d'abord, puis conducteur PL, puis autre formateur).
+/* Répartition jour par jour : chacun reçoit au plus un poste (CATE d'abord, puis formateur, puis logisticien).
    D'un jour à l'autre, chacun garde son poste quand c'est possible. */
 /* Incendie : chaque engin a besoin d'un conducteur PL dans son équipe, autre que son chef d'agrès (le CATE fait CA, il ne conduit pas) :
    le logisticien d'abord, sinon l'autre formateur s'il a le permis. Un CATE qui a le permis ne conduit donc que s'il y a 2 autres CATE.
    Si les deux conducteurs tombent le même jour dans la même équipe, on échange les formateurs entre les équipes. */
 const hasPL = t => !!t && t.q.includes("PL");
-/* Incendie, vu par le DS : chaque jour 2 CATE (chefs d'agrès), 2 conducteurs PL et 2 logisticiens (formateur, permis PL ou rien).
-   Un logisticien qui a la coche Formateur anime les ateliers et encadre les MSP ; sinon il prépare les manœuvres et le matériel. */
+/* Incendie, vu par le DS : chaque jour 2 CATE (chefs d'agrès), 2 formateurs et 2 logisticiens ; parmi les formateurs et les logisticiens, 2 ont le permis PL (un par FPT). */
 /* La fonction d'abord (CATE chef d'agrès, formateur, logisticien) ; le permis PL ne change pas ce que fait la personne, il conduit en plus */
 const fonction = t => t && estForm(t) ? "Formateur" : "Logisticien";
 // poste encore vide : le nom du poste (formateur, logisticien PL), pas une fonction devinée
-const incLab = (c, t, dr) => c === "F1" || c === "F2" ? "CATE · chef d'agrès" : !c ? "Conducteur PL" : !t ? ({F3: "Formateur", F4: "Formateur", L1: "Logisticien PL", L2: "Logisticien PL"}[c] || "") : fonction(t) + (dr && (dr[1] === t || dr[2] === t) ? " · conducteur PL" : "");
+const incLab = (c, t, dr) => c === "F1" || c === "F2" ? "CATE · chef d'agrès" : !c ? "Conducteur PL" : !t ? ({F3: "Formateur", F4: "Formateur", L1: "Logisticien", L2: "Logisticien"}[c] || "") : (c[0] === "L" ? "Logisticien" : fonction(t)) + (dr && (dr[1] === t || dr[2] === t) ? " · conducteur PL" : "");
 const EQC = {1: ["L1", "F3"], 2: ["L2", "F4"]};
 const drvOK = B => [1, 2].every(e => EQC[e].some(c => hasPL(B[c])));
 function splitDrivers(B, codeOf, lastC) {
@@ -4546,6 +4551,13 @@ function driversOf(st, M, d) {
   for (const e of [1, 2]) if (!out[e] && extra.length) out[e] = extra.shift();
   return out;
 }
+/* Étape 1 et chef d'équipe : qui conduit ce jour-là (un logisticien d'abord, sinon un formateur ; jamais le chef d'agrès) */
+const CHEFC = {INC1: ["K1"], CEINC: ["K1", "K2"]};
+const plGen = (st, d) => !CHEFC[st.type] ? [] : Object.entries(matchDay(st, d).byCode).filter(([c, t]) => hasPL(t) && /^[KP]/.test(c) && !CHEFC[st.type].includes(c))
+  .sort((a, b) => (a[0][0] === "P" ? 0 : 1) - (b[0][0] === "P" ? 0 : 1)).slice(0, 2).map(x => x[1]);
+/* Libellé d'un poste ce jour-là : « PL » seulement si la personne a le permis */
+const posteLab = (st, d, c, t, i) => { const l = postes(st)[c][i]; if (!CHEFC[st.type] || c === "DS") return l;
+  return !hasPL(t) ? l.replace(/ (conducteur )?PL$/, "") : l + (c[0] === "K" && plGen(st, d).includes(t) ? " · conducteur PL" : ""); };
 const drvDays = (st, D, t) => ALLD.filter(d => joursOf(t).includes(d) && Object.values(driversOf(st, D[d - 1], d)).includes(t));
 /* Répartition de la semaine, gardée en mémoire tant que l'équipe ne change pas (elle sert à chaque case du planning) */
 let MWC = {team: null, key: "", out: null};
@@ -4555,7 +4567,7 @@ function matchWeek(st) {
   const out = matchWeek0(st); MWC = {team: st.team, key, out}; return out;
 }
 function matchWeek0(st) {
-  const {slots: S0, prio, elig, rank, days, rot} = slotsDef(st), idx = {}, lastK = {}, lastC = {}, out = [], seenDrv = {}, duty = {};
+  const {slots: S0, prio, elig, strict, rank, days, rot} = slotsDef(st), idx = {}, lastK = {}, lastC = {}, out = [], seenDrv = {}, duty = {};
   // Jamais plus de monde que de postes : s'il y a plus de monde, les postes tournent dans la semaine, chacun dans sa fonction,
   // et celui qui n'est pas de poste ne vient pas ce jour-là. Celui qui ne peut venir que moins de 3 jours n'est pas prioritaire.
   const nj = NJ(st), part = t => joursOf(t).filter(x => x <= nj).length < Math.min(3, nj);
@@ -4567,14 +4579,15 @@ function matchWeek0(st) {
     const top = flat[0], ord = {};
     for (const k of new Set(flat)) ord[k] = people.map((_, p) => p).sort((a, b) => (lastK[people[a].id] === k ? 0 : 1) - (lastK[people[b].id] === k ? 0 : 1)
       || (rank ? rank(people[a], k) - rank(people[b], k) : 0) || (k === top ? a - b : (elig(people[a], top) ? 1 : 0) - (elig(people[b], top) ? 1 : 0) || b - a));
+    let tour = 1;
     const tryS = (s, seen) => {
       for (const p of ord[flat[s]]) {
-        if (seen[p] || !elig(people[p], flat[s])) continue; seen[p] = true;
+        if (seen[p] || !elig(people[p], flat[s]) || (tour === 1 && strict && !strict(people[p], flat[s]))) continue; seen[p] = true;
         if (owner[p] < 0 || tryS(owner[p], seen)) { owner[p] = s; match[s] = p; return true; }
       }
       return false;
     };
-    flat.forEach((_, s) => tryS(s, []));
+    for (tour = 1; tour <= 2; tour++) flat.forEach((_, s) => { if (match[s] < 0) tryS(s, []); });
     // La recherche de place peut déplacer quelqu'un sur un poste moins adapté : on échange deux personnes tant que ça améliore
     // (ex. 3 CATE dont un avec le permis PL : il laisse le poste de chef d'agrès à un CATE sans permis et devient formateur conducteur)
     if (rank) for (let it = 0, ch = true; ch && it < 12; it++) { ch = false;
@@ -4616,8 +4629,8 @@ const AV = {DS: "DS", F1: "CA", F2: "CA", F3: "F", F4: "F", L1: "L", L2: "L"};
 const AVG = {S1: "CSF", S2: "CSF", K1: "CA", K2: "F", K3: "F", P1: "L", P2: "L", M1: "N3", M2: "N3", M3: "N3", M4: "N12"};
 const AVT = {CA1E: {A1: "F", A2: "F", A3: "F", A4: "F", P3: "L"}, CEINC: {K2: "CA", K4: "F"}, CATEINC: {K1: "F", K2: "F", K3: "F", K4: "F", P3: "L", P4: "L"}};
 function roleTxt(st, cb, i) {
-  const P = postes(st), g = {};
-  Object.entries(cb).forEach(([d, c]) => { const l = P[c][i]; (g[l] = g[l] || {c, ds: []}).ds.push(+d); });
+  const g = {};
+  Object.entries(cb).forEach(([d, c]) => { const l = posteLab(st, +d, c, c === "DS" ? null : matchDay(st, +d).byCode[c], i); (g[l] = g[l] || {c, ds: []}).ds.push(+d); });
   const G = Object.entries(g);
   const txt = G.map(([l, x]) => G.length === 1 && x.ds.length === NJ(st) ? l : l.replace(/ \((J\d[^)]*|les \d derniers jours|toute la semaine)\)$/, "") + " (" + daysTxt(x.ds, st) + ")").join(" · ");
   return {txt, av: G.length !== 1 ? "•" : I2(st) ? AV[G[0][1].c] : (AVT[st.type] || {})[G[0][1].c] || AVG[G[0][1].c] || G[0][1].c};
@@ -4635,30 +4648,39 @@ function besoins(st) {
   const n = st.stag.length, inc = I2(st), P = postes(st), {slots, days} = slotsDef(st), nj = NJ(st);
   const D = matchWeek(st);
   const kindOf = c => slots.map(s => s[0]).find(k => SLOTCODE[k].includes(c));
-  let res;
+  let res, pl = null;   // pl : conducteurs PL, comptés à part (ce n'est pas une fonction)
+  const names = L => [...new Set(L)].map(t => t.nom || "?");
+  const plNeed = per => { const P = per.map(x => ({d: x.d, f: Math.min(2, x.L.length)})), min = Math.min(...P.map(x => x.f)); return {nb: 2, per: P, who: names(per.flatMap(x => x.L)), min, ok: min >= 2}; };
   if (inc) {
-    /* incendie, chaque jour : 2 CATE (chefs d'agrès), 2 conducteurs PL (pas les CA), 2 autres (formateurs ou logisticiens, qualifiés ou non) */
-    const at = (d, C) => C.map(c => D[d - 1].byCode[c]).filter(Boolean);
-    const per = ALLD.map(d => { const dr = driversOf(st, D[d - 1], d), drv = [dr[1], dr[2]].filter(Boolean), ca = at(d, ["F1", "F2"]);
-      return {d, ca, drv, aut: at(d, ["F3", "F4", "L1", "L2"]).filter(t => !drv.includes(t))}; });
-    const names = L => [...new Set(L)].map(t => t.nom || "?");
-    const mk = (k, nb, title, one, plural, f) => { const P = per.map(x => ({d: x.d, f: Math.min(nb, f(x).length)})), min = Math.min(...P.map(x => x.f));
-      return {k, nb, title, one, plural, per: P, who: names(per.flatMap(f)), min, ok: min >= nb}; };
-    res = [mk("CATE", 2, "CATE (chefs d'agrès)", "CATE", "CATE", x => x.ca), mk("DRV", 2, "Conducteurs PL", "conducteur PL", "conducteurs PL", x => x.drv),
-      mk("AUT", 2, "Logisticiens (formateur, permis PL ou rien)", "logisticien", "logisticiens", x => x.aut)];
+    /* incendie, chaque jour : 2 CATE (chefs d'agrès), 2 formateurs, 2 logisticiens. Compté formateur : seulement avec la case Formateur (ou CATE) */
+    const per = ALLD.map(d => { const M = D[d - 1].byCode, at = C => C.map(c => M[c]).filter(Boolean), dr = driversOf(st, D[d - 1], d), x = at(["F3", "F4"]);
+      return {d, ca: at(["F1", "F2"]), drv: [dr[1], dr[2]].filter(Boolean), fo: x.filter(estForm), lo: at(["L1", "L2"]).concat(x.filter(t => !estForm(t)))}; });
+    const mk = (k, f) => { const [, nb, one, plural, title] = slots.find(x => x[0] === k), P = per.map(x => ({d: x.d, f: Math.min(nb, f(x).length)})), min = Math.min(...P.map(x => x.f));
+      return {k, nb, title, one, plural, per: P, who: names(per.flatMap(f)), min, ok: min >= nb, pl: Math.max(...per.map(x => f(x).filter(hasPL).length))}; };
+    res = [mk("CATE", x => x.ca), mk("FOR", x => x.fo), mk("PL", x => x.lo)];
+    Object.assign(res[0], {title: "CATE (chefs d'agrès)", one: "CATE", plural: "CATE", pl: 0});
+    pl = plNeed(per.map(x => ({d: x.d, L: x.drv})));
     const caPL = names(per.flatMap(x => x.ca.filter(hasPL)));
-    if (caPL.length) res[1].hint = `${caPL.join(" et ")} : CATE, ne ${caPL.length > 1 ? "conduisent" : "conduit"} que s'il y a 2 autres CATE`;
+    if (caPL.length) pl.hint = `${caPL.join(" et ")} : chef${caPL.length > 1 ? "s" : ""} d'agrès, ne condui${caPL.length > 1 ? "sent" : "t"} pas`;
   } else res = slots.map(([k, nb, one, plural, title]) => {
     const hold = d => Object.entries(D[d - 1].byCode).filter(([c]) => kindOf(c) === k).map(([, t]) => t);
     const per = days(k).map(d => ({d, f: hold(d).length})), H = [...new Set(per.flatMap(x => hold(x.d)))];
     const min = Math.min(...per.map(x => x.f));
-    return {k, nb, one, plural, title, per, who: H.map(t => t.nom || "?"), min, ok: min >= nb};
+    return {k, nb, one, plural, title, per, who: H.map(t => t.nom || "?"), min, ok: min >= nb, pl: CHEFC[st.type] && /^(FOR|PL)/.test(k) ? Math.max(...per.map(x => hold(x.d).filter(hasPL).length)) : 0};
   });
+  if (CHEFC[st.type]) pl = plNeed(days("PL1").map(d => ({d, L: plGen(st, d)})));
   const manque = [];
   for (const r of res) {
     const g = {}; r.per.forEach(x => { const m = r.nb - x.f; if (m > 0) (g[m] = g[m] || []).push(x.d); });
     for (const [m, ds] of Object.entries(g)) manque.push(`${m} ${+m > 1 ? r.plural : r.one}${ds.length === NJ(st) ? "" : " (" + daysTxt(ds, st) + ")"}`);
   }
+  if (pl && !pl.ok) {   // « dont 1 avec le permis PL » quand il reste assez de postes à pourvoir ces jours-là, sinon « 1 conducteur PL »
+    const vide = d => res.filter(r => /^(FOR|PL)/.test(r.k)).reduce((a, r) => a + (r.nb - (r.per.find(x => x.d === d) || {f: r.nb}).f), 0), g = {};
+    pl.per.forEach(x => { const m = 2 - x.f; if (m > 0) (g[m] = g[m] || []).push(x.d); });
+    const dont = pl.per.every(x => 2 - x.f <= vide(x.d));
+    for (const [m, ds] of Object.entries(g)) manque.push((dont ? `dont ${m} avec le permis PL` : `${m} conducteur${+m > 1 ? "s" : ""} PL`) + (ds.length === NJ(st) || (dont && ds.length === pl.per.length) ? "" : " (" + daysTxt(ds, st) + ")"));
+  }
+  const nbm = res.reduce((a, r) => a + Math.max(0, r.nb - r.min), 0), nbL = res.filter(r => /^(FOR|PL)/.test(r.k)).reduce((a, r) => a + Math.max(0, r.nb - r.min), 0);
   const role = {}, codes = {}, DRV = inc ? ALLD.map(d => driversOf(st, D[d - 1], d)) : [];
   for (const t of st.team) {
     const cb = {}; joursOf(t).forEach(d => { const c = D[d - 1] && D[d - 1].codeOf[t.id]; if (c) cb[d] = c; }); codes[t.id] = cb;
@@ -4678,7 +4700,7 @@ function besoins(st) {
     : inc ? ["2 engins pompe (FPT)", `ARI + pièces faciales : ${n}`, `bouteilles ARI : ${2 * n}`, "dossards ARI : 12 (6 par engin)", "radios 400 MHz : 8 (4 par engin)", "LSPCC : 4", "2 mannequins", "2 machines à fumée (+ liquide et 2 batteries)"] : ["1 VSAV de formation", "1 lot de formation SSUAP"];
   const ici = d => st.team.filter(t => joursOf(t).includes(d) && (codes[t.id][d] || inc && Object.values(DRV[d - 1] || {}).includes(t)));   // qui vient ce jour-là
   const repas = JOURS(st).map(d => n + ici(d).length + 1);
-  return {n, inc, res, manque, role, codes, D, moyens, repas, ici};
+  return {n, inc, res, pl, manque, miss: nbm + (pl ? Math.max(0, pl.nb - pl.min - nbL) : 0), role, codes, D, moyens, repas, ici};
 }
 
 /* Tirage au sort sans répéter les mêmes partenaires */
@@ -4876,7 +4898,7 @@ const VIEWS = {};
 function render() {
   closeExp(); pullOther(); SY.pend = false;
   const st = cur(); if (!JOURS(st).includes(UI.day)) UI.day = 1;
-  const T = TYPES[st.type], B = besoins(st), miss = B.res.reduce((a, r) => a + Math.max(0, r.nb - r.min), 0);
+  const T = TYPES[st.type], B = besoins(st), miss = B.miss;
   // [vue, icône, libellé, libellé court (téléphone), pastille]
   const tabs = [["suivi", "layout-dashboard", "Tableau de bord", "Suivi", ""], ["man", T.icon, "Manœuvres", "Manœuvres", st.man.length ? `<span class="tb">${st.man.length}</span>` : ""],
     ["equipe", "users", "Stagiaires & équipe", "Équipe", miss ? `<span class="tb ko" title="Il manque ${miss} personne${miss > 1 ? "s" : ""} dans l'encadrement">${miss}</span>` : ""],
@@ -5351,7 +5373,7 @@ function persoText(st, key) {
   const it = y => (y.k === "at" ? "► " : "") + y.v;
   if (!persoInc(st, x)) for (const {d, items} of persoDays(st, x)) {
     const r = jourResume(items, x.cb[d], isLogi(st, d, x.cb[d]));
-    const aq = avecQui(st, d, x.cb[d]), pj = MODE(st) !== "inc" && mv ? P[x.cb[d]][0] : "";
+    const aq = avecQui(st, d, x.cb[d]), pj = MODE(st) !== "inc" && mv ? posteLab(st, d, x.cb[d], x.t, 0) : "";
     L.push(`• ${dayLong(st, d)} : ${r.deb ? hh(r.deb) + " – " + hh(r.fin) : "pas de créneau prévu"}${aq || pj ? " (" + (aq || pj) + ")" : ""}`);
     if (r.matin.length) L.push(`   Matin : ${r.matin.map(it).join(" ; ")}`);
     if (r.am.length) L.push(`   Après-midi : ${r.am.map(it).join(" ; ")}`);
@@ -5443,7 +5465,7 @@ function presenceTable(st) {
   const head = JJ.map(d => `<th>${esc(dayName(st, d))}${dDate(st, d) ? ` <small>${esc(dd(dDate(st, d)))}</small>` : ""}</th>`).join("");
   /* Un poste = un groupe de lignes, une ligne par personne. Chacun garde sa ligne toute la semaine ;
      quelqu'un qui ne vient que certains jours partage sa ligne avec celui qui le remplace les autres jours. */
-  const group = (label, perDay, need, avail, cls, bad) => {
+  const group = (label, perDay, need, avail, cls, bad, sub) => {
     const people = [...new Set(perDay.flat())].sort((a, b) => ord(a) - ord(b)), lines = [];
     people.forEach(t => { const ds = JJ.filter((d, i) => perDay[i].includes(t)), L = lines.find(l => ds.every(d => !l[d]));
       if (L) ds.forEach(d => { L[d] = t; }); else lines.push(Object.fromEntries(ds.map(d => [d, t]))); });
@@ -5451,30 +5473,25 @@ function presenceTable(st) {
     if (!lines.length) return "";
     return lines.map((l, i) => `<tr class="${i ? "" : "g1"}">${i ? "" : `<th rowspan="${lines.length}">${esc(label)}</th>`}${JJ.map((d, di) => {
       if (!avail(d)) return `<td class="off">—</td>`;
-      if (l[d]) return bad && bad(l[d]) ? `<td class="ko part">${esc(l[d].nom || "?")}<small>${esc(bad(l[d]))}</small></td>` : `<td class="${cls || "on"}">${esc(l[d].nom || "?")}</td>`;
+      if (l[d]) return bad && bad(l[d]) ? `<td class="ko part">${esc(l[d].nom || "?")}<small>${esc(bad(l[d]))}</small></td>` : `<td class="${cls || "on"}">${esc(l[d].nom || "?")}${sub && sub(l[d], di) ? `<small>${esc(sub(l[d], di))}</small>` : ""}</td>`;
       const miss = need - perDay[di].length, k = lines.filter((x, j) => j < i && !x[d]).length;   // les premières cases vides du jour = à trouver
       return miss > k ? `<td class="ko">à trouver</td>` : `<td class="off"></td>`; }).join("")}</tr>`).join("");
   };
   const rows = [`<tr class="g1"><th>${esc(P.DS[0])}</th>${JJ.map(() => `<td class="on">${esc(st.ds || "(nom du DS)")}</td>`).join("")}</tr>`];
   if (B.inc) { const DR = JJ.map(d => driversOf(st, B.D[d - 1], d)), at = (d, C) => C.map(c => B.D[d - 1].byCode[c]).filter(Boolean), drv = (i, t) => DR[i][1] === t || DR[i][2] === t;
     rows.push(group("CATE · chef d'agrès", JJ.map(d => at(d, ["F1", "F2"])), 2, () => true, ""));
-    // conducteurs : une ligne par personne toute la semaine, l'engin du jour en petit ; case rouge si un engin n'a pas de conducteur
-    const dl = [];
-    const fpt = t => (DR.find(x => x[1] === t || x[2] === t) || {})[1] === t ? 1 : 2;   // FPT 1 en premier
-    [...new Set(DR.flatMap(x => [x[1], x[2]]).filter(Boolean))].sort((a, b) => fpt(a) - fpt(b) || ord(a) - ord(b)).forEach(t => {
-      const ds = JJ.filter((d, i) => drv(i, t)), L = dl.find(l => ds.every(d => !l[d])) || (dl.push({}), dl[dl.length - 1]);
-      ds.forEach(d => { L[d] = {t, e: DR[d - 1][1] === t ? 1 : 2}; }); });
-    while (dl.length < 2) dl.push({});
-    JJ.forEach((d, i) => [1, 2].filter(e => !DR[i][e]).forEach(e => { const l = dl.find(x => !x[d]); if (l) l[d] = {e}; }));
-    rows.push(dl.map((l, k) => `<tr class="${k ? "" : "g1"}">${k ? "" : `<th rowspan="${dl.length}">Conducteur PL</th>`}${JJ.map(d => { const x = l[d];
-      return !x ? `<td class="off"></td>` : x.t ? `<td class="on">${esc(x.t.nom || "?")}<small>FPT ${x.e} · ${fonction(x.t).toLowerCase()}</small></td>` : `<td class="ko">à trouver<small>FPT ${x.e}</small></td>`; }).join("")}</tr>`).join(""));
-    // les 2 autres postes : formateur ou logisticien selon la coche Formateur
-    const aut = JJ.map((d, i) => at(d, ["F3", "F4", "L1", "L2"]).filter(t => !drv(i, t))), fo = aut.map(L => L.filter(estForm)), lo = aut.map(L => L.filter(t => !estForm(t)));
-    const nF = new Set(fo.flat()).size ? Math.max(...fo.map(L => L.length)) : 0;
-    rows.push(group("Formateur", fo, 0, () => true, ""));
-    rows.push(group("Logisticien", lo, Math.max(0, 2 - nF), () => true, ""));
+    // formateurs et logisticiens ; celui qui conduit : son FPT en petit
+    const x34 = JJ.map(d => at(d, ["F3", "F4"])), cond = (t, i) => DR[i][1] === t ? "conduit le FPT 1" : DR[i][2] === t ? "conduit le FPT 2" : "";
+    rows.push(group("Formateur", x34.map(L => L.filter(estForm)), 2, () => true, "", null, cond));
+    rows.push(group("Logisticien", x34.map((L, i) => at(JJ[i], ["L1", "L2"]).concat(L.filter(t => !estForm(t)))), 2, () => true, "", null, cond));
+    // conducteur sans poste (vient pour conduire) ou FPT sans conducteur : une ligne par FPT concerné
+    const pris = (t, i) => Object.values(B.D[i].byCode).includes(t), cel = (e, i) => { const t = DR[i][e]; return !t ? `<td class="ko">à trouver<small>FPT ${e}</small></td>` : pris(t, i) ? `<td class="off"></td>` : `<td class="on">${esc(t.nom || "?")}<small>conduit le FPT ${e}</small></td>`; };
+    const EL = [1, 2].filter(e => JJ.some((d, i) => !DR[i][e] || !pris(DR[i][e], i)));
+    rows.push(EL.map((e, k) => `<tr class="${k ? "" : "g1"}">${k ? "" : `<th rowspan="${EL.length}">Conducteur PL<small>formateur ou logisticien</small></th>`}${JJ.map((d, i) => cel(e, i)).join("")}</tr>`).join(""));
     return `<table class="qvq pres"><thead><tr><th>${st.stag.length} stagiaires</th>${head}</tr></thead><tbody>${rows.join("")}</tbody></table>`; }
-  for (const [k, nb] of slots) rows.push(group(P[SLOTCODE[k][0]][0], JJ.map(d => days(k).includes(d) ? SLOTCODE[k].slice(0, nb).map(c => B.D[d - 1].byCode[c]).filter(Boolean) : []), nb, d => days(k).includes(d), ""));
+  const PLD = CHEFC[st.type] ? JJ.map(d => plGen(st, d)) : null;
+  for (const [k, nb] of slots) rows.push(group(P[SLOTCODE[k][0]][0].replace(/ PL$/, ""), JJ.map(d => days(k).includes(d) ? SLOTCODE[k].slice(0, nb).map(c => B.D[d - 1].byCode[c]).filter(Boolean) : []), nb, d => days(k).includes(d), "", null, PLD ? (t, i) => PLD[i].includes(t) ? "conducteur PL" : "" : null));
+  if (B.pl && !B.pl.ok) for (let e = 0; e < 2 - B.pl.min; e++) rows.push(`<tr class="${e ? "" : "g1"}">${e ? "" : `<th rowspan="${2 - B.pl.min}">Conducteur PL<small>formateur ou logisticien</small></th>`}${JJ.map((d, i) => { const x = B.pl.per.find(y => y.d === d); return !x ? `<td class="off">—</td>` : 2 - x.f > e ? `<td class="ko">à trouver</td>` : `<td class="off"></td>`; }).join("")}</tr>`);
   return `<table class="qvq pres"><thead><tr><th>${st.stag.length} stagiaires</th>${head}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
 }
 /* Planning de la semaine sur une seule page (A4 paysage) : uniquement les créneaux */
@@ -5668,7 +5685,7 @@ function daySheet(st, d, fs, screen) {
   const G = !inc && MODE(st) === "gen" ? fptOf(st, d, C) : null;   // INC étapes 1 et 3, chef d'équipe… : colonnes groupées par FPT, comme en étape 2
   if (G) { const k = c => G[c] || (c === "DS" ? 0 : 9); C = C.map((c, i) => [c, i]).sort((x, y) => k(x[0]) - k(y[0]) || x[1] - y[1]).map(x => x[0]); C.grp = G; }
   /* EQ PS / EQ VSAV : le DS est formateur, il alterne les cours avec le formateur PS */
-  const lab = (c, t) => inc ? incLab(c, t, DRd) : c === "DS" ? "Directeur de stage · formateur" : P[c][0];
+  const lab = (c, t) => inc ? incLab(c, t, DRd) : c === "DS" ? "Directeur de stage · formateur" : posteLab(st, d, c, t, 0);
   const n1 = C.grp ? C.filter(c => C.grp[c] === 1).length : 0, n2 = C.grp ? C.filter(c => C.grp[c] === 2).length : 0, n0 = C.grp && !C.grp.DS && C[0] === "DS" ? 1 : 0, sep = inc ? 3 : n1 && n2 ? n0 + n1 : -1;
   const E = C.grp ? C.grp.eng : "FPT";
   const head = C.map((c, i) => { const t = c === "DS" ? {nom: st.ds || "(nom du DS)"} : M.byCode[c];
@@ -5772,9 +5789,10 @@ VIEWS.equipe = st => {
           return `<button class="dchip ${on ? "on" : ""}${off ? " dispo" : ""}" data-a="tj" data-id="${t.id}" data-d="${d}" title="${esc(dayLong(st, d))}${off ? " : disponible, pas de poste ce jour-là (ne vient pas)" : ""}">${esc(dayChip(st, d))}</button>`; }).join("")}</span>
       <span class="role ${/^(Ne vient|Aucun)/.test(B.role[t.id]) ? "muted" : ""}">${esc(B.role[t.id])}</span>
       <button class="x" data-a="team-del" data-id="${t.id}" title="Retirer">${ic("x")}</button></div>`).join("");
-  const need = B.res.map(r => `<div class="need ${r.ok ? "ok" : "ko"}"><b>${r.min}/${r.nb}</b><span>${esc(r.title)}</span>
-    <span class="dd">${r.per.map(x => `<i class="${x.f >= r.nb ? "ok" : "ko"}" title="${esc(dayLong(st, x.d))} : ${x.f}/${r.nb}">${esc(dayChip(st, x.d))}</i>`).join("")}</span>
-    <small>${r.who.length ? r.who.map(esc).join(", ") : "personne"}</small>${r.hint && !r.ok ? `<small class="drv">${esc(r.hint)}</small>` : ""}</div>`).join("");
+  const jrs = r => `<span class="dd">${r.per.map(x => `<i class="${x.f >= r.nb ? "ok" : "ko"}" title="${esc(dayLong(st, x.d))} : ${x.f}/${r.nb}">${esc(dayChip(st, x.d))}</i>`).join("")}</span>`, qui = r => r.who.length ? r.who.map(esc).join(", ") : "personne";
+  const need = B.res.map(r => `<div class="need ${r.ok ? "ok" : "ko"}"><b>${r.min}/${r.nb}</b><span>${esc(r.title)}${r.pl ? ` <em>dont ${r.pl} PL</em>` : ""}</span>
+    ${jrs(r)}<small>${qui(r)}</small></div>`).join("");
+  const pl = B.pl ? `<div class="need plw ${B.pl.ok ? "ok" : "ko"}"><b>${B.pl.min}/${B.pl.nb}</b><div><span>Conducteurs PL <em>formateur ou logisticien, un par FPT</em></span><small>${qui(B.pl)}${B.pl.hint && !B.pl.ok ? ` · ${esc(B.pl.hint)}` : ""}</small></div>${jrs(B.pl)}</div>` : "";
   const rp = B.repas.every(x => x === B.repas[0]) ? `≈ ${B.repas[0]} par jour` : B.repas.map((x, i) => `${dayAbbr(st, i + 1)} ${x}`).join(" · ");
   return `
   <section class="card">
@@ -5801,7 +5819,7 @@ VIEWS.equipe = st => {
       <div class="ch"><h2>Encadrement <span class="count">${st.team.length + 1}</span></h2><div class="grow"></div><div class="acts2">
         ${expBtn("print-tlist", "Exporter la liste + téléphones")}<button class="btn" data-a="bulk" data-who="team">${ic("clipboard-paste")}Coller une liste</button><button class="btn pri" data-a="team-add">${ic("plus")}Ajouter</button></div></div>
       <p class="muted">Chaque jour, d'après le RIOFE${MODE(st) === "sav" ? " (le DS compte comme formateur PS)" : ", sans compter le DS"} :${(st.type === "CA1E" && st.stag.length <= 9 ? " (de 6 à 9 stagiaires, 2 formateurs et 2 logisticiens suffisent)" : st.type === "CEINC" && st.stag.length <= 7 ? " (de 6 à 7 stagiaires, 2 formateurs et 1 logisticien suffisent)" : "")}</p>
-      <div class="needs">${need}</div>
+      <div class="needs">${need}</div>${pl}
       <div class="verdict ${B.manque.length ? "ko" : "ok"}">${B.manque.length ? "Il manque : " + B.manque.map(esc).join(", ") : "Équipe complète ✓"}</div>
       <div class="thd"><span>Nom</span><span>Téléphone</span><span>Poste attribué</span><span></span></div>
       <div class="trow ds"><input type="text" value="${esc(st.ds)}" data-f="st" data-k="ds" placeholder="Grade, nom du DS"><input type="tel" class="tel" inputmode="tel" value="${esc(st.dstel)}" data-f="dstel" placeholder="Téléphone"><span class="role ds">Directeur de stage${gen ? ENC_DS[st.type] : inc ? " (hors effectif)" : " (compte comme formateur PS)"}</span><span></span></div>
@@ -6026,7 +6044,7 @@ function qfqFields(st, b) {
   const M = matchDay(st, +b.j), P = postes(st), r = b.roles || {}, {here, oth} = qfqChoices(st, b), inc = I2(st), free = MODAL.free || {}, DRq = inc ? driversOf(st, M, +b.j) : null;
   const op = (v, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(v)}</option>`;
   return Object.keys(P).map(c => { const t = c === "DS" ? null : M.byCode[c]; let cur = r[c] || "";
-    const lab = inc && c !== "DS" ? incLab(c, t, DRq) : P[c][0];
+    const lab = inc && c !== "DS" ? incLab(c, t, DRq) : posteLab(st, +b.j, c, t, 0);
     const lg = inc && isLogi(st, +b.j, c), prep = lg && b.type === "atelier", msp = lg && b.type === "msp", O = lg ? [] : oth;
     const auto = prep ? (/rassemblement/i.test(b.titre || "") ? LOGI_RASS : LOGI_AT) : "";
     if (prep) cur = ownLogi(b, c, cur) || auto;   // ce que l'appli prévoit d'office
